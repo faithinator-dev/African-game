@@ -54,7 +54,7 @@ class _CharacterCreationScreenState extends State<CharacterCreationScreen> {
       const SizedBox(height: 24),
       FilledButton(onPressed: () {
         final name = nameController.text.trim().isEmpty ? 'Aderonke' : nameController.text.trim();
-        final game = GameState.newGame(playerName: name, origin: background);
+        final game = GameState.newGame(playerName: name, origin: background, ambition: ambition);
         Navigator.of(context).pushAndRemoveUntil(MaterialPageRoute(builder: (_) => GameHome(initialGame: game)), (route) => false);
       }, child: const Row(mainAxisAlignment: MainAxisAlignment.center, children: [Text('ENTER THE LIVING WORLD'), SizedBox(width: 9), Icon(Icons.arrow_forward, size: 17)])),
     ])),
