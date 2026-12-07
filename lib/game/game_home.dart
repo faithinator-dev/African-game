@@ -57,7 +57,7 @@ class _GameHomeState extends State<GameHome> {
     Card(child: Padding(padding: const EdgeInsets.all(16), child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
       const Text('The Weight of the Council', style: TextStyle(fontSize: 21, fontWeight: FontWeight.bold)),
       const SizedBox(height: 8),
-      Text('You are ${game.playerName}, from an ${game.origin.toLowerCase()}. Your current position is ${game.role}. The kingdom continues to change around you.', style: const TextStyle(height: 1.5, color: Colors.white70)),
+      Text('You are ${game.playerName}, from an ${game.origin.toLowerCase()}. Your current position is ${game.role}. Your ambition is to ${game.ambition.toLowerCase()}. The kingdom continues to change around you.', style: const TextStyle(height: 1.5, color: Colors.white70)),
       const SizedBox(height: 14),
       const Text('LATEST REPORT', style: TextStyle(color: Color(0xFFD8B56D), fontSize: 11, letterSpacing: 1.5, fontWeight: FontWeight.bold)),
       const SizedBox(height: 6), Text(game.reports.first.title, style: const TextStyle(fontWeight: FontWeight.bold)),
