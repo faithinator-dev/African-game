@@ -2,7 +2,7 @@
 
 > A continent-wide historical grand-strategy and living-world simulation centred on Africa's many societies, political systems, settlements, and interconnected histories.
 
-**Project status:** Pre-production / design documentation  
+**Project status:** Early playable Flutter prototype (v0.1.0)  
 **Initial target:** Android  
 **Primary technology direction:** Flutter + Dart  
 **Working title:** African Empires
@@ -28,6 +28,7 @@ The player is part of history, not the centre of it. Kingdoms, councils, rulers,
 - [Simulation & Technical Architecture](docs/SIMULATION_ARCHITECTURE.md)
 - [Historical Data & Research Standard](docs/HISTORICAL_DATA_STANDARD.md)
 - [Development Roadmap](docs/ROADMAP.md)
+- [Playable Prototype Notes](docs/PLAYABLE_PROTOTYPE.md)
 
 ## Current design boundaries
 
@@ -39,7 +40,7 @@ The player is part of history, not the centre of it. Kingdoms, councils, rulers,
 
 ## Development status
 
-This repository currently contains the project's design and engineering documentation. It does not yet represent a playable game or a completed historical database. Implementation should begin only after the first vertical-slice scope and data standards are agreed.
+The repository now includes the first Flutter application scaffold and a small playable text-driven sandbox. The prototype demonstrates player decisions, autonomous world updates, character/faction relationships, resources, reports, and a chronicle. It is not yet a complete game, does not yet include persistence or the historical atlas, and its opening scenario is explicitly fictional.
 
 ## Contributing to the project
 
