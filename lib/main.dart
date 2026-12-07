@@ -56,6 +56,7 @@ class _GameHomeState extends State<GameHome> {
       const SizedBox(height: 5), Text(game.dateLabel, style: const TextStyle(fontSize: 25, fontWeight: FontWeight.bold)),
       const Text('Fictional calendar · Sandbox prototype', style: TextStyle(color: Colors.white60, fontSize: 12)),
     ]),
+    ),
     const SizedBox(height: 12),
     GridView.count(crossAxisCount: 2, shrinkWrap: true, physics: const NeverScrollableScrollPhysics(), childAspectRatio: 2.5, crossAxisSpacing: 8, mainAxisSpacing: 8, children: [
       _StatCard(label: 'FOOD RESERVES', value: '${game.food}', icon: Icons.grass),
