@@ -23,9 +23,10 @@ class WorldActor {
 }
 
 class GameState {
-  GameState({required this.playerName, required this.origin, required this.role, required this.day, required this.food, required this.wealth, required this.influence, required this.legitimacy, required this.reports, required this.actors});
+  GameState({required this.playerName, required this.origin, this.ambition = 'Earn trust through service', required this.role, required this.day, required this.food, required this.wealth, required this.influence, required this.legitimacy, required this.reports, required this.actors});
   final String playerName;
   final String origin;
+  final String ambition;
   String role;
   int day;
   int food;
@@ -38,8 +39,8 @@ class GameState {
   final Random _random = Random(17);
   String get dateLabel => 'Year 1 · Day $day';
 
-  static GameState newGame({String playerName = 'Aderonke', String origin = 'Administrative household'}) => GameState(
-    playerName: playerName, origin: origin, role: 'Junior royal administrator', day: 1, food: 68, wealth: 42, influence: 12, legitimacy: 55,
+  static GameState newGame({String playerName = 'Aderonke', String origin = 'Administrative household', String ambition = 'Earn trust through service'}) => GameState(
+    playerName: playerName, origin: origin, ambition: ambition, role: 'Junior royal administrator', day: 1, food: 68, wealth: 42, influence: 12, legitimacy: 55,
     reports: [WorldReport(1, 'A difficult morning at the court', 'Three reports have reached the royal administration: merchants describe weaker market activity, a provincial delegation seeks greater local authority, and an envoy from a neighbouring polity requests an audience.', ReportKind.politics)],
     actors: [
       WorldActor(id: 'counsellor', name: 'Chief Adviser Ikenna', kind: ActorKind.character, goal: 'Preserve influence in the royal council', trust: 52, influence: 78),
