@@ -32,7 +32,7 @@ class MainMenuScreen extends StatelessWidget {
                   Text('AFRICAN EMPIRES', style: TextStyle(color: EmpireColors.ivory, fontSize: 15, letterSpacing: 2.4, fontWeight: FontWeight.w800)),
                 ]),
               ]),
-              const Spacer(),
+              const SizedBox(height: 76),
               const Text('THE CONTINENT\nIS YOURS TO\nDISCOVER.', style: TextStyle(fontSize: 39, height: 1.04, letterSpacing: -1.2, fontWeight: FontWeight.w800, color: EmpireColors.ivory)),
               const SizedBox(height: 17),
               Container(width: 54, height: 2, color: EmpireColors.gold),
@@ -49,7 +49,7 @@ class MainMenuScreen extends StatelessWidget {
               const SizedBox(height: 12),
               const _MenuButton(title: 'CHRONICLE & DISCOVERY', subtitle: 'Explore the histories represented in the game',
                 icon: Icons.menu_book_outlined, enabled: false),
-              const Spacer(),
+              const SizedBox(height: 28),
               const SizedBox(height: 32),
               const Row(children: [
                 Icon(Icons.public, color: EmpireColors.goldMuted, size: 15), SizedBox(width: 8),
