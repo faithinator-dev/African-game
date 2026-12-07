@@ -1,0 +1,192 @@
+# Development Roadmap
+## African Empires
+
+**Status:** Proposed roadmap  
+**Version:** 0.1
+
+This roadmap prioritises proving the map, historical data pipeline, offline campaign state, and independent simulation before expanding into the full continent-wide game.
+
+---
+
+## Phase 0 — Pre-production and validation
+
+**Goals**
+- Approve the core game design and technical boundaries.
+- Establish historical research standards.
+- Choose an initial target device profile.
+- Prototype map rendering options.
+- Define the first Oyo campaign period only after research review.
+
+**Deliverables**
+- Game Design Document
+- Simulation & Technical Architecture
+- Historical Data & Research Standard
+- Map-renderer technical decision record
+- Vertical-slice acceptance criteria
+
+**Exit criteria:** the team can explain the first playable slice, its data requirements, and the highest technical risks.
+
+## Phase 1 — Historical atlas foundation
+
+**Goals**
+- Create the Flutter application shell.
+- Render an Africa-wide geographic base map.
+- Support pan, zoom, and selection.
+- Load offline geographic and historical content.
+- Add time-aware settlement and polity overlays.
+
+**Deliverables**
+- Map-first Android shell
+- Continental and regional zoom levels
+- Basic layer controls
+- Settlement selection panel
+- Initial versioned content bundle
+
+**Exit criteria:** a player can explore the map offline and inspect researched locations without starting a full simulation.
+
+## Phase 2 — Historical world data foundation
+
+**Goals**
+- Implement source registry and confidence metadata.
+- Add time-bounded polity, settlement, institution, ruler, and event records.
+- Support historical names and uncertain geography.
+- Build content validation tools.
+
+**Deliverables**
+- Versioned historical schemas
+- Initial regional dataset
+- Data validation tests
+- Research provenance workflow
+
+**Exit criteria:** records can be loaded, filtered by date, traced to sources, and displayed with uncertainty intact.
+
+## Phase 3 — Campaign and character foundation
+
+**Goals**
+- Create campaign start selection.
+- Load a historical snapshot into mutable campaign state.
+- Add player character, origin, role, and basic relationships.
+- Implement time progression and save/load.
+
+**Deliverables**
+- Historical campaign start
+- Initial young-adult origin-based story flow
+- Campaign clock and speed controls
+- Local SQLite save system
+- Chronicle event log
+
+**Exit criteria:** a player can start, advance, save, close, and resume a small offline campaign.
+
+## Phase 4 — First playable simulation
+
+**Goals**
+- Implement basic government and institutional decisions.
+- Add settlement economy and population summaries.
+- Add basic diplomacy and relationships.
+- Implement the first autonomous non-player polity and settlement decisions.
+
+**Deliverables**
+- Political decision loop
+- Basic economic and population updates
+- Diplomatic messages and agreements
+- Initial Independent World Intelligence System
+- Decision explanations in the chronicle
+
+**Exit criteria:** at least two non-player actors can make independent, valid decisions with persistent consequences while the player does something else.
+
+## Phase 5 — Oyo showcase campaign
+
+**Goals**
+- Research and implement one selected Oyo period deeply.
+- Model period-appropriate institutions and political relationships.
+- Add relevant settlements, characters, events, and regional neighbours.
+- Validate historical claims and uncertainty.
+
+**Deliverables**
+- Oyo campaign scenario
+- Period-specific political model
+- Local and regional map data
+- Historical and generated event distinction
+- Campaign test scenarios
+
+**Exit criteria:** the Oyo scenario demonstrates the game's distinctive institutional and living-world systems without pretending to represent every period of Oyo history.
+
+## Phase 6 — Wider continental simulation
+
+**Goals**
+- Expand historical coverage across African regions and periods.
+- Add regional trade systems and broader diplomacy.
+- Improve hierarchical simulation and performance.
+- Add more political forms and settlement models.
+
+**Deliverables**
+- Additional researched scenarios and regions
+- Trade-network simulation
+- Regional intelligence summaries
+- Expanded polity and institution templates
+
+**Exit criteria:** the game can support multiple distinct societies without forcing them into one government or economy template.
+
+## Phase 7 — Advanced systems and narrative
+
+**Goals**
+- Expand culture, religion, knowledge, migration, succession, and long-term social change.
+- Improve character-driven stories and event generation.
+- Add abstract strategic conflict and recovery.
+- Improve campaign-end chronicle.
+
+**Deliverables**
+- Advanced social and cultural systems
+- Strategic conflict model
+- Context-grounded dialogue and reports
+- Campaign history generation
+
+**Exit criteria:** major systems interact coherently and narrative presentation remains faithful to simulation state.
+
+## Phase 8 — Optimisation and release preparation
+
+**Goals**
+- Profile on target Android devices.
+- Optimise map rendering and simulation cadence.
+- Validate long saves and migrations.
+- Test offline reliability, accessibility, and usability.
+- Complete historical and cultural review.
+
+**Deliverables**
+- Performance and memory budgets
+- Save migration tests
+- Release candidate
+- Content and attribution audit
+- Android distribution package
+
+**Exit criteria:** stable offline campaigns, reliable saves, acceptable performance, and reviewed launch content.
+
+---
+
+## First vertical slice: definition
+
+The first vertical slice should be deliberately small but prove the whole concept:
+
+1. Africa map with pan/zoom and a small, sourced set of time-aware locations.
+2. One selected historical start scenario.
+3. Player character and a small set of historically grounded institutions.
+4. A few meaningful text decisions.
+5. Basic settlement economy and population indicators.
+6. At least two autonomous non-player actors.
+7. Diplomacy or local political interaction between those actors.
+8. Time progression, chronicle, and offline save/load.
+9. Clear distinction between historical records and generated campaign outcomes.
+
+The first slice is not a full Africa simulation. It is an architectural proof that can be expanded safely.
+
+## Quality gates
+
+Every phase must pass:
+- Historical data validation
+- Unit tests for simulation rules
+- Save/load and migration tests where applicable
+- Offline behaviour tests
+- Android performance checks
+- UI usability checks on a phone-sized display
+
+Do not add large amounts of content before the underlying time, data, and simulation rules are stable.
