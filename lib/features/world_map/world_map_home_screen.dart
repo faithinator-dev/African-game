@@ -5,11 +5,11 @@ import 'package:latlong2/latlong.dart';
 import '../../game/phase_five_simulation.dart';
 import '../../game/empire_systems.dart';
 import '../../widgets/character_portrait.dart';
-import '../character/character_creation_screen.dart';
 
 class WorldMapHomeScreen extends StatefulWidget {
- const WorldMapHomeScreen({super.key,this.playerName='New Ruler',this.startingPolity='Oyo polity',this.playerRole='Ruler',this.startingRulerTitle='Ruler'});
+ const WorldMapHomeScreen({super.key,this.playerName='New Ruler',this.startingPolity='Oyo polity',this.playerRole='Ruler',this.startingRulerTitle='Ruler',this.onStartCharacter});
  final String playerName,startingPolity,playerRole,startingRulerTitle;
+ final void Function(BuildContext context,String polity,String rulerTitle)? onStartCharacter;
  @override State<WorldMapHomeScreen> createState()=>_WorldMapHomeScreenState();
 }
 
@@ -82,7 +82,7 @@ class _WorldMapHomeScreenState extends State<WorldMapHomeScreen> {
    Row(children:[Expanded(child:Text(selected!.name,style:const TextStyle(fontWeight:FontWeight.w800,fontSize:17))),IconButton(onPressed:()=>setState(()=>selected=null),icon:const Icon(Icons.close))]),
    Text('${selected!.region} · Capital/centre: ${selected!.capital}',style:const TextStyle(color:muted,fontSize:11)),
    const SizedBox(height:5),Text('${selected!.rulerTitle} · ${selected!.yearNote}',style:const TextStyle(color:muted,fontSize:10)),
-   const SizedBox(height:9),SizedBox(width:double.infinity,child:FilledButton.icon(onPressed:()=>Navigator.push(context,MaterialPageRoute(builder:(_)=>CharacterCreationScreen(startingPolity:selected!.name,startingRulerTitle:selected!.rulerTitle))),icon:const Icon(Icons.flag),label:Text('START IN ${selected!.name.toUpperCase()}')))
+   const SizedBox(height:9),SizedBox(width:double.infinity,child:FilledButton.icon(onPressed:widget.onStartCharacter==null?null:()=>widget.onStartCharacter!(context,selected!.name,selected!.rulerTitle),icon:const Icon(Icons.flag),label:Text('START IN ${selected!.name.toUpperCase()}')))
   ]))
  ]);
 
