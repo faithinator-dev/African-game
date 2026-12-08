@@ -95,7 +95,7 @@ class CityLeaderboardEntry {
 class EmpireSystems {
   EmpireSystems({required this.playerRealm, required this.playerRole}) {
     territories.addAll([
-      RulingTerritory(id:'oyo-capital',name:'Oyo central territory',city:'Oyo-Ile region',region:'West Africa',ruler:playerRole == 'Ruler' ? 'Player' : 'Alaafin',rulerTitle:'Alaafin',ownerRealm:playerRealm,isImperialHolding:playerRole == 'Ruler',prosperity:62,publicSupport:68,barracks:3,trade:72,governance:66,military:65,strategy:71,religion:'Yoruba traditional religion',coinName:'Local market coin'),
+      RulingTerritory(id:'oyo-capital',name:'Oyo central territory',city:'Oyo-Ile region',region:'West Africa',ruler:playerRole == 'Ruler' ? 'Player' : 'Alaafin',rulerTitle:'Alaafin',ownerRealm:playerRealm,isImperialHolding:playerRole.toLowerCase().contains('emperor') || playerRole == 'Ruler',prosperity:62,publicSupport:68,barracks:3,trade:72,governance:66,military:65,strategy:71,religion:'Yoruba traditional religion',coinName:'Local market coin'),
       RulingTerritory(id:'river-city',name:'River market district',city:'River market',region:'West Africa',ruler:'Market council',rulerTitle:'Council',ownerRealm:playerRealm,prosperity:75,publicSupport:61,barracks:1,trade:88,governance:58,military:32,strategy:44,religion:'Local traditions',coinName:'Market coin'),
       RulingTerritory(id:'frontier-town',name:'Frontier town',city:'Frontier town',region:'West Africa',ruler:'Provincial King',rulerTitle:'King',ownerRealm:playerRealm,prosperity:48,publicSupport:42,barracks:2,trade:39,governance:46,military:70,strategy:76,religion:'Local traditions',coinName:'Town coin'),
     ]);
@@ -178,7 +178,7 @@ class EmpireSystems {
     return true;
   }
 
-  int truceEndDay(String otherRealm) {
+  void expireTimedRecords(int day) {\n    truces.removeWhere((t)=>day>=t.endsOnDay);\n    claims.removeWhere((c)=>day>c.expiresDay);\n  }\n\n  int truceEndDay(String otherRealm) {
     final active=truces.where((t)=>t.appliesTo(playerRealm,otherRealm)).toList();
     if(active.isEmpty) return 0;
     return active.map((t)=>t.endsOnDay).reduce((a,b)=>a>b?a:b);
