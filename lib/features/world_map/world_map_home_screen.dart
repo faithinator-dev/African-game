@@ -163,7 +163,7 @@ class _WorldMapHomeScreenState extends State<WorldMapHomeScreen> {
      action('Generate East Asian court character',(){setState(()=>sim.addGeneratedPerson(culture:'east_asian',role:'Visiting scholar',rank:PoliticalRank.official));close();}),
      action('Generate European court character',(){setState(()=>sim.addGeneratedPerson(culture:'european',role:'Visiting noble',rank:PoliticalRank.noble));close();}),
      action('Generate Mesoamerican court character',(){setState(()=>sim.addGeneratedPerson(culture:'mesoamerican',role:'Visiting dignitary',rank:PoliticalRank.official));close();}),
-     ...sim.people.map((p)=>Card(color:const Color(0xFF202E28),child:Padding(padding:const EdgeInsets.all(12),child:Row(crossAxisAlignment:CrossAxisAlignment.start,children:[
+     ...sim.people.where((p)=>!p.removedFromCourt).map((p)=>Card(color:const Color(0xFF202E28),child:Padding(padding:const EdgeInsets.all(12),child:Row(crossAxisAlignment:CrossAxisAlignment.start,children:[
       CharacterPortrait(seed:p.name,size:62),const SizedBox(width:12),Expanded(child:Column(crossAxisAlignment:CrossAxisAlignment.start,children:[
        Text(p.name,style:const TextStyle(fontWeight:FontWeight.bold)),Text('${p.role} · ${p.rank.name}',style:const TextStyle(color:muted,fontSize:11)),const SizedBox(height:8),
        _meter('Trust',p.stats.trust),_meter('Respect',p.stats.respect),_meter('Loyalty',p.stats.loyalty),_meter('Influence',p.stats.influence)
@@ -345,7 +345,7 @@ class _WorldMapHomeScreenState extends State<WorldMapHomeScreen> {
   FilledButton.icon(onPressed:!sim.rivalPlotActive||sim.rivalPlotDiscovered?null:()=>setState(sim.investigatePlot),icon:const Icon(Icons.manage_search),label:const Text('Investigate rumours')),
   FilledButton.icon(onPressed:()=>setState(()=>sim.record('Rumours spread','A court rumour has entered political circulation. Its truth and source are uncertain.',NewsCategory.intrigue)),icon:const Icon(Icons.campaign),label:const Text('Spread a rumour')),
   _section('RUMOURS ABOUT A PERSON'),
-  ...sim.people.map((p)=>OutlinedButton.icon(onPressed:()=>setState(()=>sim.record('Rumour about ${p.name}','A rumour concerning ${p.name} is circulating in court. Its truth and source are uncertain.',NewsCategory.intrigue)),icon:const Icon(Icons.chat_bubble_outline),label:Text('Spread rumour about ${p.name}'))),
+  ...sim.people.where((p)=>!p.removedFromCourt).map((p)=>OutlinedButton.icon(onPressed:()=>setState(()=>sim.record('Rumour about ${p.name}','A rumour concerning ${p.name} is circulating in court. Its truth and source are uncertain.',NewsCategory.intrigue)),icon:const Icon(Icons.chat_bubble_outline),label:Text('Spread rumour about ${p.name}'))),
   FilledButton.icon(onPressed:()=>setState(()=>sim.record('Court unrest','A political influence campaign has increased tension among rival factions.',NewsCategory.intrigue)),icon:const Icon(Icons.waves),label:const Text('Stir political unrest')),
   if(sim.rivalPlotDiscovered)_card('Exposed figure',sim.rivalPlotter,Icons.warning_amber),
   _section('SECRET SOCIETIES'),
