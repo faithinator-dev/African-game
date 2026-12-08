@@ -1,63 +1,84 @@
 # African Empires — A Living Historical World
 
-> An Android-first historical strategy and living-world simulation, beginning with a researched 1500 AD African atlas and designed to expand globally.
+> An Android-first historical strategy game built around a world atlas, researched starting contexts and a living political simulation.
 
-**Project status:** Early playable text-driven sandbox + historical atlas review build  
+**Project status:** First playable Oyo campaign vertical slice + expanding global historical atlas  
 **Technology:** Flutter + Dart  
-**Starting historical snapshot:** 1500 AD
+**Starting historical reference:** 1500 AD  
+**First playable scenario:** Oyo stewardship campaign, with alternate-history player decisions
 
-## Current playable flow
+## Play the first campaign
 
-1. Launch the app and choose **The Living World**.
-2. Create a character, background and ambition.
-3. Enter the playable sandbox.
-4. Use the Overview, Atlas, People and Chronicle tabs.
-5. Open Atlas to explore the world-scale map canvas and inspect the current 1500 AD African research layer.
+1. Launch the app into the world atlas.
+2. Explore the map and inspect the historical polity markers.
+3. Select **Oyo polity** and choose **Start Oyo 1500 Campaign**. Other map markers are atlas-only until their campaign rules and research are ready.
+4. Create your character. Your social background and ambition change your starting resources and realm conditions.
+5. Enter the campaign. Time starts paused so you can review the objectives and decide what to do.
+6. Use the campaign decisions to develop the realm, manage food and treasury, settle court and provincial disputes, and secure regional trade.
+7. Complete all seven objectives before the three-year deadline to win. Severe instability or prolonged food shortages can cause defeat.
 
-The sandbox scenario is explicitly fictional. The historical atlas is a separate research-backed layer and should not be confused with generated sandbox events.
+### Campaign objectives
 
-## Phase 4 — Historical Time and Political Geography
+- Raise average public support to 70%.
+- Raise realm stability to 75.
+- Hold at least 250 coin.
+- Complete two development projects.
+- Secure a regional trade agreement.
+- Resolve the provincial authority crisis.
+- Settle the outstanding court claim.
 
-- Global map navigation with pan and zoom.
-- A year scrubber covering 1450–1550 AD.
-- 1500 AD is currently the only verified political snapshot.
-- Historical geometry records include polity links, geometry type, date validity, confidence, sources and research notes.
-- Unsupported years do not reuse the 1500 political overlays.
-- Existing African influence zones remain approximate reconstructions, not surveyed borders.
+Strategic decisions consume in-game time. The simulation can be paused, run at 1×, 3× or 5×, or advanced manually by 30 days. Food reserves, monthly income, public support, stability, court loyalty and autonomous political pressures affect the campaign.
 
-See [Phase 4 — Historical Time and Political Geography](docs/PHASE_4_HISTORICAL_TIME_POLITICAL_GEOGRAPHY.md).
+## What is playable now
 
-## Historical data
+- A complete first Oyo stewardship challenge with objectives, player decisions, costs, time passage, autonomous court pressure, a provincial crisis, and explicit victory/defeat states.
+- Character creation with background and ambition effects.
+- Treasury, monthly income, food reserves, public support, stability and knowledge.
+- Granary, market charter, road improvement, council assembly, trade accord, food import and public festival decisions.
+- A negotiated choice when the provincial authority crisis appears.
+- A throne-claim event with player recognition/rejection decisions.
+- Campaign chronicle and historical person/dynasty reference profiles.
+- Global atlas exploration with selectable historical polity locators.
+- A pauseable simulation clock and manual time advance.
 
-The 1500 AD starter layer includes selected African polities, rulers, settlements and societies. Oyo is the first deeply researched showcase, but its early chronology and territory are represented cautiously. The current map does not yet contain a complete global political dataset.
+## Historical atlas and research
+
+The map includes selected 1500-era polities across Africa and other world regions. A marker is a locator, not a claim that precise historical borders have been completed.
 
 - [Historical Atlas — Africa, 1500 AD](docs/HISTORICAL_ATLAS_1500.md)
 - [Historical Data & Research Standard](docs/HISTORICAL_DATA_STANDARD.md)
-- [Phase 3 — Historical People, Settlements & Territories](docs/PHASE_3_HISTORICAL_WORLD.md)
+- [Oyo Historical Showcase](docs/PHASE_6_OYO_HISTORICAL_SHOWCASE.md)
+- [Regional History](docs/PHASE_6_2_REGIONAL_HISTORY.md)
+- [Historical People, Dynasties & Profiles](docs/PHASE_6_3_DYNASTIES_AND_PERSON_PROFILES.md)
 - [Game Design Document](docs/GAME_DESIGN_DOCUMENT.md)
 - [Simulation Architecture](docs/SIMULATION_ARCHITECTURE.md)
+- [Oyo Campaign Playtest Guide](docs/OYO_CAMPAIGN_PLAYTEST.md)
 
 ## Important limitations
 
-- The map canvas is global, but researched political overlays currently cover only a selective set of African records.
-- Europe, Asia, the Americas and Oceania still need sourced historical datasets.
-- The timeline is not yet a continuous annual simulation; only 1500 AD is currently advertised as a verified snapshot.
-- Territory polygons are approximate influence zones, not precise borders.
-- The map base uses online OpenStreetMap tiles; offline map packaging is not implemented.
-- Campaign save/load and a full historical simulation loop are not yet complete.
-- The sandbox prototype is playable but intentionally small.
+- **Oyo is the only playable historical campaign in this vertical slice.** Other polities are currently available for atlas inspection, not as fully simulated campaigns.
+- The Oyo campaign uses a researched 1500-era reference setting, but player actions create an alternate-history simulation. Generated outcomes are not presented as documented events.
+- Persistent save/load and campaign restoration are not implemented yet.
+- The map uses online OpenStreetMap tiles; a fully offline map package is not yet included.
+- Historical territory boundaries remain incomplete and must not be inferred from marker positions.
+- Large-scale AI diplomacy, complete population simulation, and strategic campaign conflict resolution are still under development.
+- Historical ruler and dynasty coverage is selective. Unknown or disputed identities remain labelled rather than invented.
 
 ## Run locally
 
-    flutter pub get
-    flutter analyze
-    flutter test
-    flutter run
+```powershell
+flutter pub get
+flutter analyze
+flutter test
+flutter run
+```
 
 ## Development principles
 
+- Build complete playable systems before adding decorative screens.
+- Give every meaningful action a cost, a consequence and a clear result.
+- Keep simulation rules deterministic and independently testable.
 - Do not invent historical rulers, settlements, borders or dates to fill map gaps.
 - Preserve source provenance and uncertainty.
 - Keep historical facts separate from generated campaign outcomes.
-- Keep simulation rules deterministic and independently testable.
 - Expand globally through researched regional datasets rather than copying modern national borders backward in time.
