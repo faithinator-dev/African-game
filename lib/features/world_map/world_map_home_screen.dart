@@ -84,6 +84,18 @@ class _WorldMapHomeScreenState extends State<WorldMapHomeScreen> {
    Row(children:[Expanded(child:Text(selected!.name,style:const TextStyle(fontWeight:FontWeight.w800,fontSize:17))),IconButton(onPressed:()=>setState(()=>selected=null),icon:const Icon(Icons.close))]),
    Text('${selected!.region} · Capital/centre: ${selected!.capital}',style:const TextStyle(color:muted,fontSize:11)),
    const SizedBox(height:5),Text('${selected!.rulerTitle} · ${selected!.yearNote}',style:const TextStyle(color:muted,fontSize:10)),
+   if(selected!.id=='ile-ife')...[
+    const SizedBox(height:10),
+    Container(width:double.infinity,padding:const EdgeInsets.all(10),decoration:BoxDecoration(color:const Color(0xFF101A16),borderRadius:BorderRadius.circular(10)),child:Column(crossAxisAlignment:CrossAxisAlignment.start,children:[
+     const Text('HISTORICAL RESEARCH · 1500 AD',style:TextStyle(color:gold,fontSize:9,fontWeight:FontWeight.w800,letterSpacing:1.1)),
+     const SizedBox(height:5),
+     Text(ileIfePolity1500.statusNote,style:const TextStyle(color:muted,fontSize:10)),
+     const SizedBox(height:5),
+     Text('Evidence confidence: ${ileIfePolity1500.confidence.name}',style:const TextStyle(color:gold,fontSize:9)),
+     const SizedBox(height:5),
+     Text(ileIfePolity1500.boundaryNote!,style:const TextStyle(color:muted,fontSize:10)),
+    ]))
+   ],
    if(selected!.id=='benin')...[
     const SizedBox(height:10),
     Container(width:double.infinity,padding:const EdgeInsets.all(10),decoration:BoxDecoration(color:const Color(0xFF101A16),borderRadius:BorderRadius.circular(10)),child:Column(crossAxisAlignment:CrossAxisAlignment.start,children:[
