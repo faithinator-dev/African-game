@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../features/world_map/africa_atlas_screen.dart';
 import 'game_engine.dart';
 
 class GameHome extends StatefulWidget {
@@ -17,7 +18,7 @@ class _GameHomeState extends State<GameHome> {
 
   @override
   Widget build(BuildContext context) {
-    final pages = [_worldPage(), _peoplePage(), _chroniclePage()];
+    final pages = [_worldPage(), const AfricaAtlasScreen(), _peoplePage(), _chroniclePage()];
     return Scaffold(
       appBar: AppBar(
         title: const Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
@@ -31,7 +32,8 @@ class _GameHomeState extends State<GameHome> {
       ),
       body: SafeArea(child: pages[tab]),
       bottomNavigationBar: NavigationBar(selectedIndex: tab, onDestinationSelected: (v) => setState(() => tab = v), destinations: const [
-        NavigationDestination(icon: Icon(Icons.public), label: 'World'),
+        NavigationDestination(icon: Icon(Icons.dashboard_outlined), label: 'Overview'),
+        NavigationDestination(icon: Icon(Icons.public), label: 'Atlas'),
         NavigationDestination(icon: Icon(Icons.groups), label: 'People'),
         NavigationDestination(icon: Icon(Icons.menu_book), label: 'Chronicle'),
       ]),
