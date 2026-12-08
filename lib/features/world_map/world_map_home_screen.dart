@@ -9,15 +9,16 @@ import '../../game/data/world_name_registry.dart';
 import '../../widgets/character_portrait.dart';
 
 class WorldMapHomeScreen extends StatefulWidget {
- const WorldMapHomeScreen({super.key,this.playerName='New Ruler',this.startingPolity='Oyo polity',this.playerRole='Ruler',this.startingRulerTitle='Ruler',this.playerBackground='Administrative household',this.playerAmbition='Earn trust through service',this.onStartCharacter});
+ const WorldMapHomeScreen({super.key,this.playerName='New Ruler',this.startingPolity='Oyo polity',this.playerRole='Ruler',this.startingRulerTitle='Ruler',this.playerBackground='Administrative household',this.playerAmbition='Earn trust through service',this.enableStewardshipCampaign=false,this.onStartCharacter});
  final String playerName,startingPolity,playerRole,startingRulerTitle,playerBackground,playerAmbition;
+ final bool enableStewardshipCampaign;
  final void Function(BuildContext context,String polity,String rulerTitle)? onStartCharacter;
  @override State<WorldMapHomeScreen> createState()=>_WorldMapHomeScreenState();
 }
 
 class _WorldMapHomeScreenState extends State<WorldMapHomeScreen> {
  final MapController map=MapController();
- late final PhaseFiveState sim=PhaseFiveState(playerName:widget.playerName,startingPolity:widget.startingPolity,playerRole:isEmperor?'Emperor':widget.playerRole,playerBackground:widget.playerBackground,playerAmbition:widget.playerAmbition,enableStewardshipCampaign:widget.playerName!='New Ruler');
+ late final PhaseFiveState sim=PhaseFiveState(playerName:widget.playerName,startingPolity:widget.startingPolity,playerRole:isEmperor?'Emperor':widget.playerRole,playerBackground:widget.playerBackground,playerAmbition:widget.playerAmbition,enableStewardshipCampaign:widget.enableStewardshipCampaign);
  HistoricalState? selected;
  Timer? clock;
  int tab=2;
