@@ -18,6 +18,8 @@ void main() {
       expect(empire.canLaunchClaimedCampaign(claim.id, day: 3), isFalse);
       expect(empire.resolveClaim(claim.id, accepted: true, day: 3), isTrue);
       expect(empire.canLaunchClaimedCampaign(claim.id, day: 4), isTrue);
+      expect(claim.campaignStarted, isTrue);
+      expect(empire.fileClaim(id: 'claim-2', target: 'Another city', opponentRealm: 'Another rival', scope: ClaimScope.city, basis: 'New claim', day: 5), isNotNull);
     });
 
     test('a claim filed during a truce can wait until the three-year truce ends', () {
