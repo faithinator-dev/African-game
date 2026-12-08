@@ -36,7 +36,7 @@ class HistoricalGeometryRecord {
 List<HistoricalGeometryRecord> historicalGeometryForYear(int year) {
   if (year != 1500) return const [];
   return atlas1500Polities.map((polity) => HistoricalGeometryRecord(
-    id: '\u0024{polity.id}_influence_1500',
+    id: '${polity.id}_influence_1500',
     polityId: polity.id,
     validity: const HistoricalYearRange(startYear: 1500, endYear: 1500),
     kind: 'influence',
