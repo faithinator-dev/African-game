@@ -123,6 +123,7 @@ class _CharacterCreationScreenState extends State<CharacterCreationScreen> {
                         ? 'Aderonke'
                         : nameController.text.trim();
                     final game = GameState.newGame(
+                        startingPolity: widget.startingPolity,
                         playerName: name,
                         origin: background,
                         ambition: ambition);
