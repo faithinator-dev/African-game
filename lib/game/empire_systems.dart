@@ -26,7 +26,7 @@ class RulingTerritory {
   int population, prosperity, publicSupport, barracks, trade, governance, military, strategy;
   String religion, coinName;
   double lat,lon;
-  int get dailyCoinYield => ((prosperity * publicSupport * population) / 1000000).round().clamp(1, 500).toInt();
+  int get dailyCoinYield => ((prosperity * publicSupport * population) / 25000000).round().clamp(1, 500).toInt();
   int get garrisonCapacity => barracks * 250;
   int get militaryScore => (military + strategy + barracks * 4).clamp(0, 100);
 }
