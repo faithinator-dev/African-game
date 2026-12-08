@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_map/flutter_map.dart';
 import 'package:latlong2/latlong.dart';
 
@@ -178,8 +178,8 @@ class _AfricaAtlasScreenState extends State<AfricaAtlasScreen> {
                         polygons: historicalGeometryForYear(_selectedYear)
                             .map((geometry) => Polygon(
                                   points: geometry.points,
-                                  color: atlas1500Polities.firstWhere((polity) => polity.id == geometry.polityId).color.withOpacity(0.20),
-                                  borderColor: atlas1500Polities.firstWhere((polity) => polity.id == geometry.polityId).color.withOpacity(0.92),
+                                  color: atlas1500Polities.firstWhere((polity) => polity.id == geometry.polityId).color.withValues(alpha: 0.20),
+                                  borderColor: atlas1500Polities.firstWhere((polity) => polity.id == geometry.polityId).color.withValues(alpha: 0.92),
                                   borderStrokeWidth: 1.6,
                                 ))
                             .toList(),
