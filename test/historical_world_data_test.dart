@@ -50,5 +50,39 @@ void main() {
         expect(settlement.longitude, inInclusiveRange(-180, 180));
       }
     });
+
+    test('historical people and dynasties resolve every source and relationship', () {
+      expect(validateHistoricalPeopleAndDynasties(), isEmpty);
+      expect(historicalPeople1500.map((person) => person.id).toSet().length,
+          historicalPeople1500.length);
+      expect(historicalDynasties1500.every((dynasty) =>
+          dynasty.memberPersonIds.every((id) =>
+              historicalPeople1500.any((person) => person.id == id))), isTrue);
+    });
+
+    test('Oyo Onigbogi profile preserves uncertainty around the chronology', () {
+      final onigbogi = historicalPeople1500.singleWhere(
+          (person) => person.id == 'oyo-onigbogi');
+      expect(onigbogi.name, 'Onigbogi');
+      expect(onigbogi.title, contains('Alaafin'));
+      expect(onigbogi.uncertaintyNote, contains('not a securely established'));
+      expect(onigbogi.confidence, EvidenceConfidence.medium);
+    });
+
+    test('Benin succession records Ozolua as Esigies father and predecessor', () {
+      final succession = historicalSuccessions1500.single;
+      expect(succession.predecessorPersonId, 'benin-ozolua');
+      expect(succession.successorPersonId, 'benin-esigie');
+      expect(succession.dateLabel, 'c. 1504');
+    });
+
+    test('year filter excludes Esigie from the 1500 reigning-person snapshot', () {
+      final people = historicalPeopleAtYear(1500);
+      expect(people.any((person) => person.id == 'benin-ozolua'), isTrue);
+      expect(people.any((person) => person.id == 'oyo-onigbogi'), isTrue);
+      expect(people.any((person) => person.id == 'benin-esigie'), isFalse);
+      expect(historicalPeopleAtYear(1510)
+          .any((person) => person.id == 'benin-esigie'), isTrue);
+    });
   });
 }
