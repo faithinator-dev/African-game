@@ -277,7 +277,7 @@ class _WorldMapHomeScreenState extends State<WorldMapHomeScreen> {
      _card('Imperial authority','Unassigned conquered territory remains under the ruler until a title is granted.',Icons.account_balance),
      ...sim.empire.territories.map((t)=>Card(color:const Color(0xFF202E28),child:ListTile(
       leading:const Icon(Icons.location_city,color:gold),title:Text(t.name),
-      onTap:()=>_showNamedProfile(t.ruler,'${t.rulerTitle} · Territorial ruler',PoliticalRank.king,biography:'The named office-holder responsible for the territory of ${t.city} in ${t.region}.')),
+      onTap:()=>_showNamedProfile(t.ruler,'${t.rulerTitle} · Territorial ruler',PoliticalRank.king,biography:'The named office-holder responsible for the territory of ${t.city} in ${t.region}.'),
       subtitle:Text('${t.city} · Ruler: ${t.ruler} · ${t.barracks} barracks · ${t.dailyCoinYield} coin/day',style:const TextStyle(color:muted,fontSize:10)),
       trailing:isEmperor?FilledButton(onPressed:!sim.empire.canGrantTitle?null:(){
        setState((){
