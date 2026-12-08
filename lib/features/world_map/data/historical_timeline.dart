@@ -6,7 +6,7 @@ class HistoricalYearRange {
   const HistoricalYearRange({required this.startYear, required this.endYear});
   final int? startYear;
   final int? endYear;
-  bool contains(int year) => (startYear == null || year >= startYear!) && (endYear == null || year <= endYear!);
+  bool contains(int year) => isBounded && year >= startYear! && year <= endYear!;
   bool get isBounded => startYear != null && endYear != null;
 }
 
@@ -55,7 +55,7 @@ class HistoricalTimeline {
   final int maximumYear;
   final int initialYear;
   final List<HistoricalSnapshotCoverage> coverage;
-  int clampYear(int year) => year.clamp(minimumYear, maximumYear);
+  int clampYear(int year) => year.clamp(minimumYear, maximumYear).toInt();
   HistoricalSnapshotCoverage? coverageFor(int year) {
     for (final snapshot in coverage) { if (snapshot.year == year) return snapshot; }
     return null;
