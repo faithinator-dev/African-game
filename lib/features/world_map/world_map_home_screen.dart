@@ -213,7 +213,7 @@ class _WorldMapHomeScreenState extends State<WorldMapHomeScreen> {
      action('File a claim on Frontier town (ruling territory)',(){setState(()=>sim.filePoliticalClaim(target:'Frontier town',opponentRealm:'Neighbouring Kingdom',scope:ClaimScope.rulingTerritory,basis:'Dynastic and political claim'));close();}),
      ...sim.empire.claims.map((claim)=>Card(color:const Color(0xFF202E28),child:Padding(padding:const EdgeInsets.all(12),child:Column(crossAxisAlignment:CrossAxisAlignment.start,children:[
       Text('${claim.label}: ${claim.target}',style:const TextStyle(fontWeight:FontWeight.bold)),
-      Text('Opponent: ${claim.opponentRealm} · Expires day ${claim.expiresDay} · ${claim.meetingHeld?'Meeting held':'Meeting required'} · ${claim.resolved?(claim.accepted?'Accepted':'Rejected'):'Unresolved'} · ${sim.day<sim.empire.truceEndDay(claim.opponentRealm)?'Truce: '+(sim.empire.truceEndDay(claim.opponentRealm)-sim.day)+' days remaining':'No active truce'}',style:const TextStyle(color:muted,fontSize:10)),
+      Text('Opponent: ${claim.opponentRealm} · Expires day ${claim.expiresDay} · ${claim.meetingHeld?'Meeting held':'Meeting required'} · ${claim.resolved?(claim.accepted?'Accepted':'Rejected'):'Unresolved'} · ${sim.day<sim.empire.truceEndDay(claim.opponentRealm)?'Truce: ${sim.empire.truceEndDay(claim.opponentRealm)-sim.day} days remaining':'No active truce'}',style:const TextStyle(color:muted,fontSize:10)),
       if(!claim.meetingHeld)action('Hold claim meeting',(){setState(()=>sim.holdPoliticalMeeting(claim.id));close();}),
       if(claim.meetingHeld&&!claim.resolved)action('Council accepts claim',(){setState(()=>sim.resolvePoliticalClaim(claim.id,accepted:true));close();}),
       if(claim.meetingHeld&&!claim.resolved)action('Council rejects claim',(){setState(()=>sim.resolvePoliticalClaim(claim.id,accepted:false));close();}),
@@ -256,7 +256,7 @@ class _WorldMapHomeScreenState extends State<WorldMapHomeScreen> {
   ...sim.empire.territories.map((t)=>_card(t.city,'${t.ruler} · ${t.barracks} barracks · capacity ${t.garrisonCapacity} · military ${t.militaryScore}',Icons.location_city)),
   _section('COMMANDER EDUCATION'),
   _card('Military studies','The player may study leadership and strategy for two to four years.',Icons.school),
-  for(final years in [2,3,4])FilledButton(onPressed:()=>setState(()=>sim.empire.startSkillTraining(skill:'Player military studies ${years}y',day:sim.day,years:years)),child:Text('Study military leadership · ${years} years')),
+  for(final years in [2,3,4])FilledButton(onPressed:()=>setState(()=>sim.empire.startSkillTraining(skill:'Player military studies $years-year',day:sim.day,years:years)),child:Text('Study military leadership · ${years} years')),
   _section('ELITE TRAINING'),
   _card('Training rule',isEmperor?'Imperial rulers can train elite army formations over 2–4 years.':'Kings and lesser rulers may train elite city guards; imperial elite formations are reserved for the emperor.',Icons.school),
   for(final years in [2,3,4])FilledButton(onPressed:()=>setState(()=>sim.empire.trainElite(unitName:isEmperor?'Imperial elite squad ${years}y':'Elite city guard ${years}y',day:sim.day,years:years,emperor:isEmperor)),child:Text('Begin $years-year elite training')),
