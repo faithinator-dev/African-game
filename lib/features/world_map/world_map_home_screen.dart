@@ -181,7 +181,7 @@ class _WorldMapHomeScreenState extends State<WorldMapHomeScreen> {
         sim.addGeneratedPerson(culture:'yoruba',role:'Appointed territorial ruler',rank:PoliticalRank.king);
         final newRuler=sim.people.last.name;
         sim.empire.grantRulership(t,newRuler);
-        sim.record('Rulership granted','${newRuler} received authority over ${t.city}.',NewsCategory.politics);
+        sim.record('Rulership granted','$newRuler received authority over ${t.city}.',NewsCategory.politics);
        });
        close();
       },child:const Text('Grant title')):null
