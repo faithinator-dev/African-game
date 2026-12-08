@@ -168,7 +168,7 @@ class _WorldMapHomeScreenState extends State<WorldMapHomeScreen> {
        Text(p.name,style:const TextStyle(fontWeight:FontWeight.bold)),Text('${p.role} · ${p.rank.name}',style:const TextStyle(color:muted,fontSize:11)),const SizedBox(height:8),
        _meter('Trust',p.stats.trust),_meter('Respect',p.stats.respect),_meter('Loyalty',p.stats.loyalty),_meter('Influence',p.stats.influence)
       ]))
-     ])))).toList(),
+     ])))),
     ];
    case 'Territories':
     return [
