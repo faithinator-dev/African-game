@@ -42,6 +42,8 @@ void main() {
       final claim = empire.fileClaim(id: 'c1', target: 'City A', opponentRealm: 'Rival', scope: ClaimScope.city, basis: 'Claim', day: 1)!;
       expect(empire.fileClaim(id: 'c2', target: 'City A', opponentRealm: 'Rival', scope: ClaimScope.city, basis: 'Claim', day: 2), isNull);
       expect(empire.holdClaimMeeting(claim.id, 1462), isFalse);
+      empire.expireTimedRecords(1462);
+      expect(empire.claims, isEmpty);
     });
 
     test('truces last 1095 days and expire automatically', () {
@@ -50,6 +52,8 @@ void main() {
       expect(empire.truceEndDay('Rival'), 1115);
       expect(20 < empire.truceEndDay('Rival'), isTrue);
       expect(1115 < empire.truceEndDay('Rival'), isFalse);
+      empire.expireTimedRecords(1115);
+      expect(empire.truceEndDay('Rival'), 0);
     });
   });
 
