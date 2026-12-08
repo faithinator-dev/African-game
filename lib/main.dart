@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import 'features/world_map/world_map_home_screen.dart';
+import 'features/character/character_creation_screen.dart';
 import 'ui/app_theme.dart';
 
 void main() => runApp(const AfricanEmpiresApp());
@@ -13,6 +14,6 @@ class AfricanEmpiresApp extends StatelessWidget {
         debugShowCheckedModeBanner: false,
         title: 'African Empires — A Living Historical World',
         theme: buildEmpireTheme(),
-        home: const WorldMapHomeScreen(),
+        home: WorldMapHomeScreen(onStartCharacter:(context,polity,title)=>Navigator.of(context).push(MaterialPageRoute(builder:(_)=>CharacterCreationScreen(startingPolity:polity,startingRulerTitle:title)))),
       );
 }
