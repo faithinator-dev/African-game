@@ -287,6 +287,8 @@ class _WorldMapHomeScreenState extends State<WorldMapHomeScreen> {
   FilledButton.icon(onPressed:sim.rivalPlotActive?null:()=>setState(sim.generateRivalPlot),icon:const Icon(Icons.person_search),label:const Text('Generate hidden political scheme')),
   FilledButton.icon(onPressed:!sim.rivalPlotActive||sim.rivalPlotDiscovered?null:()=>setState(sim.investigatePlot),icon:const Icon(Icons.manage_search),label:const Text('Investigate rumours')),
   FilledButton.icon(onPressed:()=>setState(()=>sim.record('Rumours spread','A court rumour has entered political circulation. Its truth and source are uncertain.',NewsCategory.intrigue)),icon:const Icon(Icons.campaign),label:const Text('Spread a rumour')),
+  _section('RUMOURS ABOUT A PERSON'),
+  ...sim.people.map((p)=>OutlinedButton.icon(onPressed:()=>setState(()=>sim.record('Rumour about ${p.name}','A rumour concerning ${p.name} is circulating in court. Its truth and source are uncertain.',NewsCategory.intrigue)),icon:const Icon(Icons.chat_bubble_outline),label:Text('Spread rumour about ${p.name}'))),
   FilledButton.icon(onPressed:()=>setState(()=>sim.record('Court unrest','A political influence campaign has increased tension among rival factions.',NewsCategory.intrigue)),icon:const Icon(Icons.waves),label:const Text('Stir political unrest')),
   if(sim.rivalPlotDiscovered)_card('Exposed figure',sim.rivalPlotter,Icons.warning_amber),
   _section('SECRET SOCIETIES'),
