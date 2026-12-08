@@ -100,6 +100,8 @@ void main() {
    expect(state.people.every((person)=>person.name.trim().split(' ').length>=2),isTrue);
    expect(state.people.every((person)=>person.biography.isNotEmpty && person.traits.isNotEmpty),isTrue);
    expect(state.people.first.role,contains('Chief Adviser'));
+   final allNamedPeople=[...state.people.map((p)=>p.name),...state.empire.heroes.map((p)=>p.name),...state.empire.generals.map((p)=>p.name),...state.empire.spies.map((p)=>p.name)];
+   expect(allNamedPeople.toSet().length,allNamedPeople.length);
   });
   test('generated people receive a full identity and unique name', () {
    final state=PhaseFiveState();
