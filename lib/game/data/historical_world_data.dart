@@ -401,7 +401,7 @@ const nupePolity1500 = HistoricalPolitySnapshot(
   claimIds: ['nupe-tsoede-tradition-contested'],
   rulerTitle: 'Etsu (period ruler not asserted)',
   boundaryNote: 'No verified 1500 boundary or capital point is supplied for this record.',
-  settlementIds: const [],
+  settlementIds: [],
 );
 
 const historicalRelationships1500 = <HistoricalRelationship>[
