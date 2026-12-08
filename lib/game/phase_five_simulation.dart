@@ -2,6 +2,14 @@ import 'empire_systems.dart';
 import 'data/world_name_registry.dart';
 
 enum PoliticalRank { emperor, king, noble, commander, official, subject }
+enum CampaignOutcome { active, victory, defeat }
+
+class CampaignObjective {
+ const CampaignObjective({required this.id,required this.title,required this.description,required this.progress,required this.target,required this.completed});
+ final String id,title,description;
+ final int progress,target;
+ final bool completed;
+}
 enum NewsCategory { politics, diplomacy, family, war, economy, intrigue }
 
 class CharacterStats {
@@ -86,7 +94,7 @@ class InternalConflictRecord {
 
 class ThroneClaim {
  ThroneClaim({required this.claimant,required this.basis,required this.support});
- final String claimant,basis; final int support;
+ final String claimant,basis; final int support; bool resolved=false;
 }
 
 class WorldNews {
@@ -94,12 +102,28 @@ class WorldNews {
  final int day; final String title,detail; final NewsCategory category;
 }
 class PhaseFiveState {
- PhaseFiveState({this.day=1,this.speed=1,this.lawsLastReviewedDay=1,this.playerName='New Ruler',this.startingPolity='Oyo polity',this.playerRole='Ruler'}) : empire=EmpireSystems(playerRealm:startingPolity,playerRole:playerRole,playerName:playerName);
+ PhaseFiveState({this.day=1,this.speed=0,this.lawsLastReviewedDay=1,this.playerName='New Ruler',this.startingPolity='Oyo polity',this.playerRole='Ruler',this.playerBackground='Administrative household',this.playerAmbition='Earn trust through service'}) : empire=EmpireSystems(playerRealm:startingPolity,playerRole:playerRole,playerName:playerName) { _applyStartingBackground(); }
  int day,speed,lawsLastReviewedDay;
- final String playerName,startingPolity,playerRole;
+ final String playerName,startingPolity,playerRole,playerBackground,playerAmbition;
  final EmpireSystems empire;
  int activeTradeAgreements=0,activeMilitaryPacts=0;
  int treasury=120,food=90,knowledge=12,stability=68;
+ static const int campaignDeadlineDay=1095;
+ CampaignOutcome campaignOutcome=CampaignOutcome.active;
+ String? campaignOutcomeReason;
+ int developmentProjectsCompleted=0,foodProductionBonus=2,starvationMonths=0;
+ bool granaryBuilt=false,marketCharterEstablished=false,roadNetworkBuilt=false;
+ bool provinceCrisisPending=false,provinceCrisisResolved=false,publicFestivalHeld=false;
+ int get daysRemaining=>(campaignDeadlineDay-day).clamp(0,campaignDeadlineDay);
+ int get completedObjectives=>campaignObjectives.where((o)=>o.completed).length;
+ List<CampaignObjective> get campaignObjectives=>[
+  CampaignObjective(id:'support',title:'Earn public confidence',description:'Raise average public support to 70%',progress:empire.publicSupport.clamp(0,70),target:70,completed:empire.publicSupport>=70),
+  CampaignObjective(id:'stability',title:'Secure the realm',description:'Raise realm stability to 75',progress:stability.clamp(0,75),target:75,completed:stability>=75),
+  CampaignObjective(id:'treasury',title:'Strengthen the treasury',description:'Hold at least 250 coin',progress:treasury.clamp(0,250),target:250,completed:treasury>=250),
+  CampaignObjective(id:'projects',title:'Invest in the realm',description:'Complete two public development projects',progress:developmentProjectsCompleted.clamp(0,2),target:2,completed:developmentProjectsCompleted>=2),
+  CampaignObjective(id:'trade',title:'Open regional exchange',description:'Secure at least one trade agreement',progress:activeTradeAgreements.clamp(0,1),target:1,completed:activeTradeAgreements>=1),
+  CampaignObjective(id:'province',title:'Settle the provincial question',description:'Resolve the provincial authority crisis',progress:provinceCrisisResolved?1:0,target:1,completed:provinceCrisisResolved),
+ ];
  final Map<String,int> technologyLevels={'Agriculture':0,'Construction':0,'Metallurgy & Craft':0,'Commerce':0,'Education & Knowledge':0,'Military Organisation':0};
  int marriageCount=0,children=0;
  bool spousePregnant=false;
@@ -125,14 +149,112 @@ class PhaseFiveState {
  int get year=>1500+(day-1)~/365;
  int get dayOfYear=>(day-1)%365+1;
  bool get lawReviewDue=>day-lawsLastReviewedDay>=1460;
+ void advanceDays(int days){
+  if(days<=0||campaignOutcome!=CampaignOutcome.active)return;
+  for(var i=0;i<days&&campaignOutcome==CampaignOutcome.active;i++){advanceDay();}
+ }
  void advanceDay(){
-  day++;
-  empire.completeTraining(day);
-  empire.expireTimedRecords(day);
-  if(day%30==0){treasury+=empire.totalCoinYield*30;}
-  if(lawReviewDue && day-lawsLastReviewedDay==1460){lastLawReminderDay=day;news.insert(0,WorldNews(day,'Four-year law review due','The council calendar calls for a review of laws and institutions.',NewsCategory.politics));}
-  if(day%30==0){final claimant=people.firstWhere((p)=>p.rank==PoliticalRank.king);if(claimant.stats.loyalty<45 && claimant.stats.ambition>=65 && claimant.stats.influence>=70 && claimant.stats.legitimacy>=60 && !throneClaims.any((claim)=>claim.claimant==claimant.name)){raiseThroneClaim(claimant.name,'ambition amid declining royal loyalty',claimant.stats.influence);}}
-  if(spousePregnant && pregnancyStartDay!=null && day-pregnancyStartDay! >=280){spousePregnant=false;pregnancyStartDay=null;children++;news.insert(0,WorldNews(day,'A child is born','A new member joins the household and may later enter the succession record.',NewsCategory.family));}
+  if(campaignOutcome!=CampaignOutcome.active)return;
+  day++;empire.completeTraining(day);empire.expireTimedRecords(day);
+  if(day%30==0){
+   treasury+=empire.totalCoinYield*30;
+   food=(food-6+foodProductionBonus).clamp(0,999).toInt();
+   final subordinate=people.where((p)=>p.rank==PoliticalRank.king&&!p.removedFromCourt).firstOrNull;
+   if(subordinate!=null){if(stability>=65&&empire.publicSupport>=60){subordinate.stats.loyalty=(subordinate.stats.loyalty+1).clamp(0,100);}else{subordinate.stats.loyalty=(subordinate.stats.loyalty-1).clamp(0,100);}}
+   if(food==0){starvationMonths++;stability=(stability-8).clamp(0,100);_adjustPublicSupport(-4);record('Food shortage','Food reserves are exhausted. Public confidence and stability are falling.',NewsCategory.economy);}
+   else if(food<20){stability=(stability-3).clamp(0,100);_adjustPublicSupport(-1);record('Food reserves running low','The court is warned that food supplies need attention.',NewsCategory.economy);}else{starvationMonths=0;}
+   if(provinceCrisisPending){stability=(stability-1).clamp(0,100);record('Provincial pressure continues','The provincial delegation is still waiting for the court to answer its request.',NewsCategory.politics);}
+   if(starvationMonths>=3){_finishCampaign(CampaignOutcome.defeat,'The realm could not recover from prolonged food shortages.');}
+  }
+  if(day==30){
+   final claimant=people.where((p)=>p.rank==PoliticalRank.king&&!p.removedFromCourt).firstOrNull;
+   if(claimant!=null&&claimant.stats.loyalty<45&&claimant.stats.ambition>=65&&claimant.stats.influence>=70&&claimant.stats.legitimacy>=60&&!throneClaims.any((claim)=>claim.claimant==claimant.name)){raiseThroneClaim(claimant.name,'ambition amid declining royal loyalty',claimant.stats.influence);}
+  }
+  if(day==90&&!provinceCrisisResolved&&!provinceCrisisPending){provinceCrisisPending=true;record('Provincial authority crisis','The provincial delegation has renewed its request for greater local authority. The court must decide whether to recognise its request or reject it.',NewsCategory.politics);}
+  if(lawReviewDue&&day-lawsLastReviewedDay==1460){lastLawReminderDay=day;news.insert(0,WorldNews(day,'Four-year law review due','The council calendar calls for a review of laws and institutions.',NewsCategory.politics));}
+  if(spousePregnant&&pregnancyStartDay!=null&&day-pregnancyStartDay!>=280){spousePregnant=false;pregnancyStartDay=null;children++;news.insert(0,WorldNews(day,'A child is born','A new member joins the household and may later enter the succession record.',NewsCategory.family));}
+  _evaluateCampaign();
+ }
+ void _applyStartingBackground(){
+  switch(playerBackground){
+   case 'Merchant family':treasury+=25;for(final t in empire.territories){t.trade=(t.trade+5).clamp(0,100);}break;
+   case 'Craft community':knowledge+=3;for(final t in empire.territories){t.prosperity=(t.prosperity+3).clamp(0,100);}break;
+   case 'Rural household':food+=20;_adjustPublicSupport(2);break;
+   default:stability=(stability+3).clamp(0,100);break;
+  }
+  switch(playerAmbition){
+   case 'Build commercial influence':treasury+=15;break;
+   case 'Become a respected scholar':knowledge+=3;break;
+   case 'Strengthen my community':_adjustPublicSupport(3);stability=(stability+2).clamp(0,100);break;
+   default:_adjustPublicSupport(2);break;
+  }
+ }
+ void _adjustPublicSupport(int amount){for(final t in empire.territories){t.publicSupport=(t.publicSupport+amount).clamp(0,100);}}
+ void _finishCampaign(CampaignOutcome outcome,String reason){
+  if(campaignOutcome!=CampaignOutcome.active)return;
+  campaignOutcome=outcome;campaignOutcomeReason=reason;speed=0;
+  record(outcome==CampaignOutcome.victory?'The realm is secure':'The campaign has ended',reason,NewsCategory.politics);
+ }
+ void _evaluateCampaign(){
+  if(campaignOutcome!=CampaignOutcome.active)return;
+  if(stability<=0){_finishCampaign(CampaignOutcome.defeat,'Realm stability collapsed and the court lost the ability to govern.');return;}
+  if(campaignObjectives.every((o)=>o.completed)){_finishCampaign(CampaignOutcome.victory,'You secured public confidence, strengthened the court, invested in the realm, opened trade and settled the provincial question.');return;}
+  if(day>=campaignDeadlineDay){_finishCampaign(CampaignOutcome.defeat,'The three-year stewardship deadline passed before all campaign objectives were completed.');}
+ }
+ bool _canSpend(int amount)=>campaignOutcome==CampaignOutcome.active&&treasury>=amount;
+ bool buildGranary(){
+  if(granaryBuilt||!_canSpend(65))return false;
+  treasury-=65;food=(food+40).clamp(0,999).toInt();foodProductionBonus+=4;stability=(stability+2).clamp(0,100);developmentProjectsCompleted++;granaryBuilt=true;
+  record('Royal granary completed','The new granary improves storage and strengthens the realm’s food resilience.',NewsCategory.economy);advanceDays(30);return true;
+ }
+ bool establishMarketCharter(){
+  if(marketCharterEstablished||!_canSpend(85))return false;
+  final market=empire.territories.where((t)=>t.id=='river-city').firstOrNull;if(market==null)return false;
+  treasury-=85;market.prosperity=(market.prosperity+8).clamp(0,100);market.trade=(market.trade+12).clamp(0,100);_adjustPublicSupport(4);stability=(stability+1).clamp(0,100);developmentProjectsCompleted++;marketCharterEstablished=true;
+  record('Market charter established','Merchants receive clearer market rules and the town gains a stronger basis for regional exchange.',NewsCategory.economy);advanceDays(30);return true;
+ }
+ bool improveRoadNetwork(){
+  if(roadNetworkBuilt||!_canSpend(110))return false;
+  treasury-=110;for(final t in empire.territories){t.trade=(t.trade+5).clamp(0,100);t.prosperity=(t.prosperity+3).clamp(0,100);}developmentProjectsCompleted++;roadNetworkBuilt=true;
+  record('Road improvements completed','Routes between governed settlements are easier to maintain and local exchange becomes more reliable.',NewsCategory.economy);advanceDays(30);return true;
+ }
+ bool holdCouncilAssembly(){
+  if(!_canSpend(35))return false;
+  treasury-=35;stability=(stability+8).clamp(0,100);_adjustPublicSupport(3);
+  final p=people.where((p)=>p.rank==PoliticalRank.king&&!p.removedFromCourt).firstOrNull;if(p!=null)p.stats.loyalty=(p.stats.loyalty+6).clamp(0,100);
+  record('Council assembly held','The court heard competing interests, confirmed responsibilities and renewed its working agreement.',NewsCategory.politics);advanceDays(30);return true;
+ }
+ bool negotiateTradeAccord(){
+  if(!_canSpend(50)||!signTrade())return false;
+  treasury-=50;knowledge+=2;_adjustPublicSupport(2);record('Regional trade accord signed','A neighbouring market has agreed to a formal exchange arrangement.',NewsCategory.diplomacy);advanceDays(30);return true;
+ }
+ bool importFood(){
+  if(!_canSpend(30))return false;
+  treasury-=30;food=(food+40).clamp(0,999).toInt();record('Food supplies imported','Merchants have brought additional food into the realm.',NewsCategory.economy);advanceDays(30);return true;
+ }
+ bool holdPublicFestival(){
+  if(publicFestivalHeld||!_canSpend(45))return false;
+  treasury-=45;_adjustPublicSupport(3);stability=(stability+2).clamp(0,100);publicFestivalHeld=true;record('Public festival held','A public gathering strengthened ties between the court and local communities.',NewsCategory.family);advanceDays(30);return true;
+ }
+ bool resolveProvinceCrisis({required bool recogniseLocalAuthority}){
+  if(!provinceCrisisPending||!_canSpend(recogniseLocalAuthority?40:0))return false;
+  if(recogniseLocalAuthority){
+   treasury-=40;stability=(stability+7).clamp(0,100);_adjustPublicSupport(5);
+   final p=people.where((p)=>p.rank==PoliticalRank.king&&!p.removedFromCourt).firstOrNull;if(p!=null)p.stats.loyalty=(p.stats.loyalty+10).clamp(0,100);
+   record('Local authority recognised','The court accepted a negotiated settlement that gives the provincial leadership a clearer role in local affairs.',NewsCategory.politics);
+  }else{
+   stability=(stability-8).clamp(0,100);_adjustPublicSupport(-5);
+   final p=people.where((p)=>p.rank==PoliticalRank.king&&!p.removedFromCourt).firstOrNull;if(p!=null)p.stats.loyalty=(p.stats.loyalty-10).clamp(0,100);
+   record('Provincial request rejected','The court refused the request. The central administration retains its position, but local confidence and loyalty have suffered.',NewsCategory.politics);
+  }
+  provinceCrisisPending=false;provinceCrisisResolved=true;advanceDays(15);return true;
+ }
+ bool resolveThroneClaim(String claimant,{required bool recognise}){
+  final claim=throneClaims.where((c)=>c.claimant==claimant&&!c.resolved).firstOrNull;if(claim==null)return false;claim.resolved=true;
+  final p=people.where((p)=>p.name==claimant).firstOrNull;
+  if(recognise){stability=(stability+5).clamp(0,100);_adjustPublicSupport(2);if(p!=null)p.stats.loyalty=(p.stats.loyalty+8).clamp(0,100);record('Claimant recognised','The court recognised ${claim.claimant} and established a negotiated political settlement.',NewsCategory.politics);}
+  else{stability=(stability-5).clamp(0,100);_adjustPublicSupport(-2);if(p!=null)p.stats.loyalty=(p.stats.loyalty-10).clamp(0,100);record('Claim rejected','The court rejected ${claim.claimant}’s claim. The dispute may continue to affect political relations.',NewsCategory.politics);}
+  _evaluateCampaign();return true;
  }
  bool upgradeTechnology(String branch){if(!technologyLevels.containsKey(branch)||knowledge<5)return false;knowledge-=5;technologyLevels[branch]=technologyLevels[branch]!+1;record('Technology improved','$branch advanced to level ${technologyLevels[branch]}.',NewsCategory.economy);return true;}
  void announcePregnancy(){spousePregnant=true;pregnancyStartDay=day;news.insert(0,WorldNews(day,'Pregnancy announced','The royal household records an expected child.',NewsCategory.family));}
