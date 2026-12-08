@@ -1,4 +1,4 @@
-import 'package:material_ui/material_ui.dart';
+import 'package:flutter/material.dart';
 
 import '../../simulation/domain/presidential_state.dart';
 import '../../ui/app_theme.dart';
