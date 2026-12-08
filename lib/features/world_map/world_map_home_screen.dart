@@ -190,7 +190,7 @@ class _WorldMapHomeScreenState extends State<WorldMapHomeScreen> {
    Text(o.id=='projects'?' ${o.progress}/${o.target}':o.id=='support'?' ${o.progress}%':o.id=='stability'?' ${o.progress}/${o.target}':o.id=='treasury'?' ${o.progress} coin':'${o.completed?'DONE':'PENDING'}',style:const TextStyle(fontSize:9,color:muted)),
   ]))),
   if(sim.campaignOutcome==CampaignOutcome.active)...[
-   const Divider(color:Colors.white12,height:18),const Text('STRATEGIC DECISIONS · EACH TAKES 30 DAYS',style:TextStyle(color:gold,fontWeight:FontWeight.w800,fontSize:9,letterSpacing:1)),
+   const Divider(color:Colors.white12,height:18),const Text('STRATEGIC ACTIONS · 30 DAYS EACH (CRISES: 15 DAYS)',style:TextStyle(color:gold,fontWeight:FontWeight.w800,fontSize:9,letterSpacing:1)),
    const SizedBox(height:8),Wrap(spacing:7,runSpacing:7,children:[
     _campaignAction('Build granary','65 coin',sim.granaryBuilt||sim.treasury<65,sim.buildGranary,'Granary unavailable: check funds or existing project.'),
     _campaignAction('Market charter','85 coin',sim.marketCharterEstablished||sim.treasury<85,sim.establishMarketCharter,'Market charter unavailable: check funds or existing project.'),
@@ -208,7 +208,7 @@ class _WorldMapHomeScreenState extends State<WorldMapHomeScreen> {
       FilledButton(onPressed:sim.treasury<40?null:()=>_runCampaignAction(()=>sim.resolveProvinceCrisis(recogniseLocalAuthority:true),'You need 40 coin to negotiate recognition.'),child:const Text('Recognise · 40')),
       OutlinedButton(onPressed:()=>_runCampaignAction(()=>sim.resolveProvinceCrisis(recogniseLocalAuthority:false),'The crisis is no longer active.'),child:const Text('Reject request')),
      ]),
-    ]),
+    ])),
    ],
    ...sim.throneClaims.where((claim)=>!claim.resolved).map((claim)=>Container(margin:const EdgeInsets.only(top:10),padding:const EdgeInsets.all(12),decoration:BoxDecoration(color:const Color(0xFF30291D),borderRadius:BorderRadius.circular(12)),child:Column(crossAxisAlignment:CrossAxisAlignment.start,children:[
     Text('THRONE CLAIM · ${claim.claimant}',style:const TextStyle(color:gold,fontWeight:FontWeight.w800,fontSize:10)),
