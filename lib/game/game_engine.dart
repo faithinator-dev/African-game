@@ -26,6 +26,7 @@ class GameState {
   GameState({required this.playerName, required this.origin, this.startingPolity = 'Oyo polity', this.ambition = 'Earn trust through service', required this.role, required this.day, required this.food, required this.wealth, required this.influence, required this.legitimacy, required this.reports, required this.actors});
   final String playerName;
   final String origin;
+  final String startingPolity;
   final String ambition;
   String role;
   int day;
