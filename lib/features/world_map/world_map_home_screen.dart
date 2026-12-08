@@ -134,10 +134,12 @@ class _WorldMapHomeScreenState extends State<WorldMapHomeScreen> {
  ]);
 
  Widget _dashboard()=>_list('YOUR KINGDOM','Your people, court, economy and institutions',[
-  _hero('OYO 1500 · STEWARDSHIP CAMPAIGN','${sim.playerName} · Ruler of ${sim.startingPolity}'),
-   _campaignPanel(),
+  _hero(widget.enableStewardshipCampaign?'OYO 1500 · STEWARDSHIP CAMPAIGN':'HISTORICAL WORLD ATLAS',widget.enableStewardshipCampaign?'${sim.playerName} · Ruler of ${sim.startingPolity}':'Choose Oyo on the map to begin the first playable campaign'),
+   if(widget.enableStewardshipCampaign)_campaignPanel(),
+   if(!widget.enableStewardshipCampaign)_card('No active campaign','Explore the world atlas, then select Oyo to start the first playable scenario.',Icons.flag),
    Wrap(spacing:8,runSpacing:8,children:[
    _stat('Treasury','${sim.treasury}',Icons.account_balance),
+   _stat('Food reserves','${sim.food}',Icons.grass),
    _stat('Monthly coin','${sim.empire.totalCoinYield*30}',Icons.monetization_on),
    _stat('Public support','${sim.empire.publicSupport}%',Icons.favorite),
    _stat('Stability','${sim.stability}/100',Icons.balance),
