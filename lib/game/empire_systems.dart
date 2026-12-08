@@ -106,6 +106,15 @@ class EmpireSystems {
       ReligionProfile(id:'local-traditions',name:'Local traditions',family:'Indigenous traditions',followers:12000),
       ReligionProfile(id:'hindu',name:'Hindu traditions',family:'Dharmic',followers:0),
       ReligionProfile(id:'buddhist',name:'Buddhist traditions',family:'Dharmic',followers:0),
+      ReligionProfile(id:'judaism',name:'Judaism',family:'Abrahamic',followers:0),
+      ReligionProfile(id:'jainism',name:'Jain traditions',family:'Dharmic',followers:0),
+      ReligionProfile(id:'sikhism',name:'Sikh traditions',family:'Dharmic',followers:0),
+      ReligionProfile(id:'zoroastrian',name:'Zoroastrianism',family:'Iranian religious tradition',followers:0),
+      ReligionProfile(id:'confucian',name:'Confucian traditions',family:'East Asian traditions',followers:0),
+      ReligionProfile(id:'taoist',name:'Daoist traditions',family:'East Asian traditions',followers:0),
+      ReligionProfile(id:'shinto',name:'Shinto',family:'Japanese traditions',followers:0),
+      ReligionProfile(id:'aztec',name:'Mexica religious traditions',family:'Mesoamerican traditions',followers:0),
+      ReligionProfile(id:'inca',name:'Inca religious traditions',family:'Andean traditions',followers:0),
     ]);
     heroes.addAll([
       HeroRecord(name:'Akin the Pathfinder',speciality:'Exploration',reputation:78,hireCost:95),
@@ -136,6 +145,7 @@ class EmpireSystems {
   final List<ArmyTraining> training=[];
   final List<CityLeaderboardEntry> cityLeaderboard=[];
   final Map<String,RealmRelation> relations={};
+  final Map<String,int> subordinateRulerCounts={'Imperial court':3,'Provincial King':1};
   final Map<GuildKind,bool> guildMembership={for (final g in GuildKind.values) g:false};
   final Set<String> joinedOrders={};
   final Set<String> activeExpeditions={};
@@ -200,7 +210,8 @@ class EmpireSystems {
     return true;
   }
 
-  int armyGroupCountFor(String ruler) => territories.where((t)=>t.ruler==ruler).fold(0,(sum,t)=>sum+t.barracks.clamp(1,4));
+  int armyGroupCountFor(String ruler) => subordinateRulerCounts[ruler] ?? territories.where((t)=>t.ruler==ruler).fold(0,(sum,t)=>sum+t.barracks.clamp(1,4));
+  bool startSkillTraining({required String skill,required int day,required int years}){if(years<2||years>4||training.any((t)=>t.name==skill))return false;training.add(ArmyTraining(name:skill,startedDay:day,durationDays:years*365));return true;}
   bool recruitGeneral(String name,int treasury) {
     if(treasury<180 || generals.any((g)=>g.name==name)) return false;
     generals.add(GeneralRecord(name:name,skill:35));
