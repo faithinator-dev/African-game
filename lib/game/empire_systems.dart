@@ -1,0 +1,250 @@
+/// Core political, economic, religious and military records for the living-world simulation.
+/// These are simulation structures; historical starting data must be separately sourced.
+enum ClaimStatus { prepared, heard, accepted, rejected, expired, campaignStarted }
+enum ClaimScope { city, rulingTerritory }
+enum GuildKind { orders, ancientOnes, guildHall, tradeCaravan, witchCircle, forge, spyNetwork }
+
+class RealmRelation {
+  RealmRelation({required this.otherRealm, this.loyalty=55, this.trust=50, this.respect=50, this.grievance=0});
+  final String otherRealm;
+  int loyalty, trust, respect, grievance;
+  int get stability => ((loyalty + trust + respect) ~/ 3 - grievance ~/ 3).clamp(0, 100);
+}
+
+class RulingTerritory {
+  RulingTerritory({
+    required this.id, required this.name, required this.city, required this.region,
+    required this.ruler, required this.rulerTitle, this.ownerRealm, this.isImperialHolding=false,
+    this.population=12000, this.prosperity=50, this.publicSupport=55, this.barracks=1,
+    this.trade=45, this.governance=45, this.military=35, this.strategy=40,
+    this.religion='Local traditions', this.coinName='Local coin',
+  });
+  final String id, name, city, region, rulerTitle;
+  String ruler;
+  String? ownerRealm;
+  bool isImperialHolding;
+  int population, prosperity, publicSupport, barracks, trade, governance, military, strategy;
+  String religion, coinName;
+  int get dailyCoinYield => ((prosperity * publicSupport * population) / 1000000).round().clamp(1, 500);
+  int get garrisonCapacity => barracks * 250;
+  int get militaryScore => (military + strategy + barracks * 4).clamp(0, 100);
+}
+
+class PoliticalClaim {
+  PoliticalClaim({
+    required this.id, required this.claimant, required this.target, required this.scope,
+    required this.basis, required this.filedDay, required this.expiresDay,
+    this.meetingHeld=false, this.accepted=false,
+  });
+  final String id, claimant, target, basis;
+  final ClaimScope scope;
+  final int filedDay, expiresDay;
+  bool meetingHeld, accepted;
+  String get label => scope == ClaimScope.city ? 'City claim' : 'Ruling-territory claim';
+}
+
+class CampaignTruce {
+  CampaignTruce({required this.firstRealm, required this.secondRealm, required this.endsOnDay});
+  final String firstRealm, secondRealm;
+  final int endsOnDay;
+  bool appliesTo(String a, String b) =>
+      (firstRealm == a && secondRealm == b) || (firstRealm == b && secondRealm == a);
+}
+
+class ReligionProfile {
+  ReligionProfile({required this.id, required this.name, required this.family, this.followers=0, this.tolerance=50});
+  final String id, name, family;
+  int followers, tolerance;
+}
+
+class HeroRecord {
+  HeroRecord({required this.name, required this.speciality, required this.reputation, this.hireCost=80, this.hired=false});
+  final String name, speciality;
+  final int reputation, hireCost;
+  bool hired;
+}
+
+class GeneralRecord {
+  GeneralRecord({required this.name, required this.skill, this.armyGroups=1, this.salary=12});
+  final String name;
+  int skill, armyGroups, salary;
+}
+
+class ArmyTraining {
+  ArmyTraining({required this.name, required this.startedDay, required this.durationDays, this.completed=false});
+  final String name;
+  final int startedDay, durationDays;
+  bool completed;
+  int get yearsRequired => (durationDays / 365).round();
+}
+
+class SpyAgent {
+  SpyAgent({required this.name, required this.cover, required this.skill, this.hired=true});
+  final String name, cover;
+  int skill;
+  bool hired;
+}
+
+class CityLeaderboardEntry {
+  const CityLeaderboardEntry({required this.city, required this.realm, required this.trade, required this.governance, required this.military, required this.strategy});
+  final String city, realm;
+  final int trade, governance, military, strategy;
+  int get overall => (trade + governance + military + strategy) ~/ 4;
+}
+
+class EmpireSystems {
+  EmpireSystems({required this.playerRealm, required this.playerRole}) {
+    territories.addAll([
+      RulingTerritory(id:'oyo-capital',name:'Oyo central territory',city:'Oyo-Ile region',region:'West Africa',ruler:playerRole == 'Ruler' ? 'Player' : 'Alaafin',rulerTitle:'Alaafin',ownerRealm:playerRealm,isImperialHolding:playerRole == 'Ruler',prosperity:62,publicSupport:68,barracks:3,trade:72,governance:66,military:65,strategy:71,religion:'Yoruba traditional religion',coinName:'Local market coin'),
+      RulingTerritory(id:'river-city',name:'River market district',city:'River market',region:'West Africa',ruler:'Market council',rulerTitle:'Council',ownerRealm:playerRealm,prosperity:75,publicSupport:61,barracks:1,trade:88,governance:58,military:32,strategy:44,religion:'Local traditions',coinName:'Market coin'),
+      RulingTerritory(id:'frontier-town',name:'Frontier town',city:'Frontier town',region:'West Africa',ruler:'Provincial King',rulerTitle:'King',ownerRealm:playerRealm,prosperity:48,publicSupport:42,barracks:2,trade:39,governance:46,military:70,strategy:76,religion:'Local traditions',coinName:'Town coin'),
+    ]);
+    religions.addAll([
+      ReligionProfile(id:'yoruba-traditions',name:'Yoruba traditional religion',family:'Indigenous traditions',followers:68000),
+      ReligionProfile(id:'islam',name:'Islam',family:'Abrahamic',followers:24000),
+      ReligionProfile(id:'christianity',name:'Christianity',family:'Abrahamic',followers:8000),
+      ReligionProfile(id:'local-traditions',name:'Local traditions',family:'Indigenous traditions',followers:12000),
+      ReligionProfile(id:'hindu',name:'Hindu traditions',family:'Dharmic',followers:0),
+      ReligionProfile(id:'buddhist',name:'Buddhist traditions',family:'Dharmic',followers:0),
+    ]);
+    heroes.addAll([
+      HeroRecord(name:'Akin the Pathfinder',speciality:'Exploration',reputation:78,hireCost:95),
+      HeroRecord(name:'Mara of the Market',speciality:'Trade and negotiation',reputation:83,hireCost:110),
+      HeroRecord(name:'Tariq the Strategist',speciality:'Military planning',reputation:88,hireCost:145),
+    ]);
+    generals.addAll([
+      GeneralRecord(name:'Royal Commander',skill:62,armyGroups:1),
+    ]);
+    spies.addAll([
+      SpyAgent(name:'Quiet Heron',cover:'Travelling merchant',skill:42),
+    ]);
+    cityLeaderboard.addAll([
+      const CityLeaderboardEntry(city:'River market',realm:'Player realm',trade:88,governance:58,military:32,strategy:44),
+      const CityLeaderboardEntry(city:'Oyo-Ile region',realm:'Player realm',trade:72,governance:66,military:65,strategy:71),
+      const CityLeaderboardEntry(city:'Frontier town',realm:'Player realm',trade:39,governance:46,military:70,strategy:76),
+    ]);
+  }
+
+  final String playerRealm, playerRole;
+  final List<RulingTerritory> territories=[];
+  final List<PoliticalClaim> claims=[];
+  final List<CampaignTruce> truces=[];
+  final List<ReligionProfile> religions=[];
+  final List<HeroRecord> heroes=[];
+  final List<GeneralRecord> generals=[];
+  final List<SpyAgent> spies=[];
+  final List<ArmyTraining> training=[];
+  final List<CityLeaderboardEntry> cityLeaderboard=[];
+  final Map<String,RealmRelation> relations={};
+  final Map<GuildKind,bool> guildMembership={for (final g in GuildKind.values) g:false};
+  final Set<String> joinedOrders={};
+  final Set<String> activeExpeditions={};
+  int heldTitles=1;
+  int totalCoinYield=>territories.where((t)=>t.ownerRealm==playerRealm || t.isImperialHolding).fold(0,(sum,t)=>sum+t.dailyCoinYield);
+  int get publicSupport=>territories.isEmpty?0:territories.map((t)=>t.publicSupport).reduce((a,b)=>a+b)~/territories.length;
+  int get maxTitles=>3;
+  int get titleConcentrationPenalty=>heldTitles>2?(heldTitles-2)*12:0;
+  bool canGrantTitle=>heldTitles<maxTitles;
+
+  PoliticalClaim? fileClaim({required String id,required String target,required ClaimScope scope,required String basis,required int day}) {
+    if (claims.any((c)=>c.target==target && c.claimant==playerRealm && c.expiresDay>day && !c.accepted)) return null;
+    final claim=PoliticalClaim(id:id,claimant:playerRealm,target:target,scope:scope,basis:basis,filedDay:day,expiresDay:day+730);
+    claims.add(claim);
+    return claim;
+  }
+
+  bool holdClaimMeeting(String claimId,int day) {
+    final claim=claims.where((c)=>c.id==claimId).firstOrNull;
+    if(claim==null || day>claim.expiresDay || claim.meetingHeld) return false;
+    claim.meetingHeld=true;
+    return true;
+  }
+
+  bool resolveClaim(String claimId,{required bool accepted,int day}) {
+    final claim=claims.where((c)=>c.id==claimId).firstOrNull;
+    if(claim==null || !claim.meetingHeld || day>claim.expiresDay) return false;
+    claim.accepted=accepted;
+    return true;
+  }
+
+  int truceEndDay(String otherRealm) {
+    final active=truces.where((t)=>t.appliesTo(playerRealm,otherRealm)).toList();
+    if(active.isEmpty) return 0;
+    return active.map((t)=>t.endsOnDay).reduce((a,b)=>a>b?a:b);
+  }
+
+  bool canLaunchClaimedCampaign(String claimId,{required int day}) {
+    final claim=claims.where((c)=>c.id==claimId).firstOrNull;
+    if(claim==null || !claim.accepted || !claim.meetingHeld || day>claim.expiresDay) return false;
+    if(day<truceEndDay(claim.target)) return false;
+    claim.accepted=false;
+    return true;
+  }
+
+  void recordCampaignPeace(String otherRealm,int day) {
+    truces.removeWhere((t)=>t.appliesTo(playerRealm,otherRealm));
+    truces.add(CampaignTruce(firstRealm:playerRealm,secondRealm:otherRealm,endsOnDay:day+1095));
+  }
+
+  bool grantRulership(RulingTerritory territory,String newRuler) {
+    if(!canGrantTitle) return false;
+    territory.ruler=newRuler;
+    territory.isImperialHolding=false;
+    heldTitles++;
+    if(heldTitles>=3) {
+      for(final relation in relations.values) {
+        relation.trust=(relation.trust-8).clamp(0,100);
+        relation.respect=(relation.respect-5).clamp(0,100);
+      }
+    }
+    return true;
+  }
+
+  int armyGroupCountFor(String ruler) => territories.where((t)=>t.ruler==ruler).fold(0,(sum,t)=>sum+t.barracks.clamp(1,4));
+  bool recruitGeneral(String name,int treasury) {
+    if(treasury<180 || generals.any((g)=>g.name==name)) return false;
+    generals.add(GeneralRecord(name:name,skill:35));
+    return true;
+  }
+  bool trainElite({required String unitName,required int day,required int years,required bool emperor}) {
+    if(years<2 || years>4 || training.any((t)=>t.name==unitName)) return false;
+    if(!emperor && !unitName.toLowerCase().contains('city guard')) return false;
+    training.add(ArmyTraining(name:unitName,startedDay:day,durationDays:years*365));
+    return true;
+  }
+  bool completeTraining(int day) {
+    var changed=false;
+    for(final item in training) {
+      if(!item.completed && day-item.startedDay>=item.durationDays) { item.completed=true; changed=true; }
+    }
+    return changed;
+  }
+  bool hireHero(String name) {
+    final hero=heroes.where((h)=>h.name==name).firstOrNull;
+    if(hero==null || hero.hired) return false;
+    hero.hired=true;
+    return true;
+  }
+  bool hireSpy(String name,String cover,int skill) {
+    if(spies.any((s)=>s.name==name)) return false;
+    spies.add(SpyAgent(name:name,cover:cover,skill:skill));
+    return true;
+  }
+  void joinGuild(GuildKind guild) => guildMembership[guild]=true;
+  void updateCityFaith(String territoryId,String religion) {
+    final territory=territories.where((t)=>t.id==territoryId).firstOrNull;
+    if(territory==null) return;
+    territory.religion=religion;
+    final profile=religions.where((r)=>r.name==religion).firstOrNull;
+    if(profile!=null) profile.followers+=territory.population;
+  }
+  List<CityLeaderboardEntry> leadersBy(String metric) {
+    final entries=[...cityLeaderboard];
+    entries.sort((a,b)=>switch(metric) {'trade'=>b.trade.compareTo(a.trade),'government'=>b.governance.compareTo(a.governance),'war'=>b.military.compareTo(a.military),_=>b.overall.compareTo(a.overall)});
+    return entries;
+  }
+}
+
+extension FirstOrNullEmpire<T> on Iterable<T> {
+  T? get firstOrNull { final iterator=this.iterator; return iterator.moveNext()?iterator.current:null; }
+}
