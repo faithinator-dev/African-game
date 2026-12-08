@@ -110,6 +110,9 @@ class _WorldMapHomeScreenState extends State<WorldMapHomeScreen> {
   _card('The Ancient Ones','An old and influential order',Icons.auto_awesome,onTap:()=>_openKingdomModule('Ancient Ones')),
   _card('Guild Hall','The Witch, spy network, forge, caravan and other guilds',Icons.account_balance,onTap:()=>_openKingdomModule('Guild Hall')),
   _card('Expeditions','Send people beyond your borders',Icons.explore,onTap:()=>_openKingdomModule('Expeditions')),
+  _card('Tournaments','Meet notable people, earn recognition and receive invitations',Icons.emoji_events,onTap:()=>_openKingdomModule('Tournaments')),
+  _card('Promenade','Visit public places and improve personal relationships',Icons.directions_walk,onTap:()=>_openKingdomModule('Promenade')),
+  _card('The Witch','A fictional lorekeeper, rumours and old knowledge',Icons.auto_awesome,onTap:()=>_openKingdomModule('The Witch')),
   _card('Claims & council meetings','Present a claim before any campaign can begin',Icons.gavel,onTap:()=>_openKingdomModule('Claims & Council')),
  ]);
 
@@ -217,6 +220,21 @@ class _WorldMapHomeScreenState extends State<WorldMapHomeScreen> {
       if(claim.accepted)action('Launch campaign when truce ends',(){final launched=sim.launchClaimedCampaign(claim.id);if(launched)sim.record('Campaign authorised','The approved claim has moved into a campaign.',NewsCategory.war);close();},disabled:sim.day<sim.empire.truceEndDay(claim.opponentRealm)),
      ])))),
     ];
+   case 'Tournaments':
+    return [
+     _card('Tournament grounds','A public gathering for skill, reputation and introductions to nobles and visiting rulers.',Icons.emoji_events),
+     action('Attend a tournament',(){setState(()=>sim.record('Tournament attended','Your character attended a public tournament and gained a little renown among the gathered court.',NewsCategory.family));close();}),
+    ];
+   case 'Promenade':
+    return [
+     _card('Public promenade','Walk through a public gathering place, meet residents and build personal relationships.',Icons.directions_walk),
+     action('Spend time among the people',(){setState(()=>sim.stability=(sim.stability+1).clamp(0,100));sim.record('Public promenade','The ruler spent time among the people and heard local concerns.',NewsCategory.politics);close();}),
+    ];
+   case 'The Witch':
+    return [
+     _card('The Witch','A fictional court lorekeeper whose stories, rumours and historical knowledge can influence court opinion.',Icons.auto_awesome),
+     action('Consult the lorekeeper',(){setState(()=>sim.knowledge+=1);sim.record('Court lore consulted','A fragment of old knowledge was added to the royal archive.',NewsCategory.intrigue);close();}),
+    ];
    case 'Law & Justice':
     return [
      _card('Four-year review','Law is reviewed every four in-game years. The review is currently ${sim.lawReviewDue?'due':'not due'}.',Icons.gavel),
@@ -230,11 +248,15 @@ class _WorldMapHomeScreenState extends State<WorldMapHomeScreen> {
  Widget _army()=>_list('ARMY & COMMAND','Your forces depend on barracks, rank, generals and loyalty',[
   _hero('MILITARY ORGANISATION','${sim.empire.territories.fold<int>(0,(n,t)=>n+t.garrisonCapacity)} garrison capacity across governed settlements'),
   _gridStat('Army groups','${sim.empire.territories.fold<int>(0,(n,t)=>n+t.barracks)}',Icons.shield),
+  ...sim.empire.subordinateRulerCounts.entries.map((e)=>_card('${e.key}','${e.value} subordinate ruler army groups',Icons.groups)),
   _gridStat('Generals','${sim.empire.generals.length}',Icons.military_tech),
   ...sim.empire.generals.map((g)=>_card(g.name,'Skill ${g.skill} · Army groups ${g.armyGroups} · Salary ${g.salary}/month',Icons.person)),
   FilledButton.icon(onPressed:sim.treasury<180?null:(){setState((){if(sim.empire.recruitGeneral('General ${sim.empire.generals.length+1}',sim.treasury))sim.treasury-=180;});},icon:const Icon(Icons.person_add),label:const Text('Recruit general · 180 coin')),
   _section('BARRACKS & LOCAL FORCES'),
   ...sim.empire.territories.map((t)=>_card(t.city,'${t.ruler} · ${t.barracks} barracks · capacity ${t.garrisonCapacity} · military ${t.militaryScore}',Icons.location_city)),
+  _section('COMMANDER EDUCATION'),
+  _card('Military studies','The player may study leadership and strategy for two to four years.',Icons.school),
+  for(final years in [2,3,4])FilledButton(onPressed:()=>setState(()=>sim.empire.startSkillTraining(skill:'Player military studies ${years}y',day:sim.day,years:years)),child:Text('Study military leadership · ${years} years')),
   _section('ELITE TRAINING'),
   _card('Training rule',isEmperor?'Imperial rulers can train elite army formations over 2–4 years.':'Kings and lesser rulers may train elite city guards; imperial elite formations are reserved for the emperor.',Icons.school),
   for(final years in [2,3,4])FilledButton(onPressed:()=>setState(()=>sim.empire.trainElite(unitName:isEmperor?'Imperial elite squad ${years}y':'Elite city guard ${years}y',day:sim.day,years:years,emperor:isEmperor)),child:Text('Begin ${years}-year elite training')),
