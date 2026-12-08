@@ -1,0 +1,45 @@
+import 'package:flutter_test/flutter_test.dart';
+import 'package:african_empires/game/phase_five_simulation.dart';
+
+void main() {
+ group('PhaseFiveState', () {
+  test('advances one day per tick and supports 3x and 5x externally', () {
+   final state=PhaseFiveState();
+   state.advanceDay();
+   expect(state.day,2);
+   state.speed=3;
+   for(var i=0;i<state.speed;i++){state.advanceDay();}
+   expect(state.day,5);
+   state.speed=5;
+   for(var i=0;i<state.speed;i++){state.advanceDay();}
+   expect(state.day,10);
+  });
+  test('law review becomes due after four 365-day years', () {
+   final state=PhaseFiveState();
+   for(var i=0;i<1460;i++){state.advanceDay();}
+   expect(state.lawReviewDue,isTrue);
+   state.reviewLaws();
+   expect(state.lawReviewDue,isFalse);
+  });
+  test('enforces two trade agreements and one military pact', () {
+   final state=PhaseFiveState();
+   expect(state.signTrade(),isTrue);
+   expect(state.signTrade(),isTrue);
+   expect(state.signTrade(),isFalse);
+   expect(state.signMilitaryPact(),isTrue);
+   expect(state.signMilitaryPact(),isFalse);
+  });
+  test('global starter list has multiple world regions', () {
+   expect(historicalStates1500.map((s)=>s.region).toSet().length,greaterThan(5));
+  });
+  test('pregnancy event is dated from announcement', () {
+   final state=PhaseFiveState();
+   state.announcePregnancy();
+   for(var i=0;i<279;i++){state.advanceDay();}
+   expect(state.children,0);
+   state.advanceDay();
+   expect(state.children,1);
+   expect(state.spousePregnant,isFalse);
+  });
+ });
+}
