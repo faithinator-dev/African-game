@@ -112,6 +112,57 @@ void main() {
    expect(person.biography,contains('Royal secretary'));
    expect(person.age,inInclusiveRange(18,62));
   });
+  test('stewardship campaign begins paused with clear objectives', () {
+   final state=PhaseFiveState(enableStewardshipCampaign:true);
+   expect(state.speed,0);
+   expect(state.campaignOutcome,CampaignOutcome.active);
+   expect(state.campaignObjectives.length,7);
+   expect(state.daysRemaining,1095);
+  });
+  test('strategic projects spend treasury, improve the realm and consume time', () {
+   final state=PhaseFiveState(enableStewardshipCampaign:true);
+   final initialTreasury=state.treasury;
+   final initialDay=state.day;
+   expect(state.buildGranary(),isTrue);
+   expect(state.granaryBuilt,isTrue);
+   expect(state.developmentProjectsCompleted,1);
+   expect(state.treasury,lessThan(initialTreasury));
+   expect(state.food,greaterThan(90));
+   expect(state.day,initialDay+30);
+   expect(state.buildGranary(),isFalse);
+  });
+  test('autonomous court claim and provincial crisis require player decisions', () {
+   final state=PhaseFiveState(enableStewardshipCampaign:true);
+   state.advanceDays(29);
+   expect(state.throneClaims,hasLength(1));
+   expect(state.throneClaims.single.resolved,isFalse);
+   expect(state.resolveThroneClaim('Adeyemi Akinyemi',recognise:true),isTrue);
+   state.advanceDays(60);
+   expect(state.provinceCrisisPending,isTrue);
+   expect(state.resolveProvinceCrisis(recogniseLocalAuthority:true),isTrue);
+   expect(state.provinceCrisisResolved,isTrue);
+   expect(state.provinceCrisisPending,isFalse);
+  });
+  test('player can win the first Oyo stewardship campaign through decisions', () {
+   final state=PhaseFiveState(enableStewardshipCampaign:true);
+   state.advanceDays(29);
+   expect(state.resolveThroneClaim('Adeyemi Akinyemi',recognise:true),isTrue);
+   expect(state.buildGranary(),isTrue);
+   expect(state.establishMarketCharter(),isTrue);
+   expect(state.holdCouncilAssembly(),isTrue);
+   expect(state.negotiateTradeAccord(),isTrue);
+   expect(state.provinceCrisisPending,isTrue);
+   expect(state.resolveProvinceCrisis(recogniseLocalAuthority:true),isTrue);
+   expect(state.campaignOutcome,CampaignOutcome.victory);
+   expect(state.completedObjectives,state.campaignObjectives.length);
+  });
+  test('neglecting food and provincial stability can end the campaign in defeat', () {
+   final state=PhaseFiveState(enableStewardshipCampaign:true);
+   state.advanceDays(30*30);
+   expect(state.campaignOutcome,CampaignOutcome.defeat);
+   expect(state.campaignOutcomeReason,isNotNull);
+   expect(state.speed,0);
+  });
   test('pregnancy event is dated from announcement', () {
    final state=PhaseFiveState();
    state.announcePregnancy();
