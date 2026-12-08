@@ -168,7 +168,19 @@ class _WorldMapHomeScreenState extends State<WorldMapHomeScreen> {
    case 'Territories':
     return [
      _card('Imperial authority','Unassigned conquered territory remains under the ruler until a title is granted.',Icons.account_balance),
-     ...sim.empire.territories.map((t)=>_card(t.name,'${t.city} · Ruler: ${t.ruler} · ${t.barracks} barracks · ${t.dailyCoinYield} coin/day',Icons.location_city)),
+     ...sim.empire.territories.map((t)=>Card(color:const Color(0xFF202E28),child:ListTile(
+      leading:const Icon(Icons.location_city,color:gold),title:Text(t.name),
+      subtitle:Text('${t.city} · Ruler: ${t.ruler} · ${t.barracks} barracks · ${t.dailyCoinYield} coin/day',style:const TextStyle(color:muted,fontSize:10)),
+      trailing:isEmperor?FilledButton(onPressed:!sim.empire.canGrantTitle?null:(){
+       setState((){
+        sim.addGeneratedPerson(culture:'yoruba',role:'Appointed territorial ruler',rank:PoliticalRank.king);
+        final newRuler=sim.people.last.name;
+        sim.empire.grantRulership(t,newRuler);
+        sim.record('Rulership granted','${newRuler} received authority over ${t.city}.',NewsCategory.politics);
+       });
+       close();
+      },child:const Text('Grant title')):null
+     ))),
      _card('Title concentration','${sim.empire.heldTitles}/3 titles held · Concentration penalty: ${sim.empire.titleConcentrationPenalty}',Icons.warning_amber),
     ];
    case 'Heroes':
