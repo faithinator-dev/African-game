@@ -79,10 +79,7 @@ class WorldNameRegistry {
     'akan':'akan','swahili':'swahili','hausa':'hausa','nupe_polity':'nupe'
   };
 
-  static const Map<String,List<String>> _extraGiven={
-    'edo':['Ewuare','Ozolua','Esigie','Orhogbua','Osawe','Eghosa','Osarobo','Uyi','Efe','Ivie'],
-  };
-  static List<String> namesFor(String culture) => givenNames[_key(culture)] ?? _extraGiven[_key(culture)] ?? const ['Ayo','Mara','Kofi','Amara','Tariq','Nia'];
+  static List<String> namesFor(String culture) => givenNames[_key(culture)] ?? const ['Ayo','Mara','Kofi','Amara','Tariq','Nia'];
   static List<String> familyNamesFor(String culture) => familyNames[_key(culture)] ?? const ['of the River','of the Market','of the Hills','of the Grove','of the Crossing','of the Palace','of the Valley','of the Coast','of the Plain','of the City'];
   static String _key(String value) {
     final key=value.toLowerCase().replaceAll(RegExp(r'[^a-z]'), '_');
