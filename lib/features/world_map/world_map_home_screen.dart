@@ -6,12 +6,13 @@ import '../../game/phase_five_simulation.dart';
 import '../character/character_creation_screen.dart';
 
 class WorldMapHomeScreen extends StatefulWidget {
- const WorldMapHomeScreen({super.key});
+ const WorldMapHomeScreen({super.key, this.playerName='New Ruler', this.startingPolity='Oyo polity'});
+ final String playerName,startingPolity;
  @override State<WorldMapHomeScreen> createState()=>_WorldMapHomeScreenState();
 }
 class _WorldMapHomeScreenState extends State<WorldMapHomeScreen>{
  final MapController map=MapController();
- final PhaseFiveState sim=PhaseFiveState();
+ late final PhaseFiveState sim=PhaseFiveState(playerName:widget.playerName,startingPolity:widget.startingPolity);
  HistoricalState? selected;
  Timer? clock; int tab=0;
  @override void initState(){super.initState();clock=Timer.periodic(const Duration(seconds:1),(_){if(mounted)setState((){for(var i=0;i<sim.speed;i++){sim.advanceDay();}});});}
