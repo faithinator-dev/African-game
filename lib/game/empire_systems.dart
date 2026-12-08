@@ -259,7 +259,7 @@ class EmpireSystems {
     if(profile!=null) profile.followers+=territory.population;
   }
   List<CityLeaderboardEntry> leadersBy(String metric) {
-    final entries=[...cityLeaderboard];
+    final entries=territories.map((t)=>CityLeaderboardEntry(city:t.city,realm:t.ownerRealm??'Independent',trade:t.trade,governance:t.governance,military:t.military,strategy:t.strategy)).toList();
     entries.sort((a,b)=>switch(metric) {'trade'=>b.trade.compareTo(a.trade),'government'=>b.governance.compareTo(a.governance),'war'=>b.military.compareTo(a.military),_=>b.overall.compareTo(a.overall)});
     return entries;
   }
