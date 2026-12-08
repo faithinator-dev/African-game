@@ -377,4 +377,14 @@ class _WorldMapHomeScreenState extends State<WorldMapHomeScreen> {
        )).toList()
       )),
      ];
+    case 'People':
+     return [
+      action('Invite a new local court character',(){setState(()=>sim.addGeneratedPerson(culture:'yoruba',role:'Court visitor',rank:PoliticalRank.subject));close();}),
+      ...sim.people.map((p)=>Card(color:const Color(0xFF202E28),child:Padding(padding:const EdgeInsets.all(12),child:Row(crossAxisAlignment:CrossAxisAlignment.start,children:[
+       CharacterPortrait(seed:p.name,size:62),const SizedBox(width:12),Expanded(child:Column(crossAxisAlignment:CrossAxisAlignment.start,children:[
+        Text(p.name,style:const TextStyle(fontWeight:FontWeight.bold)),Text('${p.role} · ${p.rank.name}',style:const TextStyle(color:muted,fontSize:11)),const SizedBox(height:8),
+        _meter('Trust',p.stats.trust),_meter('Respect',p.stats.respect),_meter('Loyalty',p.stats.loyalty),_meter('Influence',p.stats.influence)
+       ]))
+      ])))).toList(),
+     ];
 
