@@ -32,11 +32,11 @@ class RulingTerritory {
 
 class PoliticalClaim {
   PoliticalClaim({
-    required this.id, required this.claimant, required this.target, required this.scope,
+    required this.id, required this.claimant, required this.target, required this.opponentRealm, required this.scope,
     required this.basis, required this.filedDay, required this.expiresDay,
     this.meetingHeld=false, this.accepted=false,
   });
-  final String id, claimant, target, basis;
+  final String id, claimant, target, opponentRealm, basis;
   final ClaimScope scope;
   final int filedDay, expiresDay;
   bool meetingHeld, accepted;
@@ -146,9 +146,9 @@ class EmpireSystems {
   int get titleConcentrationPenalty=>heldTitles>2?(heldTitles-2)*12:0;
   bool canGrantTitle=>heldTitles<maxTitles;
 
-  PoliticalClaim? fileClaim({required String id,required String target,required ClaimScope scope,required String basis,required int day}) {
+  PoliticalClaim? fileClaim({required String id,required String target,required String opponentRealm,required ClaimScope scope,required String basis,required int day}) {
     if (claims.any((c)=>c.target==target && c.claimant==playerRealm && c.expiresDay>day && !c.accepted)) return null;
-    final claim=PoliticalClaim(id:id,claimant:playerRealm,target:target,scope:scope,basis:basis,filedDay:day,expiresDay:day+730);
+    final claim=PoliticalClaim(id:id,claimant:playerRealm,target:target,opponentRealm:opponentRealm,scope:scope,basis:basis,filedDay:day,expiresDay:day+1460);
     claims.add(claim);
     return claim;
   }
@@ -176,7 +176,7 @@ class EmpireSystems {
   bool canLaunchClaimedCampaign(String claimId,{required int day}) {
     final claim=claims.where((c)=>c.id==claimId).firstOrNull;
     if(claim==null || !claim.accepted || !claim.meetingHeld || day>claim.expiresDay) return false;
-    if(day<truceEndDay(claim.target)) return false;
+    if(day<truceEndDay(claim.opponentRealm)) return false;
     claim.accepted=false;
     return true;
   }
