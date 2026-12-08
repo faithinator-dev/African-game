@@ -7,7 +7,9 @@ import '../../simulation/engine/realtime_simulation.dart';
 import '../../ui/app_theme.dart';
 
 class PresidentialOfficeScreen extends StatefulWidget {
-  const PresidentialOfficeScreen({super.key});
+  const PresidentialOfficeScreen({super.key, required this.initialState});
+
+  final PresidentialState initialState;
 
   @override
   State<PresidentialOfficeScreen> createState() => _PresidentialOfficeScreenState();
@@ -20,7 +22,7 @@ class _PresidentialOfficeScreenState extends State<PresidentialOfficeScreen> {
   @override
   void initState() {
     super.initState();
-    simulation = RealtimeSimulation(PresidentialState.newRepublic());
+    simulation = RealtimeSimulation(widget.initialState);
     timer = Timer.periodic(const Duration(seconds: 1), (_) {
       if (!mounted || simulation.isPaused) return;
       simulation.tick(1);
@@ -60,10 +62,10 @@ class _PresidentialOfficeScreenState extends State<PresidentialOfficeScreen> {
           Text(state.countryName.toUpperCase(),
               style: const TextStyle(color: EmpireColors.gold, fontSize: 10, letterSpacing: 2, fontWeight: FontWeight.w800)),
           const SizedBox(height: 5),
-          const Text('Good morning, Mr President.',
-              style: TextStyle(color: EmpireColors.ivory, fontSize: 27, fontWeight: FontWeight.w800)),
+          Text('Welcome, President ${state.presidentName}.',
+              style: const TextStyle(color: EmpireColors.ivory, fontSize: 25, fontWeight: FontWeight.w800)),
           const SizedBox(height: 5),
-          Text('Your administration is in session · ${state.timeLabel}',
+          Text('${state.capitalName} · ${state.timeLabel}',
               style: const TextStyle(color: EmpireColors.muted, fontSize: 12)),
           const SizedBox(height: 16),
           Card(
@@ -84,6 +86,9 @@ class _PresidentialOfficeScreenState extends State<PresidentialOfficeScreen> {
                 const SizedBox(height: 8),
                 Text(simulation.isPaused ? 'Simulation paused' : 'Simulation running',
                     style: const TextStyle(color: EmpireColors.muted, fontSize: 11)),
+                const SizedBox(height: 4),
+                const Text('At normal speed, one real second advances one in-game minute.',
+                    style: TextStyle(color: EmpireColors.goldMuted, fontSize: 10)),
               ]),
             ),
           ),
@@ -98,7 +103,7 @@ class _PresidentialOfficeScreenState extends State<PresidentialOfficeScreen> {
             mainAxisSpacing: 9,
             crossAxisSpacing: 9,
             children: [
-              _metric('TREASURY', '${state.treasury.toStringAsFixed(1)}', 'million credits'),
+              _metric('TREASURY', state.treasury.toStringAsFixed(1), state.currencyName),
               _metric('PUBLIC TRUST', '${indicators.publicTrust.toStringAsFixed(0)}%', 'national estimate'),
               _metric('ECONOMIC GROWTH', '${indicators.economicGrowth.toStringAsFixed(1)}%', 'annual rate'),
               _metric('INFLATION', '${indicators.inflation.toStringAsFixed(1)}%', 'annual rate'),
@@ -134,7 +139,7 @@ class _PresidentialOfficeScreenState extends State<PresidentialOfficeScreen> {
             ),
           )),
           const SizedBox(height: 12),
-          const Text('Prototype note: this is the first playable shell. Policy decisions, regional reports, institutional interactions and persistent saves are scheduled for later phases.',
+          const Text('Opening scenario values are fictional placeholders. Government decisions and the full national simulation are being built in the next phases.',
               style: TextStyle(color: EmpireColors.goldMuted, fontSize: 10, height: 1.45)),
         ],
       ),
@@ -163,7 +168,7 @@ class _PresidentialOfficeScreenState extends State<PresidentialOfficeScreen> {
       Text(label, style: const TextStyle(color: EmpireColors.muted, fontSize: 8, letterSpacing: .8, fontWeight: FontWeight.w800)),
       const SizedBox(height: 4),
       Text(value, style: const TextStyle(color: EmpireColors.ivory, fontSize: 20, fontWeight: FontWeight.w800)),
-      Text(note, style: const TextStyle(color: EmpireColors.goldMuted, fontSize: 8)),
+      Text(note, style: const TextStyle(color: EmpireColors.goldMuted, fontSize: 8), maxLines: 1, overflow: TextOverflow.ellipsis),
     ]),
   );
 }
