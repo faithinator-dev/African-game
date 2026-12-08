@@ -29,6 +29,7 @@ The player is part of history, not the centre of it. Kingdoms, councils, rulers,
 - [Historical Data & Research Standard](docs/HISTORICAL_DATA_STANDARD.md)
 - [Development Roadmap](docs/ROADMAP.md)
 - [Playable Prototype Notes](docs/PLAYABLE_PROTOTYPE.md)
+- [Phase 2 — African Atlas](docs/PHASE_2_ATLAS.md)
 
 ## Current design boundaries
 
@@ -40,7 +41,7 @@ The player is part of history, not the centre of it. Kingdoms, councils, rulers,
 
 ## Development status
 
-The repository now includes the first Flutter application scaffold and a small playable text-driven sandbox. The prototype demonstrates player decisions, autonomous world updates, character/faction relationships, resources, reports, and a chronicle. It is not yet a complete game, does not yet include persistence or the historical atlas, and its opening scenario is explicitly fictional.
+The repository includes a Flutter Android scaffold, a playable fictional sandbox prototype, and the first interactive African geographic atlas. The atlas currently provides a modern geographic basemap and broad regional orientation labels; it does not yet contain validated historical borders, settlement records, or offline map data. The game is still an early development build, not a complete release.
 
 ## Contributing to the project
 
