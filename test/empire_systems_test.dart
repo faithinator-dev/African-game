@@ -101,6 +101,14 @@ void main() {
       expect(empire.leadersBy('war').first.city, 'Frontier town');
     });
 
+    test('NPC generator uses the cultural name registry and adds a person', () {
+      final state=PhaseFiveState();
+      final initialCount=state.people.length;
+      state.addGeneratedPerson(culture:'yoruba',role:'Court visitor');
+      expect(state.people, hasLength(initialCount+1));
+      expect(state.people.last.name, contains(' '));
+      expect(state.news.first.title, 'A new person arrives');
+    });
     test('personal religion, imperial petition and ruler gold request are available', () {
       final subject = EmpireSystems(playerRealm: 'Oyo', playerRole: 'Palace servant');
       expect(subject.changePlayerReligion('Islam'), isTrue);
