@@ -72,6 +72,8 @@ class PresidentialState {
   PresidentialState({
     required this.countryName,
     required this.presidentName,
+    required this.capitalName,
+    required this.currencyName,
     required this.day,
     required this.minuteOfDay,
     required this.treasury,
@@ -84,6 +86,8 @@ class PresidentialState {
 
   final String countryName;
   final String presidentName;
+  final String capitalName;
+  final String currencyName;
   int day;
   int minuteOfDay;
   double treasury;
@@ -103,9 +107,13 @@ class PresidentialState {
   factory PresidentialState.newRepublic({
     String countryName = 'Republic of Amani',
     String presidentName = 'President',
+    String capitalName = 'Amani City',
+    String currencyName = 'Amani Credit',
   }) => PresidentialState(
     countryName: countryName,
     presidentName: presidentName,
+    capitalName: capitalName,
+    currencyName: currencyName,
     day: 1,
     minuteOfDay: 8 * 60,
     treasury: 1250,
@@ -132,7 +140,7 @@ class PresidentialState {
     ],
     reports: [
       PresidentialReport(
-        minute: 8 * 60,
+        minute: 8 *  60,
         title: 'Your first presidential briefing',
         message: 'The cabinet is assembled. Your administration begins with a modest treasury, uneven public services and different priorities across the regions.',
         category: 'presidency',
