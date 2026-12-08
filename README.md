@@ -26,6 +26,7 @@ The game focuses on governance, institutional responsibility and the difficult t
 
 - [Presidential Game Design](docs/PRESIDENT_GAME_DESIGN.md)
 - [Presidential Technical Roadmap](docs/PRESIDENT_TECHNICAL_ROADMAP.md)
+- [Phase 1 — Presidential Setup and Office](docs/PHASE_1_PRESIDENTIAL_OFFICE.md)
 - [Legacy Historical Game Design](docs/GAME_DESIGN_DOCUMENT.md)
 - [Legacy Historical Simulation Architecture](docs/SIMULATION_ARCHITECTURE.md)
 - [Historical Data & Research Standard](docs/HISTORICAL_DATA_STANDARD.md)
@@ -34,19 +35,33 @@ The game focuses on governance, institutional responsibility and the difficult t
 
 ## Current prototype
 
-The main menu now opens the presidential experience. The initial Republic of Amani prototype includes:
-- A presidential office dashboard
+The main menu starts a new presidency setup. Players can enter:
+- Country name
+- Capital city
+- National currency name
+- President name
+
+The first campaign opens the Presidential Office with:
 - Eight fictional ministries and named ministers
-- Initial national indicator and treasury values
+- Initial national indicators and treasury
 - A real-time simulation clock with pause, 1x, 2x and 4x controls
-- A starter briefing feed
+- A starter presidential briefing
 - A pure Dart simulation model and clock tests
 
 The historical Africa atlas remains accessible as an archive of the previous project direction. It is not the active campaign loop.
 
 ## Current limitations
 
-This is an early foundation, not a complete government simulator. Cabinet actions, policy implementation, regional maps, parliament, detailed economy, elections and persistent saves are planned phases. The initial dashboard values are illustrative game data, not real national statistics. The current clock advances while the presidential office screen is open; background progression and save/resume are not implemented.
+This is an early foundation, not a complete government simulator. Cabinet actions, policy implementation, regional maps, parliament, detailed economy, elections and persistent saves are planned phases. Initial dashboard values and all country/minister identities are illustrative fictional game data, not real national statistics. The current clock advances while the presidential office screen is open; background progression and save/resume are not implemented.
+
+## Run locally
+
+```powershell
+flutter pub get
+flutter analyze
+flutter test
+flutter run
+```
 
 ## Development principles
 
