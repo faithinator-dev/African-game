@@ -38,6 +38,12 @@ void main() {
    expect(state.investigatePlot(),isTrue);
    expect(state.rivalPlotDiscovered,isTrue);
   });
+  test('powerful low-loyalty ruler can autonomously raise a throne claim', () {
+   final state=PhaseFiveState();
+   for(var i=0;i<30;i++){state.advanceDay();}
+   expect(state.throneClaims,hasLength(1));
+   expect(state.throneClaims.first.claimant,'Provincial King');
+  });
   test('war campaigns and throne claims create news records', () {
    final state=PhaseFiveState();
    state.startCampaign(historicalStates1500.first);
