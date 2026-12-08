@@ -158,6 +158,9 @@ class EmpireSystems {
   int get maxTitles=>3;
   int get titleConcentrationPenalty=>heldTitles>2?(heldTitles-2)*12:0;
   bool get canGrantTitle=>heldTitles<maxTitles;
+  bool changePlayerReligion(String religion){if(!religions.any((r)=>r.name==religion))return false;playerReligion=religion;return true;}
+  bool petitionForImperialTitle(){if(playerRole.toLowerCase().contains('emperor')||imperialPetitionFiled)return false;imperialPetitionFiled=true;return true;}
+  bool requestGoldFromRuler(){if(goldRequestFiled||playerRole.toLowerCase().contains('emperor'))return false;goldRequestFiled=true;return publicSupport>=40;}
 
   PoliticalClaim? fileClaim({required String id,required String target,required String opponentRealm,required ClaimScope scope,required String basis,required int day}) {
     if (claims.any((c)=>c.claimant==playerRealm && c.expiresDay>day && !c.campaignStarted && (!c.resolved || c.accepted))) return null;
@@ -254,9 +257,11 @@ class EmpireSystems {
   void updateCityFaith(String territoryId,String religion) {
     final territory=territories.where((t)=>t.id==territoryId).firstOrNull;
     if(territory==null) return;
+    final previous=religions.where((r)=>r.name==territory.religion).firstOrNull;
+    if(previous!=null)previous.followers=(previous.followers-territory.population).clamp(0,1000000000).toInt();
     territory.religion=religion;
     final profile=religions.where((r)=>r.name==religion).firstOrNull;
-    if(profile!=null) profile.followers+=territory.population;
+    if(profile!=null){profile.followers+=territory.population;territory.publicSupport=(territory.publicSupport-(100-profile.tolerance)~/12).clamp(0,100).toInt();}
   }
   List<CityLeaderboardEntry> leadersBy(String metric) {
     final entries=territories.map((t)=>CityLeaderboardEntry(city:t.city,realm:t.ownerRealm??'Independent',trade:t.trade,governance:t.governance,military:t.military,strategy:t.strategy)).toList();
