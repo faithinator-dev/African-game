@@ -44,6 +44,13 @@ void main() {
    expect(state.throneClaims,hasLength(1));
    expect(state.throneClaims.first.claimant,'Provincial King');
   });
+  test('low loyalty subordinate ruler can trigger an internal conflict and settle it', () {
+   final state=PhaseFiveState();
+   expect(state.startInternalConflict(),isTrue);
+   expect(state.internalConflicts,hasLength(1));
+   state.settleInternalConflict(negotiated:true);
+   expect(state.internalConflicts.first.resolved,isTrue);
+  });
   test('war campaigns and throne claims create news records', () {
    final state=PhaseFiveState();
    state.startCampaign(historicalStates1500.first);
