@@ -160,7 +160,7 @@ class EmpireSystems {
     return true;
   }
 
-  bool resolveClaim(String claimId,{required bool accepted,int day}) {
+  bool resolveClaim(String claimId,{required bool accepted,required int day}) {
     final claim=claims.where((c)=>c.id==claimId).firstOrNull;
     if(claim==null || !claim.meetingHeld || day>claim.expiresDay) return false;
     claim.accepted=accepted;
