@@ -94,19 +94,22 @@ This roadmap prioritises proving the map, historical data pipeline, offline camp
 
 **Exit criteria:** the map never silently reuses a historical snapshot for an unsupported year, and every displayed territory geometry has an explicit validity interval and uncertainty note.
 
-## Phase 5 — First playable simulation
+## Phase 5 — Interactive World, Society and Diplomacy
 
 **Goals**
-- Implement basic government and institutional decisions.
-- Add settlement economy and population summaries.
-- Add basic diplomacy and relationships.
-- Implement autonomous non-player polity and settlement decisions.
+- Make the global map the primary home screen, with selectable 1500-era starting polities and clearly labelled approximate map locations.
+- Add character attributes, political relationships, intrigue and detection foundations.
+- Add role-aware management areas for government, economy, technology, law, family, diplomacy, war and news.
+- Add family, marriage/pregnancy event foundations, succession and throne-stability concepts.
+- Add trade and military agreement limits, a 1/3/5× world clock and four-year law-review scheduling.
+- Implement autonomous non-player polity and settlement decisions in subsequent increments.
 
 **Deliverables**
-- Political decision loop
-- Basic economic and population updates
-- Diplomatic messages and agreements
-- Initial Independent World Intelligence System
+- Map-first world navigation and starting-polity selection
+- Character attribute and relationship foundation
+- Family, succession, intrigue and political intelligence foundations
+- War, diplomacy, management-card and news sections
+- Simulation clock, law-review scheduler and agreement limits
 - Decision explanations in the chronicle
 
 **Exit criteria:** at least two non-player actors can make independent, valid decisions with persistent consequences while the player does something else.
