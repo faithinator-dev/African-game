@@ -38,6 +38,11 @@ class WorldNameRegistry {
     'andean': ['Ccapac','Inca','Rimachi','Yupanqui'],
   };
 
+  static String fullNameFor(String culture,int index){
+    final given=namesFor(culture);
+    final family=familyNamesFor(culture);
+    return '${given[index%given.length]} ${family[index%family.length]}';
+  }
   static List<String> namesFor(String culture) => givenNames[_key(culture)] ?? const ['Ayo','Mara','Kofi','Amara','Tariq','Nia'];
   static List<String> familyNamesFor(String culture) => familyNames[_key(culture)] ?? const ['of the River','of the Market','of the Hills'];
   static String _key(String value) {
