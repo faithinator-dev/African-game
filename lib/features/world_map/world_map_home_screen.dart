@@ -49,7 +49,7 @@ class _WorldMapHomeScreenState extends State<WorldMapHomeScreen>{
   _section('WORLD SYSTEMS'),_card('War campaigns','Conflicts, allies, affected cities and peace talks',Icons.shield,onTap:()=>setState(()=>tab=5)),_card('Marriage & succession','Royal households, heirs and dynastic ties',Icons.family_restroom,onTap:()=>setState(()=>tab=3)),_card('Intrigue & politics','Hidden schemes, suspicion and political exposure',Icons.visibility,onTap:()=>setState(()=>tab=6))
  ]);
  Widget _people()=>_list('PEOPLE & RELATIONSHIPS','Every important character has independent attributes',[
-  ...sim.people.map((p)=>Card(color:panel,child:Padding(padding:const EdgeInsets.all(14),child:Column(crossAxisAlignment:CrossAxisAlignment.start,children:[Text(p.name,style:const TextStyle(fontSize:16,fontWeight:FontWeight.bold)),Text('${p.role} · ${p.rank.name}',style:const TextStyle(color:muted,fontSize:11)),const SizedBox(height:10),_meter('Trust',p.stats.trust),_meter('Respect',p.stats.respect),_meter('Loyalty',p.stats.loyalty),_meter('Influence',p.stats.influence),_meter('Ambition',p.stats.ambition),_meter('Intrigue',p.stats.intrigue),_meter('Detection',p.stats.detection),_meter('Legitimacy',p.stats.legitimacy),_meter('Intelligence',p.stats.intelligence)])))),
+  ...sim.people.map((p)=>Card(color:panel,child:Padding(padding:const EdgeInsets.all(14),child:Column(crossAxisAlignment:CrossAxisAlignment.start,children:[Text(p.name,style:const TextStyle(fontSize:16,fontWeight:FontWeight.bold)),Text('${p.role} · ${p.rank.name}',style:const TextStyle(color:muted,fontSize:11)),const SizedBox(height:10),_meter('Trust',p.stats.trust),_meter('Respect',p.stats.respect),_meter('Loyalty',p.stats.loyalty),_meter('Influence',p.stats.influence),_meter('Ambition',p.stats.ambition),_meter('Legitimacy',p.stats.legitimacy),_meter('Intelligence',p.stats.intelligence)])))),
  ]);
  Widget _family()=>_list('FAMILY & SUCCESSION','Dynastic ties and household events',[
   _card('Royal household','Marriage links: ${sim.marriageCount} · Children: ${sim.children}',Icons.family_restroom),
@@ -71,10 +71,12 @@ class _WorldMapHomeScreenState extends State<WorldMapHomeScreen>{
   ...sim.wars.map((war)=>_card('${war.city} · UNDER ATTACK','${war.attacker} vs ${war.defender}',Icons.location_city)),
   _card('Peace & settlement','Negotiations, ceasefires and post-conflict recovery.',Icons.handshake)
  ]);
- Widget _intrigue()=>_list('INTRIGUE & POLITICAL INTELLIGENCE','Knowledge is incomplete: low detection means less reliable information',[
-  _card('Your detection','A character with stronger intrigue may conceal political schemes from you.',Icons.visibility),
-  _card('Political plots','Abstract schemes can challenge authority; discovery can expose sponsors and damage relationships.',Icons.psychology),
-  _card('Exposure & suspicion','Failed schemes may create suspicion, grievances and lasting diplomatic consequences.',Icons.warning_amber),
+ Widget _intrigue()=>_list('INTRIGUE & POLITICAL INTELLIGENCE','Some character attributes remain hidden until your intelligence is strong enough',[
+  _card('Your detection skill','${sim.playerDetection}/100 · Better detection improves the chance of recognising concealed political schemes.',Icons.visibility),
+  _card('Political plots',sim.rivalPlotDiscovered?'A political scheme has been exposed.':'No confirmed plotter is known to you.',Icons.psychology),
+  FilledButton.icon(onPressed:sim.rivalPlotActive?null:()=>setState(sim.generateRivalPlot),icon:const Icon(Icons.person_search),label:const Text('Generate hidden political scheme')),
+  FilledButton.icon(onPressed:!sim.rivalPlotActive||sim.rivalPlotDiscovered?null:()=>setState(sim.investigatePlot),icon:const Icon(Icons.manage_search),label:const Text('Investigate political rumours')),
+  if(sim.rivalPlotDiscovered) _card('Exposed figure',sim.rivalPlotter,Icons.warning_amber),
   FilledButton.icon(onPressed:()=>setState(()=>sim.raiseThroneClaim('Provincial King','dynastic and political recognition',62)),icon:const Icon(Icons.account_tree),label:const Text('Simulate a throne claim')),
   ...sim.throneClaims.map((claim)=>_card(claim.claimant,'${claim.basis} · Support ${claim.support}/100',Icons.account_balance)),
  ]);
