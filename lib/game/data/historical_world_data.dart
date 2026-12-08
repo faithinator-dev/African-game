@@ -205,6 +205,13 @@ const historicalSources = <String, HistoricalSource>{
     sourceType: 'Academic book chapter',
     url: 'https://doi.org/10.1017/9781107587656.004',
   ),
+  'cambridgeBeninMAA': HistoricalSource(
+    id: 'cambridgeBeninMAA',
+    title: 'Kingdom of Benin',
+    author: 'Museum of Archaeology and Anthropology, University of Cambridge',
+    sourceType: 'Museum education resource',
+    url: 'https://maa.cam.ac.uk/schools/resources/african-collections-schools-resources/kingdom-benin',
+  ),
 };
 
 const historicalClaims = <HistoricalClaim>[
@@ -508,6 +515,229 @@ List<String> validateHistoricalWorldData() {
   }
   if (oyoPolity1500.territoryGeoJsonAsset != null) {
     errors.add('Oyo boundary must not be asserted without reviewed geometry');
+  }
+  return errors;
+}
+
+
+/// A documented historical individual. Dates are deliberately represented as
+/// approximate ranges where the evidence does not support exact reign years.
+class HistoricalPersonRecord {
+  const HistoricalPersonRecord({
+    required this.id,
+    required this.name,
+    required this.title,
+    required this.polityId,
+    required this.periodLabel,
+    required this.biography,
+    required this.confidence,
+    required this.sourceIds,
+    this.activeFromYear,
+    this.activeToYear,
+    this.relationshipNote,
+    this.uncertaintyNote,
+  });
+
+  final String id;
+  final String name;
+  final String title;
+  final String polityId;
+  final String periodLabel;
+  final String biography;
+  final EvidenceConfidence confidence;
+  final List<String> sourceIds;
+  final int? activeFromYear;
+  final int? activeToYear;
+  final String? relationshipNote;
+  final String? uncertaintyNote;
+}
+
+/// Dynastic institutions are kept separate from the list of individuals.
+/// A dynasty record does not imply that every link in its family tree is known.
+class HistoricalDynastyRecord {
+  const HistoricalDynastyRecord({
+    required this.id,
+    required this.name,
+    required this.polityId,
+    required this.summary,
+    required this.successionNote,
+    required this.confidence,
+    required this.sourceIds,
+    this.memberPersonIds = const [],
+  });
+
+  final String id;
+  final String name;
+  final String polityId;
+  final String summary;
+  final String successionNote;
+  final EvidenceConfidence confidence;
+  final List<String> sourceIds;
+  final List<String> memberPersonIds;
+}
+
+class HistoricalSuccessionRecord {
+  const HistoricalSuccessionRecord({
+    required this.id,
+    required this.predecessorPersonId,
+    required this.successorPersonId,
+    required this.relationship,
+    required this.dateLabel,
+    required this.confidence,
+    required this.sourceIds,
+    required this.note,
+  });
+
+  final String id;
+  final String predecessorPersonId;
+  final String successorPersonId;
+  final String relationship;
+  final String dateLabel;
+  final EvidenceConfidence confidence;
+  final List<String> sourceIds;
+  final String note;
+}
+
+/// Source-backed people available to the 1500 start-date directory.
+/// Onigbogi's date window is a historical context window, not a precise reign.
+const historicalPeople1500 = <HistoricalPersonRecord>[
+  HistoricalPersonRecord(
+    id: 'oyo-onigbogi',
+    name: 'Onigbogi',
+    title: 'Alaafin of Oyo',
+    polityId: 'oyo-polity',
+    periodLabel: 'Early 16th century · exact reign dates uncertain',
+    activeFromYear: 1500,
+    activeToYear: 1535,
+    biography: 'Onigbogi is identified by Robert Smith as the Alaafin during the early-sixteenth-century period associated with Oyo-Ile’s later abandonment. Smith’s chronology is tentative and based substantially on Yoruba oral traditions. The record therefore identifies the ruler without assigning a precise accession year or a complete reign.',
+    confidence: EvidenceConfidence.medium,
+    sourceIds: ['smith1965'],
+    uncertaintyNote: 'The year 1535 is Smith’s proposed date for the abandonment of Oyo-Ile, not a securely established death or end-of-reign date for Onigbogi.',
+  ),
+  HistoricalPersonRecord(
+    id: 'benin-ozolua',
+    name: 'Ozolua',
+    title: 'Oba of Benin',
+    polityId: 'benin-polity',
+    periodLabel: 'c. 1481–c. 1504',
+    activeFromYear: 1481,
+    activeToYear: 1504,
+    biography: 'Ozolua, remembered as Ozolua the Conqueror, was a ruler of the Kingdom of Benin. The Art Institute of Chicago dates his enthronement to about 1481. The University of Cambridge’s Museum of Archaeology and Anthropology gives his reign as approximately 1481–1504 and identifies Esigie as his son and successor.',
+    confidence: EvidenceConfidence.medium,
+    sourceIds: ['artInstituteBenin', 'cambridgeBeninMAA'],
+    relationshipNote: 'Father of Esigie, who succeeded him around 1504.',
+    uncertaintyNote: 'The dates are approximate and should not be treated as exact calendar-year boundaries.',
+  ),
+  HistoricalPersonRecord(
+    id: 'benin-esigie',
+    name: 'Esigie',
+    title: 'Oba of Benin',
+    polityId: 'benin-polity',
+    periodLabel: 'Enthroned c. 1504 · later 16th-century ruler',
+    activeFromYear: 1504,
+    activeToYear: 1550,
+    biography: 'Esigie succeeded his father Ozolua as Oba of Benin around 1504. The University of Cambridge’s Museum of Archaeology and Anthropology describes his diplomatic relations with the Portuguese and his support for Portuguese-language instruction at the Benin court.',
+    confidence: EvidenceConfidence.medium,
+    sourceIds: ['cambridgeBeninMAA', 'artInstituteBenin'],
+    relationshipNote: 'Son and successor of Ozolua.',
+    uncertaintyNote: 'Esigie is included to show the next documented succession, but he is not presented as the reigning Oba in the 1500 start snapshot.',
+  ),
+];
+
+const historicalDynasties1500 = <HistoricalDynastyRecord>[
+  HistoricalDynastyRecord(
+    id: 'oyo-royal-house',
+    name: 'Oyo royal house',
+    polityId: 'oyo-polity',
+    summary: 'The Alaafin institution and its royal lineages formed the ruling house of Oyo. Robert Smith discusses two branches of the royal house in the later Igboho-period traditions.',
+    successionNote: 'The early succession sequence is not complete or securely dated. This record does not invent a parent-child tree or assign unverified predecessors and heirs to Onigbogi.',
+    confidence: EvidenceConfidence.medium,
+    sourceIds: ['smith1965'],
+    memberPersonIds: ['oyo-onigbogi'],
+  ),
+  HistoricalDynastyRecord(
+    id: 'benin-oba-line',
+    name: 'Benin Oba royal line',
+    polityId: 'benin-polity',
+    summary: 'The Oba institution was the hereditary kingship at the centre of the Kingdom of Benin. Ozolua and his son Esigie are included here because the University of Cambridge museum resource explicitly records their father-son succession.',
+    successionNote: 'Only the documented Ozolua → Esigie link is shown in this initial dataset. Other family links and the wider genealogy are not inferred.',
+    confidence: EvidenceConfidence.medium,
+    sourceIds: ['cambridgeBeninMAA', 'artInstituteBenin'],
+    memberPersonIds: ['benin-ozolua', 'benin-esigie'],
+  ),
+];
+
+const historicalSuccessions1500 = <HistoricalSuccessionRecord>[
+  HistoricalSuccessionRecord(
+    id: 'benin-ozolua-to-esigie',
+    predecessorPersonId: 'benin-ozolua',
+    successorPersonId: 'benin-esigie',
+    relationship: 'Father and son; royal succession',
+    dateLabel: 'c. 1504',
+    confidence: EvidenceConfidence.medium,
+    sourceIds: ['cambridgeBeninMAA', 'artInstituteBenin'],
+    note: 'The Cambridge museum resource identifies Esigie as Ozolua’s son and dates his accession to about 1504. The Art Institute independently places Esigie’s enthronement around 1504.',
+  ),
+];
+
+List<HistoricalPersonRecord> historicalPeopleAtYear(int year) =>
+    historicalPeople1500.where((person) =>
+      (person.activeFromYear == null || person.activeFromYear! <= year) &&
+      (person.activeToYear == null || person.activeToYear! >= year)
+    ).toList(growable: false);
+
+/// Integrity checks for source-backed people, dynasties and succession links.
+List<String> validateHistoricalPeopleAndDynasties() {
+  final errors = <String>[];
+  final personIds = historicalPeople1500.map((person) => person.id).toSet();
+  final dynastyIds = historicalDynasties1500.map((dynasty) => dynasty.id).toSet();
+
+  if (personIds.length != historicalPeople1500.length) {
+    errors.add('Historical people contain duplicate IDs');
+  }
+  if (dynastyIds.length != historicalDynasties1500.length) {
+    errors.add('Historical dynasties contain duplicate IDs');
+  }
+  for (final person in historicalPeople1500) {
+    if (person.sourceIds.isEmpty) errors.add('Person ${person.id} has no sources');
+    for (final sourceId in person.sourceIds) {
+      if (!historicalSources.containsKey(sourceId)) {
+        errors.add('Person ${person.id} references missing source $sourceId');
+      }
+    }
+    if (person.activeFromYear != null && person.activeToYear != null &&
+        person.activeFromYear! > person.activeToYear!) {
+      errors.add('Person ${person.id} has an inverted date range');
+    }
+  }
+  for (final dynasty in historicalDynasties1500) {
+    if (dynasty.sourceIds.isEmpty) errors.add('Dynasty ${dynasty.id} has no sources');
+    for (final sourceId in dynasty.sourceIds) {
+      if (!historicalSources.containsKey(sourceId)) {
+        errors.add('Dynasty ${dynasty.id} references missing source $sourceId');
+      }
+    }
+    for (final personId in dynasty.memberPersonIds) {
+      if (!personIds.contains(personId)) {
+        errors.add('Dynasty ${dynasty.id} references missing person $personId');
+      }
+    }
+  }
+  for (final succession in historicalSuccessions1500) {
+    if (!personIds.contains(succession.predecessorPersonId)) {
+      errors.add('Succession ${succession.id} references missing predecessor');
+    }
+    if (!personIds.contains(succession.successorPersonId)) {
+      errors.add('Succession ${succession.id} references missing successor');
+    }
+    if (succession.sourceIds.isEmpty) {
+      errors.add('Succession ${succession.id} has no sources');
+    }
+    for (final sourceId in succession.sourceIds) {
+      if (!historicalSources.containsKey(sourceId)) {
+        errors.add('Succession ${succession.id} references missing source $sourceId');
+      }
+    }
   }
   return errors;
 }
