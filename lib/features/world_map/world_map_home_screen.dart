@@ -277,6 +277,7 @@ class _WorldMapHomeScreenState extends State<WorldMapHomeScreen> {
      _card('Imperial authority','Unassigned conquered territory remains under the ruler until a title is granted.',Icons.account_balance),
      ...sim.empire.territories.map((t)=>Card(color:const Color(0xFF202E28),child:ListTile(
       leading:const Icon(Icons.location_city,color:gold),title:Text(t.name),
+      onTap:()=>_showNamedProfile(t.ruler,'${t.rulerTitle} · Territorial ruler',PoliticalRank.king,biography:'The named office-holder responsible for the territory of ${t.city} in ${t.region}.')),
       subtitle:Text('${t.city} · Ruler: ${t.ruler} · ${t.barracks} barracks · ${t.dailyCoinYield} coin/day',style:const TextStyle(color:muted,fontSize:10)),
       trailing:isEmperor?FilledButton(onPressed:!sim.empire.canGrantTitle?null:(){
        setState((){
@@ -409,7 +410,7 @@ class _WorldMapHomeScreenState extends State<WorldMapHomeScreen> {
   ...sim.empire.generals.map((g)=>_card(g.name,'Skill ${g.skill} · Army groups ${g.armyGroups} · Salary ${g.salary}/month',Icons.person,onTap:()=>_showNamedProfile(g.name,'General · Military leadership',PoliticalRank.commander,biography:'A serving general responsible for coordinating ${g.armyGroups} army group(s). Current skill rating: ${g.skill}.',traits:const ['Military experience','Command responsibility','Strategic judgement']))),
   FilledButton.icon(onPressed:sim.treasury<180?null:(){setState((){if(sim.empire.recruitGeneral(WorldNameRegistry.fullNameFor('yoruba',100+sim.empire.generals.length),sim.treasury))sim.treasury-=180;});},icon:const Icon(Icons.person_add),label:const Text('Recruit general · 180 coin')),
   _section('BARRACKS & LOCAL FORCES'),
-  ...sim.empire.territories.map((t)=>_card(t.city,'${t.ruler} · ${t.barracks} barracks · capacity ${t.garrisonCapacity} · military ${t.militaryScore}',Icons.location_city)),
+  ...sim.empire.territories.map((t)=>_card(t.city,'${t.ruler} · ${t.barracks} barracks · capacity ${t.garrisonCapacity} · military ${t.militaryScore}',Icons.location_city,onTap:()=>_showNamedProfile(t.ruler,'${t.rulerTitle} · Territorial ruler',PoliticalRank.king,biography:'The named office-holder responsible for ${t.city} in ${t.region}.'))),
   _section('COMMANDER EDUCATION'),
   _card('Military studies','The player may study leadership and strategy for two to four years.',Icons.school),
   for(final years in [2,3,4])FilledButton(onPressed:()=>setState(()=>sim.empire.startSkillTraining(skill:'Player military studies $years-year',day:sim.day,years:years)),child:Text('Study military leadership · $years years')),
@@ -449,7 +450,7 @@ class _WorldMapHomeScreenState extends State<WorldMapHomeScreen> {
   _section('RUMOURS ABOUT A PERSON'),
   ...sim.people.where((p)=>!p.removedFromCourt).map((p)=>OutlinedButton.icon(onPressed:()=>setState(()=>sim.record('Rumour about ${p.name}','A rumour concerning ${p.name} is circulating in court. Its truth and source are uncertain.',NewsCategory.intrigue)),icon:const Icon(Icons.chat_bubble_outline),label:Text('Spread rumour about ${p.name}'))),
   FilledButton.icon(onPressed:()=>setState(()=>sim.record('Court unrest','A political influence campaign has increased tension among rival factions.',NewsCategory.intrigue)),icon:const Icon(Icons.waves),label:const Text('Stir political unrest')),
-  if(sim.rivalPlotDiscovered)_card('Exposed figure',sim.rivalPlotter,Icons.warning_amber),
+  if(sim.rivalPlotDiscovered)_card('Exposed figure',sim.rivalPlotter,Icons.warning_amber,onTap:()=>_showNamedProfile(sim.rivalPlotter,'Court figure',PoliticalRank.king,biography:'A court figure whose identity became known during an investigation.')),
   _section('SECRET SOCIETIES'),
   _card('The Orders',sim.empire.guildMembership[GuildKind.orders]??false?'You are a member':'Membership not yet secured',Icons.shield_moon,onTap:()=>_openKingdomModule('Orders')),
   _card('The Ancient Ones',sim.empire.guildMembership[GuildKind.ancientOnes]??false?'You are a member':'Membership not yet secured',Icons.auto_awesome,onTap:()=>_openKingdomModule('Ancient Ones')),
