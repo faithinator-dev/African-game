@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import '../../ui/app_theme.dart';
 import '../campaign/campaign_selection_screen.dart';
+import '../world_map/africa_atlas_screen.dart';
 
 class MainMenuScreen extends StatelessWidget {
   const MainMenuScreen({super.key});
@@ -91,6 +92,20 @@ class MainMenuScreen extends StatelessWidget {
                                       MaterialPageRoute(
                                           builder: (_) =>
                                               const CampaignSelectionScreen()))),
+                              const SizedBox(height: 12),
+                              _MenuButton(
+                                  title: 'EXPLORE THE HISTORICAL ATLAS',
+                                  subtitle:
+                                      'Browse African polities, rulers and settlements in 1500 AD',
+                                  icon: Icons.public,
+                                  onTap: () => Navigator.of(context).push(
+                                      MaterialPageRoute(
+                                          builder: (_) => const Scaffold(
+                                                backgroundColor: EmpireColors.ink,
+                                                body: SafeArea(
+                                                  child: AfricaAtlasScreen(),
+                                                ),
+                                              )))),
                               const SizedBox(height: 12),
                               const _MenuButton(
                                   title: 'CONTINUE',
