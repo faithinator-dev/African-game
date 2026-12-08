@@ -418,6 +418,14 @@ class _AtlasLegend extends StatelessWidget {
   }
 }
 
+String rulerPersonSummary(String polityId) {
+  final tenures = rulerTenuresForPolity(polityId, 1500);
+  if (tenures.isEmpty) return 'No verified person record for this date';
+  final person = personById(tenures.first.personId);
+  if (person == null) return 'Person record awaiting validation';
+  return '${person.primaryName} · ${person.description}';
+}
+
 class _PolityDetails extends StatelessWidget {
   const _PolityDetails({required this.polity});
   final AtlasPolity polity;
@@ -469,6 +477,9 @@ class _PolityDetails extends StatelessWidget {
               _DetailRow(
                   label: 'RULER',
                   value: polity.ruler ?? 'Not yet verified for 1500'),
+              _DetailRow(
+                  label: 'PERSON RECORD',
+                  value: rulerPersonSummary(polity.id)),
               _DetailRow(
                   label: 'RULER CONFIDENCE',
                   value: confidenceLabel(polity.rulerConfidence)),
