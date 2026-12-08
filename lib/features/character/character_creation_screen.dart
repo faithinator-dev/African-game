@@ -14,6 +14,7 @@ class _CharacterCreationScreenState extends State<CharacterCreationScreen> {
   final nameController = TextEditingController(text: 'Aderonke');
   String background = 'Administrative household';
   String ambition = 'Earn trust through service';
+  String position = 'Ruler';
   @override
   void dispose() {
     nameController.dispose();
@@ -98,6 +99,10 @@ class _CharacterCreationScreenState extends State<CharacterCreationScreen> {
                   ],
                   onChanged: (value) => setState(() => background = value)),
               const SizedBox(height: 18),
+              const _FieldLabel('STARTING POSITION'),
+              const SizedBox(height: 8),
+              _ChoiceGroup(value: position, options: const ['Ruler', 'Royal family member', 'Noble / local ruler', 'Palace servant', 'Soldier / royal guard', 'Merchant', 'Scholar', 'Ordinary subject'], onChanged: (value) => setState(() => position = value)),
+              const SizedBox(height: 18),
               const _FieldLabel('PERSONAL AMBITION'),
               const SizedBox(height: 8),
               _ChoiceGroup(
@@ -124,7 +129,7 @@ class _CharacterCreationScreenState extends State<CharacterCreationScreen> {
                         : nameController.text.trim();
                     Navigator.of(context).pushAndRemoveUntil(
                         MaterialPageRoute(
-                            builder: (_) => WorldMapHomeScreen(playerName: name, startingPolity: widget.startingPolity)),
+                            builder: (_) => WorldMapHomeScreen(playerName: name, startingPolity: widget.startingPolity, playerRole: position)),
                         (route) => false);
                   },
                   child: const Row(
