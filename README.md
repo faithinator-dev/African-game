@@ -1,72 +1,63 @@
-# PRESIDENT — The Republic
+# African Empires — A Living Historical World
 
-> A real-time presidential governance simulator set in a fictional African republic.
+> An Android-first historical strategy and living-world simulation, beginning with a researched 1500 AD African atlas and designed to expand globally.
 
-**Project status:** Early playable Flutter prototype  
-**Target platform:** Android first  
+**Project status:** Early playable text-driven sandbox + historical atlas review build  
 **Technology:** Flutter + Dart  
-**Working title:** PRESIDENT — The Republic
+**Starting historical snapshot:** 1500 AD
 
-## Vision
+## Current playable flow
 
-Lead a fictional African republic as its sitting President. Manage a cabinet, public finances, national services, regional development and foreign relations while institutions and citizens respond to the consequences of government decisions.
+1. Launch the app and choose **The Living World**.
+2. Create a character, background and ambition.
+3. Enter the playable sandbox.
+4. Use the Overview, Atlas, People and Chronicle tabs.
+5. Open Atlas to explore the world-scale map canvas and inspect the current 1500 AD African research layer.
 
-The game focuses on governance, institutional responsibility and the difficult trade-offs involved in leading a diverse country. It does not model real contemporary political parties or candidates.
+The sandbox scenario is explicitly fictional. The historical atlas is a separate research-backed layer and should not be confused with generated sandbox events.
 
-## Core pillars
+## Phase 4 — Historical Time and Political Geography
 
-1. **A living republic** — ministries, parliament, regional administrations, businesses and civic actors have independent interests.
-2. **Real-time simulation** — pause, resume and change simulation speed using a game clock independent of device time.
-3. **Consequential governance** — policies have costs, implementation limits, delayed outcomes and trade-offs.
-4. **Institutional checks** — the President operates within constitutional and legal constraints.
-5. **Regional diversity** — regions have different needs, capabilities and development priorities.
-6. **Offline-first** — core simulation and saves are designed to work without a permanent connection.
+- Global map navigation with pan and zoom.
+- A year scrubber covering 1450–1550 AD.
+- 1500 AD is currently the only verified political snapshot.
+- Historical geometry records include polity links, geometry type, date validity, confidence, sources and research notes.
+- Unsupported years do not reuse the 1500 political overlays.
+- Existing African influence zones remain approximate reconstructions, not surveyed borders.
 
-## Documentation
+See [Phase 4 — Historical Time and Political Geography](docs/PHASE_4_HISTORICAL_TIME_POLITICAL_GEOGRAPHY.md).
 
-- [Presidential Game Design](docs/PRESIDENT_GAME_DESIGN.md)
-- [Presidential Technical Roadmap](docs/PRESIDENT_TECHNICAL_ROADMAP.md)
-- [Phase 1 — Presidential Setup and Office](docs/PHASE_1_PRESIDENTIAL_OFFICE.md)
-- [Legacy Historical Game Design](docs/GAME_DESIGN_DOCUMENT.md)
-- [Legacy Historical Simulation Architecture](docs/SIMULATION_ARCHITECTURE.md)
-- [Historical Data & Research Standard](docs/HISTORICAL_DATA_STANDARD.md)
+## Historical data
+
+The 1500 AD starter layer includes selected African polities, rulers, settlements and societies. Oyo is the first deeply researched showcase, but its early chronology and territory are represented cautiously. The current map does not yet contain a complete global political dataset.
+
 - [Historical Atlas — Africa, 1500 AD](docs/HISTORICAL_ATLAS_1500.md)
+- [Historical Data & Research Standard](docs/HISTORICAL_DATA_STANDARD.md)
 - [Phase 3 — Historical People, Settlements & Territories](docs/PHASE_3_HISTORICAL_WORLD.md)
+- [Game Design Document](docs/GAME_DESIGN_DOCUMENT.md)
+- [Simulation Architecture](docs/SIMULATION_ARCHITECTURE.md)
 
-## Current prototype
+## Important limitations
 
-The main menu starts a new presidency setup. Players can enter:
-- Country name
-- Capital city
-- National currency name
-- President name
-
-The first campaign opens the Presidential Office with:
-- Eight fictional ministries and named ministers
-- Initial national indicators and treasury
-- A real-time simulation clock with pause, 1x, 2x and 4x controls
-- A starter presidential briefing
-- A pure Dart simulation model and clock tests
-
-The historical Africa atlas remains accessible as an archive of the previous project direction. It is not the active campaign loop.
-
-## Current limitations
-
-This is an early foundation, not a complete government simulator. Cabinet actions, policy implementation, regional maps, parliament, detailed economy, elections and persistent saves are planned phases. Initial dashboard values and all country/minister identities are illustrative fictional game data, not real national statistics. The current clock advances while the presidential office screen is open; background progression and save/resume are not implemented.
+- The map canvas is global, but researched political overlays currently cover only a selective set of African records.
+- Europe, Asia, the Americas and Oceania still need sourced historical datasets.
+- The timeline is not yet a continuous annual simulation; only 1500 AD is currently advertised as a verified snapshot.
+- Territory polygons are approximate influence zones, not precise borders.
+- The map base uses online OpenStreetMap tiles; offline map packaging is not implemented.
+- Campaign save/load and a full historical simulation loop are not yet complete.
+- The sandbox prototype is playable but intentionally small.
 
 ## Run locally
 
-```powershell
-flutter pub get
-flutter analyze
-flutter test
-flutter run
-```
+    flutter pub get
+    flutter analyze
+    flutter test
+    flutter run
 
 ## Development principles
 
-- Keep simulation rules independent of Flutter UI.
-- Use deterministic simulation steps and testable state transitions.
-- Explain why indicators change.
-- Keep fictional content clearly distinguished from real-world facts.
-- Respect institutional constraints and avoid presenting presidential authority as unlimited.
+- Do not invent historical rulers, settlements, borders or dates to fill map gaps.
+- Preserve source provenance and uncertainty.
+- Keep historical facts separate from generated campaign outcomes.
+- Keep simulation rules deterministic and independently testable.
+- Expand globally through researched regional datasets rather than copying modern national borders backward in time.
