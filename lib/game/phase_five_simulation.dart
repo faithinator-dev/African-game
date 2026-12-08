@@ -102,13 +102,14 @@ class WorldNews {
  final int day; final String title,detail; final NewsCategory category;
 }
 class PhaseFiveState {
- PhaseFiveState({this.day=1,this.speed=0,this.lawsLastReviewedDay=1,this.playerName='New Ruler',this.startingPolity='Oyo polity',this.playerRole='Ruler',this.playerBackground='Administrative household',this.playerAmbition='Earn trust through service'}) : empire=EmpireSystems(playerRealm:startingPolity,playerRole:playerRole,playerName:playerName) { _applyStartingBackground(); }
+ PhaseFiveState({this.day=1,this.speed=0,this.lawsLastReviewedDay=1,this.playerName='New Ruler',this.startingPolity='Oyo polity',this.playerRole='Ruler',this.playerBackground='Administrative household',this.playerAmbition='Earn trust through service',this.enableStewardshipCampaign=false}) : empire=EmpireSystems(playerRealm:startingPolity,playerRole:playerRole,playerName:playerName) { _applyStartingBackground(); }
  int day,speed,lawsLastReviewedDay;
  final String playerName,startingPolity,playerRole,playerBackground,playerAmbition;
+ final bool enableStewardshipCampaign;
  final EmpireSystems empire;
  int activeTradeAgreements=0,activeMilitaryPacts=0;
  int treasury=120,food=90,knowledge=12,stability=68;
- static const int campaignDeadlineDay=1095;
+ static const int campaignDeadlineDay=1096;
  CampaignOutcome campaignOutcome=CampaignOutcome.active;
  String? campaignOutcomeReason;
  int developmentProjectsCompleted=0,foodProductionBonus=2,starvationMonths=0;
@@ -123,6 +124,7 @@ class PhaseFiveState {
   CampaignObjective(id:'projects',title:'Invest in the realm',description:'Complete two public development projects',progress:developmentProjectsCompleted.clamp(0,2),target:2,completed:developmentProjectsCompleted>=2),
   CampaignObjective(id:'trade',title:'Open regional exchange',description:'Secure at least one trade agreement',progress:activeTradeAgreements.clamp(0,1),target:1,completed:activeTradeAgreements>=1),
   CampaignObjective(id:'province',title:'Settle the provincial question',description:'Resolve the provincial authority crisis',progress:provinceCrisisResolved?1:0,target:1,completed:provinceCrisisResolved),
+  CampaignObjective(id:'throne',title:'Resolve the court claim',description:'Settle any outstanding throne claim',progress:throneClaims.where((claim)=>!claim.resolved).isEmpty?1:0,target:1,completed:throneClaims.where((claim)=>!claim.resolved).isEmpty),
  ];
  final Map<String,int> technologyLevels={'Agriculture':0,'Construction':0,'Metallurgy & Craft':0,'Commerce':0,'Education & Knowledge':0,'Military Organisation':0};
  int marriageCount=0,children=0;
@@ -170,7 +172,7 @@ class PhaseFiveState {
    final claimant=people.where((p)=>p.rank==PoliticalRank.king&&!p.removedFromCourt).firstOrNull;
    if(claimant!=null&&claimant.stats.loyalty<45&&claimant.stats.ambition>=65&&claimant.stats.influence>=70&&claimant.stats.legitimacy>=60&&!throneClaims.any((claim)=>claim.claimant==claimant.name)){raiseThroneClaim(claimant.name,'ambition amid declining royal loyalty',claimant.stats.influence);}
   }
-  if(day==90&&!provinceCrisisResolved&&!provinceCrisisPending){provinceCrisisPending=true;record('Provincial authority crisis','The provincial delegation has renewed its request for greater local authority. The court must decide whether to recognise its request or reject it.',NewsCategory.politics);}
+  if(enableStewardshipCampaign&&day==90&&!provinceCrisisResolved&&!provinceCrisisPending){provinceCrisisPending=true;record('Provincial authority crisis','The provincial delegation has renewed its request for greater local authority. The court must decide whether to recognise its request or reject it.',NewsCategory.politics);}
   if(lawReviewDue&&day-lawsLastReviewedDay==1460){lastLawReminderDay=day;news.insert(0,WorldNews(day,'Four-year law review due','The council calendar calls for a review of laws and institutions.',NewsCategory.politics));}
   if(spousePregnant&&pregnancyStartDay!=null&&day-pregnancyStartDay!>=280){spousePregnant=false;pregnancyStartDay=null;children++;news.insert(0,WorldNews(day,'A child is born','A new member joins the household and may later enter the succession record.',NewsCategory.family));}
   _evaluateCampaign();
@@ -196,6 +198,7 @@ class PhaseFiveState {
   record(outcome==CampaignOutcome.victory?'The realm is secure':'The campaign has ended',reason,NewsCategory.politics);
  }
  void _evaluateCampaign(){
+  if(!enableStewardshipCampaign)return;
   if(campaignOutcome!=CampaignOutcome.active)return;
   if(stability<=0){_finishCampaign(CampaignOutcome.defeat,'Realm stability collapsed and the court lost the ability to govern.');return;}
   if(campaignObjectives.every((o)=>o.completed)){_finishCampaign(CampaignOutcome.victory,'You secured public confidence, strengthened the court, invested in the realm, opened trade and settled the provincial question.');return;}
