@@ -378,7 +378,7 @@ class _AtlasLegend extends StatelessWidget {
       decoration: BoxDecoration(
         color: const Color(0xF21B211B),
         borderRadius: BorderRadius.circular(14),
-        border: Border.all(color: EmpireColors.goldMuted.withOpacity(.7)),
+        border: Border.all(color: EmpireColors.goldMuted.withValues(alpha: .7)),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
