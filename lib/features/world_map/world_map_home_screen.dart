@@ -17,7 +17,7 @@ class WorldMapHomeScreen extends StatefulWidget {
 
 class _WorldMapHomeScreenState extends State<WorldMapHomeScreen> {
  final MapController map=MapController();
- late final PhaseFiveState sim=PhaseFiveState(playerName:widget.playerName,startingPolity:widget.startingPolity,playerRole:isEmperor?'Emperor':widget.playerRole,playerBackground:widget.playerBackground,playerAmbition:widget.playerAmbition);
+ late final PhaseFiveState sim=PhaseFiveState(playerName:widget.playerName,startingPolity:widget.startingPolity,playerRole:isEmperor?'Emperor':widget.playerRole,playerBackground:widget.playerBackground,playerAmbition:widget.playerAmbition,enableStewardshipCampaign:widget.playerName!='New Ruler');
  HistoricalState? selected;
  Timer? clock;
  int tab=2;
@@ -217,7 +217,7 @@ class _WorldMapHomeScreenState extends State<WorldMapHomeScreen> {
    ]))),
   ],
   if(sim.campaignOutcome!=CampaignOutcome.active)...[
-   const SizedBox(height:12),FilledButton.icon(onPressed:()=>Navigator.of(context).pushAndRemoveUntil(MaterialPageRoute(builder:(_)=>const WorldMapHomeScreen()),(route)=>false),icon:const Icon(Icons.public),label:const Text('RETURN TO WORLD ATLAS')),
+   const SizedBox(height:12),FilledButton.icon(onPressed:()=>Navigator.of(context).pop(),icon:const Icon(Icons.public),label:const Text('RETURN TO WORLD ATLAS')),
   ],
  ])));
  Widget _campaignAction(String title,String cost,bool disabled,bool Function() action,String message)=>SizedBox(width:MediaQuery.sizeOf(context).width/2-42,child:OutlinedButton(onPressed:disabled||sim.campaignOutcome!=CampaignOutcome.active?null:()=>_runCampaignAction(action,message),style:OutlinedButton.styleFrom(padding:const EdgeInsets.symmetric(horizontal:8,vertical:10),side:BorderSide(color:gold.withValues(alpha:.3))),child:Column(mainAxisSize:MainAxisSize.min,children:[Text(title,textAlign:TextAlign.center,style:const TextStyle(fontSize:10,fontWeight:FontWeight.w800)),const SizedBox(height:2),Text(cost,style:const TextStyle(fontSize:9,color:muted))])));
