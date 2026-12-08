@@ -150,6 +150,9 @@ class EmpireSystems {
   final Set<String> joinedOrders={};
   final Set<String> activeExpeditions={};
   int heldTitles=1;
+  String playerReligion='Yoruba traditional religion';
+  bool imperialPetitionFiled=false;
+  bool goldRequestFiled=false;
   int get totalCoinYield=>territories.where((t)=>t.ownerRealm==playerRealm || t.isImperialHolding).fold<int>(0,(sum,t)=>sum+t.dailyCoinYield);
   int get publicSupport=>territories.isEmpty?0:territories.map((t)=>t.publicSupport).reduce((a,b)=>a+b)~/territories.length;
   int get maxTitles=>3;
