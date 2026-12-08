@@ -118,7 +118,7 @@ class EmpireSystems {
       ReligionProfile(id:'inca',name:'Inca religious traditions',family:'Andean traditions',followers:0),
     ]);
     heroes.addAll([
-      HeroRecord(name:'Akinwale Adebayo',speciality:'Exploration',reputation:78,hireCost:95),
+      HeroRecord(name:'Aderonke Afolayan',speciality:'Exploration',reputation:78,hireCost:95),
       HeroRecord(name:'Morenike Afolayan',speciality:'Trade and negotiation',reputation:83,hireCost:110),
       HeroRecord(name:'Babatunde Balogun',speciality:'Military planning',reputation:88,hireCost:145),
     ]);
