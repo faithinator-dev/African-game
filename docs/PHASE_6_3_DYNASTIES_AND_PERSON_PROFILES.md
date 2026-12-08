@@ -29,6 +29,17 @@
 - If a ruler is not securely known for the selected date, display “not established” rather than inventing a historical identity.
 - Dynastic succession must be date-aware. Do not use a later ruler in the 1500 starting snapshot.
 
+## Historical people and dynasties increment
+
+- Added provenance-aware `HistoricalPersonRecord`, `HistoricalDynastyRecord` and `HistoricalSuccessionRecord` datasets.
+- Added a source-backed Alaafin Onigbogi profile. Robert Smith places him in the early sixteenth century, but the profile deliberately avoids inventing exact accession or death dates.
+- Added Oba Ozolua (c. 1481–c. 1504) and his son and successor Esigie (enthroned c. 1504), with the father-son succession explicitly sourced to the University of Cambridge Museum of Archaeology and Anthropology and the Art Institute of Chicago.
+- Added initial Oyo royal-house and Benin Oba royal-line records. Oyo's early genealogy remains incomplete; only the Ozolua → Esigie relationship is currently asserted.
+- Added a searchable Historical People & Dynasties directory, individual historical profile dialogs with evidence labels and source URLs, a royal-house overview, and a dated succession panel.
+- Added direct historical-profile actions to the Oyo and Benin map selection panels.
+- Added validation and tests for source references, unique IDs, dynasty membership, succession links and date-aware filtering.
+- The directory is an initial researched dataset for Oyo and Benin, not a claim that every polity in the world already has a complete historical family tree.
+
 ## Next implementation targets
 
 - Create source-backed `HistoricalPerson` and `DynastyRecord` datasets.
