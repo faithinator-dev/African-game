@@ -85,6 +85,8 @@ class _WorldMapHomeScreenState extends State<WorldMapHomeScreen> {
    Row(children:[Expanded(child:Text(selected!.name,style:const TextStyle(fontWeight:FontWeight.w800,fontSize:17))),IconButton(onPressed:()=>setState(()=>selected=null),icon:const Icon(Icons.close))]),
    Text('${selected!.region} · Capital/centre: ${selected!.capital}',style:const TextStyle(color:muted,fontSize:11)),
    const SizedBox(height:5),Text('${selected!.rulerTitle} · ${selected!.yearNote}',style:const TextStyle(color:muted,fontSize:10)),
+   if(selected!.id=='oyo')TextButton.icon(onPressed:()=>_showHistoricalPerson(historicalPeople1500.firstWhere((person)=>person.id=='oyo-onigbogi')),icon:const Icon(Icons.history_edu),label:const Text('View Alaafin Onigbogi historical profile')),
+   if(selected!.id=='benin')TextButton.icon(onPressed:()=>_showHistoricalPerson(historicalPeople1500.firstWhere((person)=>person.id=='benin-ozolua')),icon:const Icon(Icons.history_edu),label:const Text('View Oba Ozolua historical profile')),
    if(selected!.id=='ile-ife')...[
     const SizedBox(height:10),
     Container(width:double.infinity,padding:const EdgeInsets.all(10),decoration:BoxDecoration(color:const Color(0xFF101A16),borderRadius:BorderRadius.circular(10)),child:Column(crossAxisAlignment:CrossAxisAlignment.start,children:[
@@ -150,6 +152,7 @@ class _WorldMapHomeScreenState extends State<WorldMapHomeScreen> {
   _section('PEOPLE, GUILDS & THE WORLD'),
   _kingdomGrid([
    _kingdomChip('Heroes','Discover and hire specialists',Icons.military_tech,onTap:()=>_openKingdomModule('Heroes')),
+   _kingdomChip('Historical people','Sourced rulers and dynasties',Icons.history_edu,onTap:_openHistoricalDirectory),
    _kingdomChip('Orders','Societies and membership',Icons.shield_moon,onTap:()=>_openKingdomModule('Orders')),
    _kingdomChip('The Ancient Ones','An influential old order',Icons.auto_awesome,onTap:()=>_openKingdomModule('Ancient Ones')),
    _kingdomChip('Guild Hall','Guilds and their services',Icons.account_balance,onTap:()=>_openKingdomModule('Guild Hall')),
@@ -172,6 +175,135 @@ class _WorldMapHomeScreenState extends State<WorldMapHomeScreen> {
    ])),
   )),
  );
+
+
+ void _openHistoricalDirectory() {
+  var query='';
+  showDialog<void>(
+   context:context,
+   builder:(dialogContext)=>StatefulBuilder(builder:(context,refresh){
+    final normalized=query.trim().toLowerCase();
+    final people=historicalPeople1500.where((person){
+     final polity=person.polityId=='oyo-polity'?'Oyo':'Benin';
+     return normalized.isEmpty || person.name.toLowerCase().contains(normalized) ||
+       person.title.toLowerCase().contains(normalized) ||
+       person.periodLabel.toLowerCase().contains(normalized) ||
+       polity.toLowerCase().contains(normalized);
+    }).toList();
+    return Dialog(
+     backgroundColor:panel,
+     shape:RoundedRectangleBorder(borderRadius:BorderRadius.circular(18),side:BorderSide(color:gold.withValues(alpha:.3))),
+     child:ConstrainedBox(
+      constraints:const BoxConstraints(maxWidth:520,maxHeight:720),
+      child:SingleChildScrollView(padding:const EdgeInsets.all(18),child:Column(crossAxisAlignment:CrossAxisAlignment.start,children:[
+       Row(children:[const Expanded(child:Text('HISTORICAL PEOPLE & DYNASTIES',style:TextStyle(fontWeight:FontWeight.w900,fontSize:15,letterSpacing:1))),IconButton(onPressed:()=>Navigator.pop(dialogContext),icon:const Icon(Icons.close))]),
+       const Text('Source-backed historical profiles. These are separate from procedurally generated game characters.',style:TextStyle(color:muted,fontSize:11,height:1.4)),
+       const SizedBox(height:12),
+       TextField(
+        onChanged:(value)=>refresh(()=>query=value),
+        decoration:InputDecoration(
+         hintText:'Search name, title or polity',
+         prefixIcon:const Icon(Icons.search),
+         filled:true,fillColor:const Color(0xFF101A16),
+         border:OutlineInputBorder(borderRadius:BorderRadius.circular(12),borderSide:BorderSide.none),
+        ),
+       ),
+       const SizedBox(height:10),
+       _section('HISTORICAL INDIVIDUALS'),
+       if(people.isEmpty)const Padding(padding:EdgeInsets.all(12),child:Text('No matching historical profiles.',style:TextStyle(color:muted))),
+       ...people.map((person)=>Card(
+        color:const Color(0xFF101A16),
+        child:ListTile(
+         leading:const CircleAvatar(backgroundColor:Color(0xFF304438),child:Icon(Icons.person,color:gold)),
+         title:Text('${person.title} ${person.name}',style:const TextStyle(fontWeight:FontWeight.w800,fontSize:13)),
+         subtitle:Text('${person.polityId=='oyo-polity'?'Oyo':'Benin'} · ${person.periodLabel}',style:const TextStyle(color:muted,fontSize:10)),
+         trailing:const Icon(Icons.chevron_right,color:gold),
+         onTap:(){Navigator.pop(dialogContext);_showHistoricalPerson(person);},
+        ),
+       )),
+       _section('ROYAL HOUSES'),
+       ...historicalDynasties1500.map((dynasty)=>Container(
+        width:double.infinity,margin:const EdgeInsets.only(bottom:8),padding:const EdgeInsets.all(12),
+        decoration:BoxDecoration(color:const Color(0xFF101A16),borderRadius:BorderRadius.circular(12),border:Border.all(color:Colors.white10)),
+        child:Column(crossAxisAlignment:CrossAxisAlignment.start,children:[
+         Text(dynasty.name,style:const TextStyle(color:gold,fontWeight:FontWeight.w800,fontSize:12)),
+         const SizedBox(height:4),
+         Text(dynasty.summary,style:const TextStyle(color:Colors.white70,fontSize:10,height:1.4)),
+         const SizedBox(height:5),
+         Text('Evidence: ${dynasty.confidence.name} · ${dynasty.memberPersonIds.length} linked profile(s)',style:const TextStyle(color:muted,fontSize:9)),
+         Text(dynasty.successionNote,style:const TextStyle(color:muted,fontSize:10,height:1.35)),
+        ]),
+       )),
+       _section('DOCUMENTED SUCCESSION'),
+       ...historicalSuccessions1500.map((succession){
+        final predecessor=historicalPeople1500.firstWhere((p)=>p.id==succession.predecessorPersonId);
+        final successor=historicalPeople1500.firstWhere((p)=>p.id==succession.successorPersonId);
+        return Card(color:const Color(0xFF101A16),child:ListTile(
+         leading:const Icon(Icons.account_tree,color:gold),
+         title:Text('${predecessor.name} → ${successor.name}',style:const TextStyle(fontSize:12,fontWeight:FontWeight.w800)),
+         subtitle:Text('${succession.relationship} · ${succession.dateLabel}\n${succession.note}',style:const TextStyle(color:muted,fontSize:10,height:1.4)),
+        ));
+       }),
+       const SizedBox(height:8),
+       const Text('Unknown or disputed genealogical links are intentionally left blank. Dates marked “c.” are approximate.',style:TextStyle(color:muted,fontSize:9,height:1.4)),
+      ])),
+     ),
+    );
+   }),
+  );
+ }
+
+ void _showHistoricalPerson(HistoricalPersonRecord person) {
+  final polity=person.polityId=='oyo-polity'?'Oyo polity':'Kingdom of Benin';
+  showDialog<void>(
+   context:context,
+   builder:(dialogContext)=>Dialog(
+    backgroundColor:panel,
+    shape:RoundedRectangleBorder(borderRadius:BorderRadius.circular(20),side:BorderSide(color:gold.withValues(alpha:.35))),
+    child:ConstrainedBox(
+     constraints:const BoxConstraints(maxWidth:460,maxHeight:680),
+     child:SingleChildScrollView(padding:const EdgeInsets.all(20),child:Column(crossAxisAlignment:CrossAxisAlignment.start,mainAxisSize:MainAxisSize.min,children:[
+      Row(crossAxisAlignment:CrossAxisAlignment.start,children:[
+       const CircleAvatar(radius:30,backgroundColor:Color(0xFF304438),child:Icon(Icons.account_balance,color:gold,size:28)),
+       const SizedBox(width:13),
+       Expanded(child:Column(crossAxisAlignment:CrossAxisAlignment.start,children:[
+        Text(person.name,style:const TextStyle(fontSize:20,fontWeight:FontWeight.w900)),
+        Text(person.title,style:const TextStyle(color:gold,fontSize:12,fontWeight:FontWeight.w700)),
+        Text(polity.toUpperCase(),style:const TextStyle(color:muted,fontSize:9,letterSpacing:1.1)),
+       ])),
+       IconButton(onPressed:()=>Navigator.pop(dialogContext),icon:const Icon(Icons.close)),
+      ]),
+      const SizedBox(height:14),
+      _section('HISTORICAL PERIOD'),
+      _profileLine('Period',person.periodLabel),
+      _profileLine('Evidence',person.confidence.name.toUpperCase()),
+      const SizedBox(height:12),
+      _section('BIOGRAPHY'),
+      Text(person.biography,style:const TextStyle(color:Colors.white70,fontSize:12,height:1.5)),
+      if(person.relationshipNote!=null)...[
+       const SizedBox(height:12),_section('FAMILY & SUCCESSION'),
+       Text(person.relationshipNote!,style:const TextStyle(color:Colors.white70,fontSize:11,height:1.45)),
+      ],
+      if(person.uncertaintyNote!=null)...[
+       const SizedBox(height:12),_section('HISTORICAL UNCERTAINTY'),
+       Text(person.uncertaintyNote!,style:const TextStyle(color:muted,fontSize:10,height:1.45)),
+      ],
+      const SizedBox(height:12),_section('RESEARCH SOURCES'),
+      ...person.sourceIds.map((sourceId){
+       final source=historicalSources[sourceId]!;
+       return Padding(padding:const EdgeInsets.only(bottom:8),child:Column(crossAxisAlignment:CrossAxisAlignment.start,children:[
+        Text(source.title,style:const TextStyle(fontSize:10,fontWeight:FontWeight.w700)),
+        Text('${source.author??source.sourceType} · ${source.publishedYear??'Publication year not listed'}',style:const TextStyle(color:muted,fontSize:9)),
+        SelectableText(source.url,style:const TextStyle(color:gold,fontSize:9)),
+       ]));
+      }),
+      const SizedBox(height:8),
+      const Text('Historical profile · not a procedurally generated character.',style:TextStyle(color:muted,fontSize:9)),
+     ])),
+    ),
+   ),
+  );
+ }
 
  void _showNamedProfile(String name,String role,PoliticalRank rank,{String biography='A named member of the wider political community.',List<String> traits=const ['Experienced','Well-connected']}) {
   final existing=sim.people.where((person)=>person.name==name).firstOrNull;
