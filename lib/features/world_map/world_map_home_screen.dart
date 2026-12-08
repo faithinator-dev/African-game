@@ -170,6 +170,58 @@ class _WorldMapHomeScreenState extends State<WorldMapHomeScreen> {
   ]),
  ]);
 
+ void _runCampaignAction(bool Function() action,String message){
+  var success=false;setState(()=>success=action());
+  if(!success&&mounted){ScaffoldMessenger.of(context).showSnackBar(SnackBar(content:Text(message)));}
+ }
+ Widget _campaignPanel()=>Card(color:panel,shape:RoundedRectangleBorder(borderRadius:BorderRadius.circular(16),side:BorderSide(color:gold.withValues(alpha:.28))),child:Padding(padding:const EdgeInsets.all(14),child:Column(crossAxisAlignment:CrossAxisAlignment.start,children:[
+  Row(children:[const Expanded(child:Text('YOUR CAMPAIGN',style:TextStyle(color:gold,fontWeight:FontWeight.w900,letterSpacing:1.2,fontSize:11))),Text(sim.campaignOutcome==CampaignOutcome.active?'YEAR 1500–1503':sim.campaignOutcome==CampaignOutcome.victory?'VICTORY':'DEFEAT',style:TextStyle(color:sim.campaignOutcome==CampaignOutcome.defeat?Colors.redAccent:gold,fontWeight:FontWeight.w800,fontSize:9))]),
+  const SizedBox(height:6),Text(sim.campaignOutcome==CampaignOutcome.active?'The Oyo stewardship challenge':'Campaign ${sim.campaignOutcome.name.toUpperCase()}',style:const TextStyle(fontSize:16,fontWeight:FontWeight.w800)),
+  const SizedBox(height:4),Text(sim.campaignOutcomeReason??'Make decisions, manage resources and settle the provincial crisis before the three-year deadline.',style:const TextStyle(color:muted,fontSize:11,height:1.4)),
+  const SizedBox(height:10),Row(children:[Expanded(child:Text('${sim.completedObjectives}/${sim.campaignObjectives.length} objectives complete',style:const TextStyle(fontSize:10,fontWeight:FontWeight.w700))),Text('${sim.daysRemaining} days left',style:const TextStyle(color:muted,fontSize:10))]),
+  const SizedBox(height:6),ClipRRect(borderRadius:BorderRadius.circular(8),child:LinearProgressIndicator(value:sim.completedObjectives/sim.campaignObjectives.length,minHeight:7,backgroundColor:Colors.white10,color:gold)),
+  const SizedBox(height:8),
+  ...sim.campaignObjectives.map((o)=>Padding(padding:const EdgeInsets.symmetric(vertical:3),child:Row(children:[
+   Icon(o.completed?Icons.check_circle:Icons.radio_button_unchecked,color:o.completed?gold:muted,size:15),const SizedBox(width:8),
+   Expanded(child:Column(crossAxisAlignment:CrossAxisAlignment.start,children:[Text(o.title,style:TextStyle(fontSize:11,fontWeight:FontWeight.w700,color:o.completed?gold:Colors.white)),Text(o.description,style:const TextStyle(fontSize:9,color:muted))])),
+   Text(o.id=='projects'?' ${o.progress}/${o.target}':o.id=='support'?' ${o.progress}%':o.id=='stability'?' ${o.progress}/${o.target}':o.id=='treasury'?' ${o.progress} coin':'${o.completed?'DONE':'PENDING'}',style:const TextStyle(fontSize:9,color:muted)),
+  ]))),
+  if(sim.campaignOutcome==CampaignOutcome.active)...[
+   const Divider(color:Colors.white12,height:18),const Text('STRATEGIC DECISIONS · EACH TAKES 30 DAYS',style:TextStyle(color:gold,fontWeight:FontWeight.w800,fontSize:9,letterSpacing:1)),
+   const SizedBox(height:8),Wrap(spacing:7,runSpacing:7,children:[
+    _campaignAction('Build granary','65 coin',sim.granaryBuilt||sim.treasury<65,sim.buildGranary,'Granary unavailable: check funds or existing project.'),
+    _campaignAction('Market charter','85 coin',sim.marketCharterEstablished||sim.treasury<85,sim.establishMarketCharter,'Market charter unavailable: check funds or existing project.'),
+    _campaignAction('Improve roads','110 coin',sim.roadNetworkBuilt||sim.treasury<110,sim.improveRoadNetwork,'Road project unavailable: check funds or existing project.'),
+    _campaignAction('Hold council','35 coin',sim.treasury<35,sim.holdCouncilAssembly,'You need 35 coin for a council assembly.'),
+    _campaignAction('Trade accord','50 coin',sim.activeTradeAgreements>=2||sim.treasury<50,sim.negotiateTradeAccord,'Trade accord unavailable: check funds or agreement limit.'),
+    _campaignAction('Import food','30 coin',sim.treasury<30,sim.importFood,'You need 30 coin to import food.'),
+    _campaignAction('Public festival','45 coin',sim.publicFestivalHeld||sim.treasury<45,sim.holdPublicFestival,'Festival unavailable: check funds or previous festival.'),
+   ]),
+   if(sim.provinceCrisisPending)...[
+    const SizedBox(height:12),Container(width:double.infinity,padding:const EdgeInsets.all(12),decoration:BoxDecoration(color:const Color(0xFF30291D),borderRadius:BorderRadius.circular(12),border:Border.all(color:gold.withValues(alpha:.45))),child:Column(crossAxisAlignment:CrossAxisAlignment.start,children:[
+     const Text('PROVINCIAL AUTHORITY CRISIS',style:TextStyle(color:gold,fontWeight:FontWeight.w900,fontSize:10,letterSpacing:1)),const SizedBox(height:5),
+     const Text('The provincial leadership wants clearer local authority. Recognising the request costs 40 coin but improves support and stability. Rejecting it preserves central control but creates resentment.',style:TextStyle(color:Colors.white70,fontSize:10,height:1.4)),
+     const SizedBox(height:8),Wrap(spacing:8,children:[
+      FilledButton(onPressed:sim.treasury<40?null:()=>_runCampaignAction(()=>sim.resolveProvinceCrisis(recogniseLocalAuthority:true),'You need 40 coin to negotiate recognition.'),child:const Text('Recognise · 40')),
+      OutlinedButton(onPressed:()=>_runCampaignAction(()=>sim.resolveProvinceCrisis(recogniseLocalAuthority:false),'The crisis is no longer active.'),child:const Text('Reject request')),
+     ]),
+    ]),
+   ],
+   ...sim.throneClaims.where((claim)=>!claim.resolved).map((claim)=>Container(margin:const EdgeInsets.only(top:10),padding:const EdgeInsets.all(12),decoration:BoxDecoration(color:const Color(0xFF30291D),borderRadius:BorderRadius.circular(12)),child:Column(crossAxisAlignment:CrossAxisAlignment.start,children:[
+    Text('THRONE CLAIM · ${claim.claimant}',style:const TextStyle(color:gold,fontWeight:FontWeight.w800,fontSize:10)),
+    const Text('A powerful subordinate ruler has raised a claim. The court must decide whether to recognise the claimant or reject the challenge.',style:TextStyle(color:Colors.white70,fontSize:10)),
+    Wrap(spacing:8,children:[
+     TextButton(onPressed:()=>setState(()=>sim.resolveThroneClaim(claim.claimant,recognise:true)),child:const Text('Recognise claim')),
+     TextButton(onPressed:()=>setState(()=>sim.resolveThroneClaim(claim.claimant,recognise:false)),child:const Text('Reject claim')),
+    ]),
+   ]))),
+  ],
+  if(sim.campaignOutcome!=CampaignOutcome.active)...[
+   const SizedBox(height:12),FilledButton.icon(onPressed:()=>Navigator.of(context).pushAndRemoveUntil(MaterialPageRoute(builder:(_)=>const WorldMapHomeScreen()),(route)=>false),icon:const Icon(Icons.public),label:const Text('RETURN TO WORLD ATLAS')),
+  ],
+ ])));
+ Widget _campaignAction(String title,String cost,bool disabled,bool Function() action,String message)=>SizedBox(width:MediaQuery.sizeOf(context).width/2-42,child:OutlinedButton(onPressed:disabled||sim.campaignOutcome!=CampaignOutcome.active?null:()=>_runCampaignAction(action,message),style:OutlinedButton.styleFrom(padding:const EdgeInsets.symmetric(horizontal:8,vertical:10),side:BorderSide(color:gold.withValues(alpha:.3))),child:Column(mainAxisSize:MainAxisSize.min,children:[Text(title,textAlign:TextAlign.center,style:const TextStyle(fontSize:10,fontWeight:FontWeight.w800)),const SizedBox(height:2),Text(cost,style:const TextStyle(fontSize:9,color:muted))])));
+ 
  void _openKingdomModule(String module)=>showModalBottomSheet<void>(
   context:context,isScrollControlled:true,backgroundColor:panel,
   builder:(sheetContext)=>SafeArea(child:Padding(
