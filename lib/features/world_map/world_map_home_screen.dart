@@ -6,13 +6,13 @@ import '../../game/phase_five_simulation.dart';
 import '../character/character_creation_screen.dart';
 
 class WorldMapHomeScreen extends StatefulWidget {
- const WorldMapHomeScreen({super.key, this.playerName='New Ruler', this.startingPolity='Oyo polity'});
- final String playerName,startingPolity;
+ const WorldMapHomeScreen({super.key, this.playerName='New Ruler', this.startingPolity='Oyo polity', this.playerRole='Ruler'});
+ final String playerName,startingPolity,playerRole;
  @override State<WorldMapHomeScreen> createState()=>_WorldMapHomeScreenState();
 }
 class _WorldMapHomeScreenState extends State<WorldMapHomeScreen>{
  final MapController map=MapController();
- late final PhaseFiveState sim=PhaseFiveState(playerName:widget.playerName,startingPolity:widget.startingPolity);
+ late final PhaseFiveState sim=PhaseFiveState(playerName:widget.playerName,startingPolity:widget.startingPolity,playerRole:widget.playerRole);
  HistoricalState? selected;
  Timer? clock; int tab=0;
  @override void initState(){super.initState();clock=Timer.periodic(const Duration(seconds:1),(_){if(mounted)setState((){for(var i=0;i<sim.speed;i++){sim.advanceDay();}});});}
@@ -42,7 +42,7 @@ class _WorldMapHomeScreenState extends State<WorldMapHomeScreen>{
   ]))
  ]);
  Widget _dashboard()=>_list('REALM MANAGEMENT','Your political, economic and institutional overview',[
-  _hero('YEAR ${sim.year} · DAY ${sim.dayOfYear}','Living historical simulation'),
+  _hero('YEAR ${sim.year} · DAY ${sim.dayOfYear}','${sim.playerName} · ${sim.playerRole} of ${sim.startingPolity}'),
   _gridStat('Treasury','${sim.treasury}',Icons.account_balance),_gridStat('Food reserves','${sim.food}',Icons.grass),_gridStat('Stability','${sim.stability}/100',Icons.balance),_gridStat('Knowledge','${sim.knowledge}',Icons.auto_stories),
   _section('GOVERNMENT & SOCIETY'),_card('Royal Court','Ruler, advisers, household and appointments',Icons.account_balance),_card('Territories','Kingdoms, provinces, cities and local authorities',Icons.map),_card('Population','Communities, occupations and settlement growth',Icons.groups),
   _section('DEVELOPMENT'),_card('Technology','Research and upgrade six period-aware knowledge branches',Icons.science,onTap:()=>setState(()=>tab=8)),_card('Agriculture & Industry','Farms, workshops, storage and production',Icons.agriculture),_card('Education','Scholars, institutions and knowledge exchange',Icons.school),_card('Law & Justice',sim.lawReviewDue?'Four-year review is due':'Next review in ${(1460-(sim.day-sim.lawsLastReviewedDay))} days',Icons.gavel,onTap:sim.lawReviewDue?(){setState(sim.reviewLaws);}:null),
