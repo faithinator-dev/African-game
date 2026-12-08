@@ -259,7 +259,7 @@ class _WorldMapHomeScreenState extends State<WorldMapHomeScreen> {
   for(final years in [2,3,4])FilledButton(onPressed:()=>setState(()=>sim.empire.startSkillTraining(skill:'Player military studies ${years}y',day:sim.day,years:years)),child:Text('Study military leadership · ${years} years')),
   _section('ELITE TRAINING'),
   _card('Training rule',isEmperor?'Imperial rulers can train elite army formations over 2–4 years.':'Kings and lesser rulers may train elite city guards; imperial elite formations are reserved for the emperor.',Icons.school),
-  for(final years in [2,3,4])FilledButton(onPressed:()=>setState(()=>sim.empire.trainElite(unitName:isEmperor?'Imperial elite squad ${years}y':'Elite city guard ${years}y',day:sim.day,years:years,emperor:isEmperor)),child:Text('Begin ${years}-year elite training')),
+  for(final years in [2,3,4])FilledButton(onPressed:()=>setState(()=>sim.empire.trainElite(unitName:isEmperor?'Imperial elite squad ${years}y':'Elite city guard ${years}y',day:sim.day,years:years,emperor:isEmperor)),child:Text('Begin $years-year elite training')),
   ...sim.empire.training.map((t)=>_card(t.name,t.completed?'Training complete':'Started day ${t.startedDay} · ${t.yearsRequired} years',t.completed?Icons.verified:Icons.hourglass_top)),
   _section('INTERNAL POLITICAL PRESSURE'),
   _card('Ruler relationships','A king may face an internal challenge if a subordinate ruler loses loyalty or refuses cooperation.',Icons.warning_amber),
