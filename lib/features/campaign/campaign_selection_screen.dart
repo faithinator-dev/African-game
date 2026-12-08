@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 import '../../ui/app_theme.dart';
 import '../character/character_creation_screen.dart';
-import '../world_map/africa_atlas_screen.dart';
 
 class CampaignSelectionScreen extends StatefulWidget {
   const CampaignSelectionScreen({super.key});
