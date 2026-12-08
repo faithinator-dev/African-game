@@ -129,7 +129,7 @@ const historicalSources = <String, HistoricalSource>{
     author: 'B. A. Agiri',
     publishedYear: 2014,
     sourceType: 'Peer-reviewed journal article',
-    url: 'https://doi.org/10.1017/S0361541314000063',
+    url: 'https://www.cambridge.org/core/journals/history-in-africa/article/early-oyo-history-reconsidered/C053D1874C73CC6E6A001083F9BD63DA',
   ),
   'ogunnaike2022': HistoricalSource(
     id: 'ogunnaike2022',
@@ -232,17 +232,7 @@ const historicalSettlements1500 = <HistoricalSettlementRecord>[
     sourceIds: ['ogunnaike2022'],
     notes: 'Included as a regional centre; this record does not imply Oyo controlled it.',
   ),
-  HistoricalSettlementRecord(
-    id: 'koso',
-    name: 'Koso',
-    region: 'Northern Yorubaland',
-    latitude: 9.0,
-    longitude: 3.9,
-    role: 'Oyo-related archaeological site',
-    confidence: EvidenceConfidence.low,
-    sourceIds: ['agbajeWilliams1990'],
-    notes: 'The source identifies the site in relation to Oyo traditions. The coordinate is only a broad locator and should not be used to draw a boundary.',
-  ),
+
 ];
 
 const oyoPolity1500 = HistoricalPolitySnapshot(
