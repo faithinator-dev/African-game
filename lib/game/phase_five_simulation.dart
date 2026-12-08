@@ -65,6 +65,9 @@ class PhaseFiveState {
  ];
  final List<String> activePlots=[];
  int? lastLawReminderDay;
+ int playerDetection=24;
+ bool rivalPlotActive=false,rivalPlotDiscovered=false;
+ String rivalPlotter='Provincial King';
  int get year=>1500+(day-1)~/365;
  int get dayOfYear=>(day-1)%365+1;
  bool get lawReviewDue=>day-lawsLastReviewedDay>=1460;
@@ -78,6 +81,8 @@ class PhaseFiveState {
  void reviewLaws(){lawsLastReviewedDay=day;stability=(stability+3).clamp(0,100);news.insert(0,WorldNews(day,'Laws reviewed','The ruler and council have completed the scheduled law review.',NewsCategory.politics));}
  bool signTrade(){if(activeTradeAgreements>=2)return false;activeTradeAgreements++;return true;}
  bool signMilitaryPact(){if(activeMilitaryPacts>=1)return false;activeMilitaryPacts++;return true;}
+ void generateRivalPlot(){rivalPlotActive=true;rivalPlotDiscovered=false;record('Court rumours','An unidentified political scheme may be developing, but there is not enough evidence to name anyone.',NewsCategory.intrigue);}
+ bool investigatePlot(){if(!rivalPlotActive||rivalPlotDiscovered)return rivalPlotDiscovered;final rival=people.firstWhere((p)=>p.name==rivalPlotter);if(playerDetection+10>=rival.stats.intrigue){rivalPlotDiscovered=true;record('Political scheme exposed','Evidence points to $rivalPlotter. Trust and loyalty in the court require attention.',NewsCategory.intrigue);return true;}record('Investigation inconclusive','Your intelligence network has not gathered enough reliable information.',NewsCategory.intrigue);return false;}
  void startCampaign(HistoricalState state){wars.add(WarCampaign(attacker:startingPolity,defender:'Neighbouring polity',city:'Frontier settlement',lat:state.lat,lon:state.lon));record('War campaign begins','A fictional campaign is underway between $startingPolity and a neighbouring polity. The frontier settlement is marked on the map.',NewsCategory.war);}
  void raiseThroneClaim(String claimant,String basis,int support){throneClaims.add(ThroneClaim(claimant:claimant,basis:basis,support:support.clamp(0,100)));stability=(stability-8).clamp(0,100);record('A throne claim is raised','$claimant has presented a $basis claim. Political recognition and support remain contested.',NewsCategory.politics);}
  void record(String title,String detail,NewsCategory category){news.insert(0,WorldNews(day,title,detail,category));}
