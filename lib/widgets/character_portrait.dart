@@ -1,9 +1,11 @@
 import 'package:cached_network_image/cached_network_image.dart';
+import 'package:flutter_cache_manager/flutter_cache_manager.dart';
 import 'package:flutter/material.dart';
 
 /// Consistent illustrated character portraits. DiceBear portraits are cached
 /// on device after the first successful fetch; initials remain available offline.
 class CharacterPortrait extends StatelessWidget {
+  static final CacheManager _portraitCache = CacheManager(Config('empireCharacterPortraits', stalePeriod: const Duration(days: 3650), maxNrOfCacheObjects: 500));
   const CharacterPortrait({super.key, required this.seed, this.size=56});
   final String seed;
   final double size;
@@ -18,6 +20,7 @@ class CharacterPortrait extends StatelessWidget {
       width:size,height:size,
       child:CachedNetworkImage(
         imageUrl:_imageUrl,
+        cacheManager:_portraitCache,
         cacheKey:'empire-character-${seed.toLowerCase().replaceAll(RegExp(r'[^a-z0-9]+'),'_')}',
         fit:BoxFit.cover,
         placeholder:(context,url)=>_fallback(),
