@@ -1,4 +1,5 @@
 import 'empire_systems.dart';
+import 'data/world_name_registry.dart';
 
 enum PoliticalRank { emperor, king, noble, commander, official, subject }
 enum NewsCategory { politics, diplomacy, family, war, economy, intrigue }
@@ -88,6 +89,7 @@ class PhaseFiveState {
  final List<String> activePlots=[];
  int? lastLawReminderDay;
  int playerDetection=24;
+ int generatedPersonCounter=0;
  bool rivalPlotActive=false,rivalPlotDiscovered=false;
  String rivalPlotter='Provincial King';
  int get year=>1500+(day-1)~/365;
@@ -117,5 +119,6 @@ class PhaseFiveState {
  bool resolvePoliticalClaim(String id,{required bool accepted})=>empire.resolveClaim(id,accepted:accepted,day:day);
  bool launchClaimedCampaign(String id){final claim=empire.claims.where((c)=>c.id==id).firstOrNull;if(claim==null)return false;if(day<empire.truceEndDay(claim.opponentRealm))return false;final launched=empire.canLaunchClaimedCampaign(id,day:day);if(launched){final target=empire.territories.where((t)=>t.id==claim.target||t.name==claim.target||t.city==claim.target).firstOrNull;final city=target?.city??claim.target;final point=historicalStates1500.first;wars.add(WarCampaign(attacker:startingPolity,defender:claim.target,city:city,lat:point.lat,lon:point.lon));record('Claim campaign begins','A campaign has begun over ${claim.label.toLowerCase()}: ${claim.target}.',NewsCategory.war);}return launched;}
  void concludeCampaignWithTruce(String otherRealm){for(final war in wars){war.truceSigned=true;}empire.recordCampaignPeace(otherRealm,day);record('Three-year truce signed','A three-year truce is now in effect with $otherRealm. New claims may be prepared, but campaigns must wait until it ends.',NewsCategory.diplomacy);}
+ void addGeneratedPerson({String culture='yoruba',String role='Court visitor',PoliticalRank rank=PoliticalRank.subject}){final name=WorldNameRegistry.fullNameFor(culture,generatedPersonCounter++);people.add(WorldPerson(name:name,role:role,rank:rank));record('A new person arrives','$name has arrived at court as a $role.',NewsCategory.politics);}
  void record(String title,String detail,NewsCategory category){news.insert(0,WorldNews(day,title,detail,category));}
 }
