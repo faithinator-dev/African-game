@@ -1,18 +1,18 @@
 import 'package:flutter/material.dart';
 
-import 'features/menu/main_menu_screen.dart';
+import 'features/campaign/campaign_selection_screen.dart';
 import 'ui/app_theme.dart';
 
-void main() => runApp(const PresidentRepublicApp());
+void main() => runApp(const AfricanEmpiresApp());
 
-class PresidentRepublicApp extends StatelessWidget {
-  const PresidentRepublicApp({super.key});
+class AfricanEmpiresApp extends StatelessWidget {
+  const AfricanEmpiresApp({super.key});
 
   @override
   Widget build(BuildContext context) => MaterialApp(
-    debugShowCheckedModeBanner: false,
-    title: 'PRESIDENT — The Republic',
-    theme: buildEmpireTheme(),
-    home: const MainMenuScreen(),
-  );
+        debugShowCheckedModeBanner: false,
+        title: 'African Empires — A Living Historical World',
+        theme: buildEmpireTheme(),
+        home: const CampaignSelectionScreen(),
+      );
 }
