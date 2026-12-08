@@ -46,6 +46,14 @@ void main() {
    expect(state.throneClaims,hasLength(1));
    expect(state.news.length,2);
   });
+  test('technology upgrades spend knowledge and increase branch level', () {
+   final state=PhaseFiveState();
+   expect(state.upgradeTechnology('Agriculture'),isTrue);
+   expect(state.technologyLevels['Agriculture'],1);
+   expect(state.knowledge,7);
+   expect(state.upgradeTechnology('Agriculture'),isTrue);
+   expect(state.upgradeTechnology('Agriculture'),isFalse);
+  });
   test('global starter list has multiple world regions', () {
    expect(historicalStates1500.map((s)=>s.region).toSet().length,greaterThan(5));
   });
