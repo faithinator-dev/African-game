@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../../ui/app_theme.dart';
-import '../presidency/presidential_office_screen.dart';
+import '../presidency/new_presidency_screen.dart';
 import '../world_map/africa_atlas_screen.dart';
 
 class MainMenuScreen extends StatelessWidget {
@@ -58,9 +58,9 @@ class MainMenuScreen extends StatelessWidget {
                     const SizedBox(height: 32),
                     _MenuButton(
                       title: 'START YOUR PRESIDENCY',
-                      subtitle: 'Enter the presidential office and lead the Republic of Amani',
+                      subtitle: 'Create your country and begin a new administration',
                       icon: Icons.account_balance_outlined,
-                      onTap: () => Navigator.of(context).push(MaterialPageRoute(builder: (_) => const PresidentialOfficeScreen())),
+                      onTap: () => Navigator.of(context).push(MaterialPageRoute(builder: (_) => const NewPresidencyScreen())),
                     ),
                     const SizedBox(height: 12),
                     const _MenuButton(
