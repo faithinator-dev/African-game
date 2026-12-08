@@ -30,12 +30,11 @@
 ## Current review build
 
 1. Launch the app.
-2. Choose **The Living World** and continue.
-3. Create a character and enter the game.
-4. Open the **Atlas** tab.
-5. Pan and zoom around the world map. The world canvas is navigable; the currently researched overlays are concentrated in Africa.
-6. Set the year to 1500 AD to inspect polities, influence zones, settlements and societies.
-7. Move the year away from 1500 AD to see the explicit unsupported-snapshot state.
+2. Choose **Global Historical Atlas** for a direct map review, or choose **The Living World** to enter the playable sandbox.
+3. In the sandbox, create a character and open the **Atlas** tab.
+4. Pan and zoom around the world map. The world canvas is navigable; the currently researched overlays are concentrated in Africa.
+5. Set the year to 1500 AD to inspect polities, influence zones, settlements and societies.
+6. Move the year away from 1500 AD to see the explicit unsupported-snapshot state.
 
 ## Not claimed as complete
 
