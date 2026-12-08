@@ -5,6 +5,7 @@ import 'package:latlong2/latlong.dart';
 import '../../game/phase_five_simulation.dart';
 import '../../game/empire_systems.dart';
 import '../../game/data/historical_world_data.dart';
+import '../../game/data/world_name_registry.dart';
 import '../../widgets/character_portrait.dart';
 
 class WorldMapHomeScreen extends StatefulWidget {
@@ -406,7 +407,7 @@ class _WorldMapHomeScreenState extends State<WorldMapHomeScreen> {
   ...sim.empire.subordinateRulerCounts.entries.map((e)=>_card('${e.key}','${e.value} subordinate ruler army groups',Icons.groups)),
   _gridStat('Generals','${sim.empire.generals.length}',Icons.military_tech),
   ...sim.empire.generals.map((g)=>_card(g.name,'Skill ${g.skill} · Army groups ${g.armyGroups} · Salary ${g.salary}/month',Icons.person,onTap:()=>_showNamedProfile(g.name,'General · Military leadership',PoliticalRank.commander,biography:'A serving general responsible for coordinating ${g.armyGroups} army group(s). Current skill rating: ${g.skill}.',traits:const ['Military experience','Command responsibility','Strategic judgement']))),
-  FilledButton.icon(onPressed:sim.treasury<180?null:(){setState((){if(sim.empire.recruitGeneral('General ${sim.empire.generals.length+1}',sim.treasury))sim.treasury-=180;});},icon:const Icon(Icons.person_add),label:const Text('Recruit general · 180 coin')),
+  FilledButton.icon(onPressed:sim.treasury<180?null:(){setState((){if(sim.empire.recruitGeneral(WorldNameRegistry.fullNameFor('yoruba',100+sim.empire.generals.length),sim.treasury))sim.treasury-=180;});},icon:const Icon(Icons.person_add),label:const Text('Recruit general · 180 coin')),
   _section('BARRACKS & LOCAL FORCES'),
   ...sim.empire.territories.map((t)=>_card(t.city,'${t.ruler} · ${t.barracks} barracks · capacity ${t.garrisonCapacity} · military ${t.militaryScore}',Icons.location_city)),
   _section('COMMANDER EDUCATION'),
@@ -438,7 +439,7 @@ class _WorldMapHomeScreenState extends State<WorldMapHomeScreen> {
   FilledButton.icon(onPressed:()=>setState(()=>sim.empire.joinGuild(GuildKind.spyNetwork)),icon:const Icon(Icons.group_add),label:const Text('Join spy network')),
   _section('SPY AGENTS'),
   ...sim.empire.spies.map((spy)=>_card(spy.name,'Cover: ${spy.cover} · Intelligence skill ${spy.skill}',Icons.person_search,onTap:()=>_showNamedProfile(spy.name,'Intelligence agent',PoliticalRank.official,biography:'An intelligence specialist operating under the public cover of ${spy.cover}. Skill rating: ${spy.skill}.',traits:const ['Observant','Discreet','Resourceful']))),
-  FilledButton.icon(onPressed:sim.treasury<50?null:(){setState((){if(sim.empire.hireSpy('Agent ${sim.empire.spies.length+1}','Travelling artisan',35))sim.treasury-=50;});},icon:const Icon(Icons.person_add),label:const Text('Recruit a spy · 50 coin')),
+  FilledButton.icon(onPressed:sim.treasury<50?null:(){setState((){if(sim.empire.hireSpy(WorldNameRegistry.fullNameFor('yoruba',120+sim.empire.spies.length),'Travelling artisan',35))sim.treasury-=50;});},icon:const Icon(Icons.person_add),label:const Text('Recruit a spy · 50 coin')),
   _section('POLITICAL PLOTS'),
   _card('Your detection skill','${sim.playerDetection}/100 · Stronger intelligence reveals more information.',Icons.visibility),
   _card('Rival scheme',sim.rivalPlotDiscovered?'A political scheme has been exposed.':'The identity of any suspected plotter remains uncertain.',Icons.psychology),
