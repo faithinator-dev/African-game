@@ -94,7 +94,7 @@ class WorldNews {
  final int day; final String title,detail; final NewsCategory category;
 }
 class PhaseFiveState {
- PhaseFiveState({this.day=1,this.speed=1,this.lawsLastReviewedDay=1,this.playerName='New Ruler',this.startingPolity='Oyo polity',this.playerRole='Ruler'}) : empire=EmpireSystems(playerRealm:startingPolity,playerRole:playerRole);
+ PhaseFiveState({this.day=1,this.speed=1,this.lawsLastReviewedDay=1,this.playerName='New Ruler',this.startingPolity='Oyo polity',this.playerRole='Ruler'}) : empire=EmpireSystems(playerRealm:startingPolity,playerRole:playerRole,playerName:playerName);
  int day,speed,lawsLastReviewedDay;
  final String playerName,startingPolity,playerRole;
  final EmpireSystems empire;
@@ -121,7 +121,7 @@ class PhaseFiveState {
  int playerIntrigue=45;
  int generatedPersonCounter=4;
  bool rivalPlotActive=false,rivalPlotDiscovered=false;
- String rivalPlotter='Provincial King';
+ String rivalPlotter='Adeyemi Akinyemi';
  int get year=>1500+(day-1)~/365;
  int get dayOfYear=>(day-1)%365+1;
  bool get lawReviewDue=>day-lawsLastReviewedDay>=1460;
