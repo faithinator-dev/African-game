@@ -4,6 +4,7 @@ import 'package:flutter_map/flutter_map.dart';
 import 'package:latlong2/latlong.dart';
 import '../../game/phase_five_simulation.dart';
 import '../../game/empire_systems.dart';
+import '../../game/data/historical_world_data.dart';
 import '../../widgets/character_portrait.dart';
 
 class WorldMapHomeScreen extends StatefulWidget {
@@ -83,6 +84,18 @@ class _WorldMapHomeScreenState extends State<WorldMapHomeScreen> {
    Row(children:[Expanded(child:Text(selected!.name,style:const TextStyle(fontWeight:FontWeight.w800,fontSize:17))),IconButton(onPressed:()=>setState(()=>selected=null),icon:const Icon(Icons.close))]),
    Text('${selected!.region} · Capital/centre: ${selected!.capital}',style:const TextStyle(color:muted,fontSize:11)),
    const SizedBox(height:5),Text('${selected!.rulerTitle} · ${selected!.yearNote}',style:const TextStyle(color:muted,fontSize:10)),
+   if(selected!.id=='oyo')...[
+    const SizedBox(height:10),
+    Container(width:double.infinity,padding:const EdgeInsets.all(10),decoration:BoxDecoration(color:const Color(0xFF101A16),borderRadius:BorderRadius.circular(10)),child:Column(crossAxisAlignment:CrossAxisAlignment.start,children:[
+     const Text('HISTORICAL RESEARCH · 1500 AD',style:TextStyle(color:gold,fontSize:9,fontWeight:FontWeight.w800,letterSpacing:1.1)),
+     const SizedBox(height:5),
+     Text(oyoPolity1500.statusNote,style:const TextStyle(color:muted,fontSize:10)),
+     const SizedBox(height:5),
+     Text(oyoPolity1500.boundaryNote!,style:const TextStyle(color:muted,fontSize:10)),
+     const SizedBox(height:5),
+     Text('${oyoPolity1500.sourceIds.length} research sources linked · evidence confidence: ${oyoPolity1500.confidence.name}',style:const TextStyle(color:gold,fontSize:9))
+    ]))
+   ],
    const SizedBox(height:9),SizedBox(width:double.infinity,child:FilledButton.icon(onPressed:widget.onStartCharacter==null?null:()=>widget.onStartCharacter!(context,selected!.name,selected!.rulerTitle),icon:const Icon(Icons.flag),label:Text('START IN ${selected!.name.toUpperCase()}')))
   ]))
  ]);
