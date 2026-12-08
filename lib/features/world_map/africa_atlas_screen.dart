@@ -21,6 +21,7 @@ class _AfricaAtlasScreenState extends State<AfricaAtlasScreen> {
   bool _showSocieties = true;
   bool _showTerritories = true;
   bool _showSettlements = true;
+  int _selectedYear = 1500;
 
   @override
   void dispose() {
@@ -82,14 +83,14 @@ class _AfricaAtlasScreenState extends State<AfricaAtlasScreen> {
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          Text('HISTORICAL ATLAS · 1500 AD',
+                          Text('GLOBAL HISTORICAL ATLAS',
                               style: TextStyle(
                                   color: EmpireColors.gold,
                                   fontSize: 10,
                                   letterSpacing: 1.7,
                                   fontWeight: FontWeight.w800)),
                           SizedBox(height: 4),
-                          Text('African political world',
+                          Text('World view · Africa research layer',
                               style: TextStyle(
                                   color: EmpireColors.ivory,
                                   fontSize: 21,
@@ -98,9 +99,9 @@ class _AfricaAtlasScreenState extends State<AfricaAtlasScreen> {
                       ),
                     ),
                     IconButton(
-                      tooltip: 'Reset Africa view',
+                      tooltip: 'Reset world view',
                       onPressed: () {
-                        _mapController.move(const LatLng(2, 20), 3.15);
+                        _mapController.move(const LatLng(18, 8), 1.55);
                         setState(() {
                           _selectedPolity = null;
                           _selectedSociety = null;
@@ -111,6 +112,18 @@ class _AfricaAtlasScreenState extends State<AfricaAtlasScreen> {
                     ),
                   ],
                 ),
+                const SizedBox(height: 9),
+                Row(children: [
+                  const Text('YEAR', style: TextStyle(color: EmpireColors.gold, fontSize: 9, letterSpacing: 1.2, fontWeight: FontWeight.w800)),
+                  const SizedBox(width: 10),
+                  Expanded(child: Slider(
+                    value: _selectedYear.toDouble(), min: 1450, max: 1550, divisions: 100,
+                    label: '$_selectedYear AD',
+                    onChanged: (value) => setState(() => _selectedYear = value.round()),
+                  )),
+                  SizedBox(width: 66, child: Text('$_selectedYear AD', textAlign: TextAlign.end, style: const TextStyle(color: EmpireColors.ivory, fontSize: 10, fontWeight: FontWeight.bold))),
+                ]),
+                Text(_selectedYear == 1500 ? 'Verified starter snapshot: 1500 AD · Research coverage is currently concentrated in Africa.' : 'No verified political snapshot for $_selectedYear AD yet. Return to 1500 AD to inspect the researched records.', style: const TextStyle(color: EmpireColors.goldMuted, fontSize: 9, height: 1.3)),
                 const SizedBox(height: 9),
                 Wrap(
                   spacing: 7,
@@ -147,9 +160,9 @@ class _AfricaAtlasScreenState extends State<AfricaAtlasScreen> {
                 FlutterMap(
                   mapController: _mapController,
                   options: const MapOptions(
-                    initialCenter: LatLng(2, 20),
-                    initialZoom: 3.15,
-                    minZoom: 2.35,
+                    initialCenter: LatLng(18, 8),
+                    initialZoom: 1.55,
+                    minZoom: 1.2,
                     maxZoom: 9.5,
                   ),
                   children: [
@@ -159,7 +172,7 @@ class _AfricaAtlasScreenState extends State<AfricaAtlasScreen> {
                       userAgentPackageName: 'com.example.african_empires',
                       maxZoom: 19,
                     ),
-                    if (_showTerritories)
+                    if (_selectedYear == 1500 && _showTerritories)
                       PolygonLayer(
                         polygons: atlas1500Polities
                             .map((polity) => Polygon(
@@ -170,7 +183,7 @@ class _AfricaAtlasScreenState extends State<AfricaAtlasScreen> {
                                 ))
                             .toList(),
                       ),
-                    if (_showPolities)
+                    if (_selectedYear == 1500 && _showPolities)
                       MarkerLayer(
                         markers: atlas1500Polities
                             .map((polity) => Marker(
@@ -224,9 +237,9 @@ class _AfricaAtlasScreenState extends State<AfricaAtlasScreen> {
                                 ))
                             .toList(),
                       ),
-                    if (_showSettlements)
+                    if (_selectedYear == 1500 && _showSettlements)
                       MarkerLayer(
-                        markers: settlementsForYear(1500)
+                        markers: settlementsForYear(_selectedYear)
                             .map((settlement) => Marker(
                                   point: settlement.location,
                                   width: 112,
@@ -267,7 +280,7 @@ class _AfricaAtlasScreenState extends State<AfricaAtlasScreen> {
                                 ))
                             .toList(),
                       ),
-                    if (_showSocieties)
+                    if (_selectedYear == 1500 && _showSocieties)
                       MarkerLayer(
                         markers: atlas1500Societies
                             .map((society) => Marker(
@@ -321,7 +334,7 @@ class _AfricaAtlasScreenState extends State<AfricaAtlasScreen> {
                         onTap: () => _mapController.move(
                             _mapController.camera.center,
                             (_mapController.camera.zoom + .65)
-                                .clamp(2.35, 9.5)
+                                .clamp(1.2, 9.5)
                                 .toDouble()),
                       ),
                       const SizedBox(height: 6),
@@ -330,7 +343,7 @@ class _AfricaAtlasScreenState extends State<AfricaAtlasScreen> {
                         onTap: () => _mapController.move(
                             _mapController.camera.center,
                             (_mapController.camera.zoom - .65)
-                                .clamp(2.35, 9.5)
+                                .clamp(1.2, 9.5)
                                 .toDouble()),
                       ),
                     ],
@@ -341,6 +354,7 @@ class _AfricaAtlasScreenState extends State<AfricaAtlasScreen> {
                   right: 10,
                   bottom: 10,
                   child: _AtlasLegend(
+                    selectedYear: _selectedYear,
                     selectedPolity: _selectedPolity,
                     selectedSociety: _selectedSociety,
                     onClear: () => setState(() {
@@ -358,9 +372,11 @@ class _AfricaAtlasScreenState extends State<AfricaAtlasScreen> {
 
 class _AtlasLegend extends StatelessWidget {
   const _AtlasLegend(
-      {required this.selectedPolity,
+      {required this.selectedYear,
+      required this.selectedPolity,
       required this.selectedSociety,
       required this.onClear});
+  final int selectedYear;
   final AtlasPolity? selectedPolity;
   final AtlasSociety? selectedSociety;
   final VoidCallback onClear;
@@ -386,7 +402,7 @@ class _AtlasLegend extends StatelessWidget {
                   color: EmpireColors.gold, size: 16),
               const SizedBox(width: 7),
               const Expanded(
-                child: Text('1500 AD · MAP KEY',
+                child: Text('$selectedYear AD · MAP KEY',
                     style: TextStyle(
                         color: EmpireColors.gold,
                         fontSize: 9,
@@ -418,7 +434,7 @@ class _AtlasLegend extends StatelessWidget {
           ),
           const SizedBox(height: 5),
           const Text(
-            'Shaded zones are approximate historical influence reconstructions, not surveyed borders. Some authorities overlapped.',
+            selectedYear == 1500 ? 'Shaded zones are approximate historical influence reconstructions, not surveyed borders. Some authorities overlapped.' : 'No validated map geometry is currently published for this year.',
             style: TextStyle(
                 color: EmpireColors.goldMuted, fontSize: 8, height: 1.3),
           ),
