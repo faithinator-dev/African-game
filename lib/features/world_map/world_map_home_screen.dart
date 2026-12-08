@@ -18,7 +18,7 @@ class _WorldMapHomeScreenState extends State<WorldMapHomeScreen>{
  @override void dispose(){clock?.cancel();map.dispose();super.dispose();}
  static const gold=Color(0xFFD8B56D), panel=Color(0xFF18231F), muted=Color(0xFF9BA79F);
  @override Widget build(BuildContext context)=>Scaffold(
-  background:const Color(0xFF0D1512),
+  backgroundColor:const Color(0xFF0D1512),
   appBar:AppBar(title:const Column(crossAxisAlignment:CrossAxisAlignment.start,children:[Text('THE LIVING WORLD',style:TextStyle(fontSize:13,fontWeight:FontWeight.w800,letterSpacing:1.6)),Text('HISTORICAL ATLAS · 1500 AD',style:TextStyle(fontSize:9,color:gold,letterSpacing:1.2))]),actions:[
    PopupMenuButton<int>(tooltip:'Simulation speed',onSelected:(v)=>setState(()=>sim.speed=v),itemBuilder:(_)=>[const PopupMenuItem(value:1,child:Text('1× · 1 day / second')),const PopupMenuItem(value:3,child:Text('3× · 3 days / second')),const PopupMenuItem(value:5,child:Text('5× · 5 days / second'))],child:Padding(padding:const EdgeInsets.symmetric(horizontal:14),child:Center(child:Text('${sim.speed}×',style:const TextStyle(color:gold,fontWeight:FontWeight.bold))))),
    IconButton(onPressed:()=>setState(()=>sim.advanceDay()),icon:const Icon(Icons.skip_next),tooltip:'Advance one day')
@@ -64,7 +64,7 @@ class _WorldMapHomeScreenState extends State<WorldMapHomeScreen>{
   _card('Political relationships','Recognition, obligations, loyalty, grievances and personal trust',Icons.handshake)
  ]);
  Widget _war()=>_list('WAR CAMPAIGNS','Conflicts appear on the map as city-status markers when campaign data is available',[
-  _card('Campaign overview','No active campaign has been recorded in this new demonstration state.',Icons.swords),
+  _card('Campaign overview','No active campaign has been recorded in this new demonstration state.',Icons.shield),
   _card('City status markers','Cities under attack will use a distinct alert marker and show the states involved.',Icons.location_city),
   _card('Peace & settlement','Negotiations, ceasefires and post-conflict recovery.',Icons.handshake)
  ]);
