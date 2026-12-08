@@ -34,6 +34,8 @@ void main() {
       final claim = historicalClaims.singleWhere((c) => c.id == 'nupe-tsoede-tradition-contested');
       expect(claim.confidence, EvidenceConfidence.disputed);
       expect(claim.dateNote, contains('contested tradition'));
+      expect(nupePolity1500.confidence, EvidenceConfidence.disputed);
+      expect(nupePolity1500.capitalSettlementId, 'not-established');
     });
 
     test('regional relationships carry provenance and time limits', () {
