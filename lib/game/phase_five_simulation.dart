@@ -57,6 +57,11 @@ class WarCampaign {
  WarCampaign({required this.attacker,required this.defender,required this.city,required this.lat,required this.lon});
  final String attacker,defender,city; final double lat,lon; bool truceSigned=false;
 }
+class InternalConflictRecord {
+ InternalConflictRecord({required this.ruler,required this.challenger,required this.day});
+ final String ruler,challenger; final int day; bool resolved=false;
+}
+
 class ThroneClaim {
  ThroneClaim({required this.claimant,required this.basis,required this.support});
  final String claimant,basis; final int support;
@@ -80,6 +85,7 @@ class PhaseFiveState {
  final List<WorldNews> news=[];
  final List<WarCampaign> wars=[];
  final List<ThroneClaim> throneClaims=[];
+ final List<InternalConflictRecord> internalConflicts=[];
  final List<WorldPerson> people=[
   WorldPerson(name:'Chief Adviser',role:'Royal council',rank:PoliticalRank.official,stats:CharacterStats(trust:64,loyalty:72,influence:70,intrigue:48,detection:56)),
   WorldPerson(name:'Provincial King',role:'Subordinate ruler',rank:PoliticalRank.king,stats:CharacterStats(trust:42,loyalty:38,influence:82,ambition:76,legitimacy:75,intrigue:62,detection:45)),
@@ -113,6 +119,8 @@ class PhaseFiveState {
  void generateRivalPlot(){rivalPlotActive=true;rivalPlotDiscovered=false;record('Court rumours','An unidentified political scheme may be developing, but there is not enough evidence to name anyone.',NewsCategory.intrigue);}
  bool investigatePlot(){if(!rivalPlotActive||rivalPlotDiscovered)return rivalPlotDiscovered;final rival=people.firstWhere((p)=>p.name==rivalPlotter);if(playerDetection+10>=rival.stats.intrigue){rivalPlotDiscovered=true;record('Political scheme exposed','Evidence points to $rivalPlotter. Trust and loyalty in the court require attention.',NewsCategory.intrigue);return true;}record('Investigation inconclusive','Your intelligence network has not gathered enough reliable information.',NewsCategory.intrigue);return false;}
  void startCampaign(HistoricalState state){wars.add(WarCampaign(attacker:startingPolity,defender:'Neighbouring polity',city:'Frontier settlement',lat:state.lat,lon:state.lon));record('War campaign begins','A fictional campaign is underway between $startingPolity and a neighbouring polity. The frontier settlement is marked on the map.',NewsCategory.war);}
+ bool startInternalConflict(){final ruler=people.firstWhere((p)=>p.rank==PoliticalRank.king);if(ruler.stats.loyalty>=45||ruler.stats.influence<60||internalConflicts.any((c)=>!c.resolved))return false;internalConflicts.add(InternalConflictRecord(ruler:ruler.name,challenger:playerName,day:day));stability=(stability-6).clamp(0,100);record('Internal ruler conflict','A political and military command dispute has broken out between the court and ${ruler.name}.',NewsCategory.war);return true;}
+ void settleInternalConflict({required bool negotiated}){final conflict=internalConflicts.where((c)=>!c.resolved).firstOrNull;if(conflict==null)return;conflict.resolved=true;stability=(stability+(negotiated?5:-4)).clamp(0,100);record(negotiated?'Internal dispute settled':'Internal dispute suppressed',negotiated?'The ruler and challenger reached a political settlement.':'The dispute was contained, but grievances remain.',NewsCategory.politics);}
  void raiseThroneClaim(String claimant,String basis,int support){throneClaims.add(ThroneClaim(claimant:claimant,basis:basis,support:support.clamp(0,100)));stability=(stability-8).clamp(0,100);record('A throne claim is raised','$claimant has presented a $basis claim. Political recognition and support remain contested.',NewsCategory.politics);}
  PoliticalClaim? filePoliticalClaim({required String target,required String opponentRealm,required ClaimScope scope,required String basis})=>empire.fileClaim(id:'claim-$day-${empire.claims.length+1}',target:target,opponentRealm:opponentRealm,scope:scope,basis:basis,day:day);
  bool holdPoliticalMeeting(String id)=>empire.holdClaimMeeting(id,day);
