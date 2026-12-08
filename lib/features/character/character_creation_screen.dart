@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
-import '../../game/game_engine.dart';
-import '../../game/game_home.dart';
+import '../world_map/world_map_home_screen.dart';
 import '../../ui/app_theme.dart';
 
 class CharacterCreationScreen extends StatefulWidget {
@@ -123,14 +122,9 @@ class _CharacterCreationScreenState extends State<CharacterCreationScreen> {
                     final name = nameController.text.trim().isEmpty
                         ? 'Aderonke'
                         : nameController.text.trim();
-                    final game = GameState.newGame(
-                        startingPolity: widget.startingPolity,
-                        playerName: name,
-                        origin: background,
-                        ambition: ambition);
                     Navigator.of(context).pushAndRemoveUntil(
                         MaterialPageRoute(
-                            builder: (_) => GameHome(initialGame: game)),
+                            builder: (_) => WorldMapHomeScreen(playerName: name, startingPolity: widget.startingPolity)),
                         (route) => false);
                   },
                   child: const Row(
