@@ -72,9 +72,10 @@ class _WorldMapHomeScreenState extends State<WorldMapHomeScreen> {
       const Icon(Icons.location_on,color:gold,size:18)
      ])
     ))).toList()),
-    if(sim.wars.isNotEmpty)MarkerLayer(markers:sim.wars.map((war)=>Marker(point:LatLng(war.lat,war.lon),width:92,height:52,child:GestureDetector(onTap:()=>setState(()=>tab=3),child:Column(children:[
-     Container(padding:const EdgeInsets.all(5),decoration:BoxDecoration(color:Colors.red.shade900,borderRadius:BorderRadius.circular(7)),child:const Icon(Icons.warning_amber,color:Colors.white,size:17)),
-     const Text('UNDER ATTACK',style:TextStyle(color:Colors.redAccent,fontSize:8,fontWeight:FontWeight.bold))
+    if(sim.wars.isNotEmpty)MarkerLayer(markers:sim.wars.map((war)=>Marker(point:LatLng(war.lat,war.lon),width:152,height:72,child:GestureDetector(onTap:()=>setState(()=>tab=3),child:Column(mainAxisSize:MainAxisSize.min,children:[
+     Container(padding:const EdgeInsets.all(5),decoration:BoxDecoration(color:Colors.red.shade900,borderRadius:BorderRadius.circular(7)),child:const Icon(Icons.location_city,color:Colors.white,size:17)),
+     Text(war.city,style:const TextStyle(color:Colors.redAccent,fontSize:9,fontWeight:FontWeight.bold)),
+     Text('${war.attacker} vs ${war.defender}',maxLines:1,overflow:TextOverflow.ellipsis,style:const TextStyle(color:Colors.white,fontSize:7))
     ])))).toList())
    ],
   ))),
