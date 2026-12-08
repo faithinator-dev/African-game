@@ -389,7 +389,7 @@ class _AtlasLegend extends StatelessWidget {
               const Icon(Icons.layers_outlined,
                   color: EmpireColors.gold, size: 16),
               const SizedBox(width: 7),
-              const Expanded(
+              Expanded(
                 child: Text('$selectedYear AD · MAP KEY',
                     style: TextStyle(
                         color: EmpireColors.gold,
@@ -421,7 +421,7 @@ class _AtlasLegend extends StatelessWidget {
                 color: EmpireColors.ivory, fontSize: 10, height: 1.35),
           ),
           const SizedBox(height: 5),
-          const Text(
+          Text(
             selectedYear == 1500 ? 'Shaded zones are approximate historical influence reconstructions, not surveyed borders. Some authorities overlapped.' : 'No validated map geometry is currently published for this year.',
             style: TextStyle(
                 color: EmpireColors.goldMuted, fontSize: 8, height: 1.3),
