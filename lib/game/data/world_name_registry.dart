@@ -3,6 +3,11 @@
 /// must be loaded from the sourced HistoricalPerson records instead.
 class WorldNameRegistry {
   static const Map<String,List<String>> givenNames = {
+    'nupe': ['Etsu','Musa','Mamman','Bako','Aisha','Hauwa','Jibrin','Sule','Mairo','Zubair','Yisa','Amina'],
+    'kanuri': ['Idris','Dunama','Ali','Ibrahim','Amina','Fatima','Mai','Bukar','Zainab','Usman','Hajja','Abba'],
+    'shona': ['Nyatsimba','Chikuyo','Mavura','Gatsi','Chivere','Munyoro','Nhamo','Rudo','Tendai','Tariro','Mutota','Natsai'],
+    'thai': ['Ramathibodi','Borommaracha','Trailok','Intharacha','Suphankanlaya','Maha','Sri','Chai','Dao','Suda','Naresuan','Suriyothai'],
+    'mande': ['Sunjata','Mansa','Kanku','Mari','Fanta','Samba','Tiramakhan','Musa','Sogolon','Niani','Balla','Diarra'],
     'edo': ['Ewuare','Ozolua','Esigie','Orhogbua','Osawe','Eghosa','Osarobo','Uyi','Efe','Ivie','Ighodaro','Omoregie'],
     'yoruba': ['Aderonke','Adeyemi','Akinwale','Ayomide','Babatunde','Bolanle','Durojaiye','Eniola','Folasade','Ibidun','Kehinde','Morenike','Oluwatoyin','Sunkanmi','Yetunde'],
     'hausa': ['Amina','Bala','Binta','Danladi','Fatima','Hauwa','Ibrahim','Jamilu','Musa','Nafisa','Sani','Zainab'],
@@ -63,7 +68,7 @@ class WorldNameRegistry {
   }
 
   static const Map<String,String> polityCultures={
-    'oyo':'yoruba','benin':'edo','ile_ife':'yoruba','nupe':'nupe','songhai':'mandé',
+    'oyo':'yoruba','benin':'edo','ile_ife':'yoruba','nupe':'nupe','songhai':'mande',
     'ethiopia':'ethiopian','kongo':'kongo','bornu':'kanuri','mutapa':'shona',
     'ottoman':'turkic','ming':'east_asian','vijayanagara':'south_asian','ayutthaya':'thai',
     'aztec':'mesoamerican','inca':'andean','spain':'european','france':'european',
@@ -75,12 +80,7 @@ class WorldNameRegistry {
   };
 
   static const Map<String,List<String>> _extraGiven={
-    'nupe':['Etsu','Musa','Mamman','Bako','Aisha','Hauwa','Jibrin','Sule','Mairo','Zubair'],
-    'kanuri':['Idris','Dunama','Ali','Ibrahim','Amina','Fatima','Mai','Bukar','Zainab','Usman'],
-    'shona':['Nyatsimba','Chikuyo','Mavura','Gatsi','Chivere','Munyoro','Nhamo','Rudo','Tendai','Tariro'],
-    'thai':['Ramathibodi','Borommaracha','Trailok','Intharacha','Suphankanlaya','Maha','Sri','Chai','Dao','Suda'],
     'edo':['Ewuare','Ozolua','Esigie','Orhogbua','Osawe','Eghosa','Osarobo','Uyi','Efe','Ivie'],
-    'mandé':['Sunjata','Mansa','Kanku','Mari','Fanta','Samba','Tiramakhan','Musa','Sogolon','Niani'],
   };
   static List<String> namesFor(String culture) => givenNames[_key(culture)] ?? _extraGiven[_key(culture)] ?? const ['Ayo','Mara','Kofi','Amara','Tariq','Nia'];
   static List<String> familyNamesFor(String culture) => familyNames[_key(culture)] ?? const ['of the River','of the Market','of the Hills','of the Grove','of the Crossing','of the Palace','of the Valley','of the Coast','of the Plain','of the City'];
