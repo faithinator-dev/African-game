@@ -40,5 +40,8 @@ class WorldNameRegistry {
 
   static List<String> namesFor(String culture) => givenNames[_key(culture)] ?? const ['Ayo','Mara','Kofi','Amara','Tariq','Nia'];
   static List<String> familyNamesFor(String culture) => familyNames[_key(culture)] ?? const ['of the River','of the Market','of the Hills'];
-  static String _key(String value) => value.toLowerCase().replaceAll(RegExp(r'[^a-z]'), '_');
+  static String _key(String value) {
+    final key=value.toLowerCase().replaceAll(RegExp(r'[^a-z]'), '_');
+    return key=='arabic'?'arabian':key;
+  }
 }
