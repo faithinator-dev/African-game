@@ -1,0 +1,66 @@
+enum PoliticalRank { emperor, king, noble, commander, official, subject }
+enum NewsCategory { politics, diplomacy, family, war, economy, intrigue }
+
+class CharacterStats {
+  CharacterStats({this.trust=50,this.respect=50,this.loyalty=50,this.influence=20,this.ambition=35,this.intrigue=20,this.detection=20,this.legitimacy=20,this.intelligence=40});
+  int trust, respect, loyalty, influence, ambition, intrigue, detection, legitimacy, intelligence;
+}
+
+class HistoricalState {
+  const HistoricalState({required this.id,required this.name,required this.region,required this.capital,required this.rulerTitle,required this.yearNote,required this.lat,required this.lon});
+  final String id,name,region,capital,rulerTitle,yearNote;
+  final double lat,lon;
+}
+
+// Locator points are illustrative map labels, not claims about exact borders.
+const historicalStates1500 = <HistoricalState>[
+ HistoricalState(id:'oyo',name:'Oyo polity',region:'West Africa',capital:'Old Oyo region',rulerTitle:'Alaafin',yearNote:'Historical scope requires period-specific verification',lat:8.95,lon:3.55),
+ HistoricalState(id:'songhai',name:'Songhai Empire',region:'West Africa',capital:'Gao',rulerTitle:'Askia',yearNote:'1500-era polity; boundaries are approximate',lat:16.27,lon:-0.04),
+ HistoricalState(id:'benin',name:'Kingdom of Benin',region:'West Africa',capital:'Benin City',rulerTitle:'Oba',yearNote:'1500-era polity; boundaries are approximate',lat:6.34,lon:5.62),
+ HistoricalState(id:'ethiopia',name:'Ethiopian Empire',region:'East Africa',capital:'Highland royal centres',rulerTitle:'Negusa Nagast',yearNote:'Royal centres shifted over time',lat:9.03,lon:38.74),
+ HistoricalState(id:'kongo',name:'Kingdom of Kongo',region:'Central Africa',capital:'Mbanza Kongo',rulerTitle:'Manikongo',yearNote:'1500-era polity; boundaries are approximate',lat:-6.27,lon:14.24),
+ HistoricalState(id:'ottoman',name:'Ottoman Empire',region:'West Asia & Europe',capital:'Constantinople',rulerTitle:'Sultan',yearNote:'1500-era polity; boundaries are approximate',lat:41.01,lon:28.97),
+ HistoricalState(id:'ming',name:'Ming dynasty',region:'East Asia',capital:'Beijing',rulerTitle:'Emperor',yearNote:'Imperial dynasty in 1500',lat:39.90,lon:116.40),
+ HistoricalState(id:'vijayanagara',name:'Vijayanagara Empire',region:'South Asia',capital:'Vijayanagara',rulerTitle:'Maharaya',yearNote:'1500-era polity; boundaries are approximate',lat:15.34,lon:76.46),
+ HistoricalState(id:'ayutthaya',name:'Ayutthaya Kingdom',region:'Southeast Asia',capital:'Ayutthaya',rulerTitle:'King',yearNote:'1500-era polity',lat:14.35,lon:100.57),
+ HistoricalState(id:'aztec',name:'Aztec Triple Alliance',region:'Mesoamerica',capital:'Tenochtitlan',rulerTitle:'Huey Tlatoani',yearNote:'1500-era polity; conquest-era transition follows',lat:19.43,lon:-99.13),
+ HistoricalState(id:'inca',name:'Inca Empire',region:'Andes',capital:'Cusco',rulerTitle:'Sapa Inca',yearNote:'1500-era polity; succession and expansion context matters',lat:-13.52,lon:-71.97),
+ HistoricalState(id:'spain',name:'Spanish Monarchy',region:'Europe',capital:'Valladolid / royal court',rulerTitle:'Monarch',yearNote:'Composite monarchy; court locations varied',lat:41.65,lon:-4.72),
+];
+
+class WorldPerson {
+ WorldPerson({required this.name,required this.role,required this.rank,CharacterStats? stats}) : stats=stats??CharacterStats();
+ final String name,role; final PoliticalRank rank; final CharacterStats stats;
+}
+class WorldNews {
+ WorldNews(this.day,this.title,this.detail,this.category);
+ final int day; final String title,detail; final NewsCategory category;
+}
+class PhaseFiveState {
+ PhaseFiveState({this.day=1,this.speed=1,this.lawsLastReviewedDay=1});
+ int day,speed,lawsLastReviewedDay;
+ int activeTradeAgreements=0,activeMilitaryPacts=0;
+ int treasury=120,food=90,knowledge=12,stability=68;
+ int marriageCount=0,children=0;
+ bool spousePregnant=false;
+ final List<WorldNews> news=[];
+ final List<WorldPerson> people=[
+  WorldPerson(name:'Chief Adviser',role:'Royal council',rank:PoliticalRank.official,stats:CharacterStats(trust:64,loyalty:72,influence:70,intrigue:48,detection:56)),
+  WorldPerson(name:'Provincial King',role:'Subordinate ruler',rank:PoliticalRank.king,stats:CharacterStats(trust:42,loyalty:38,influence:82,ambition:76,legitimacy:75,intrigue:62,detection:45)),
+  WorldPerson(name:'Court Scholar',role:'Scholar',rank:PoliticalRank.official,stats:CharacterStats(trust:70,intelligence:86,detection:68)),
+  WorldPerson(name:'Military Commander',role:'Military leadership',rank:PoliticalRank.commander,stats:CharacterStats(trust:48,loyalty:54,influence:77,ambition:63,intrigue:51)),
+ ];
+ final List<String> activePlots=[];
+ int get year=>1500+(day-1)~/365;
+ int get dayOfYear=>(day-1)%365+1;
+ bool get lawReviewDue=>day-lawsLastReviewedDay>=1460;
+ void advanceDay(){
+  day++;
+  if(lawReviewDue) news.insert(0,WorldNews(day,'Four-year law review due','The council calendar calls for a review of laws and institutions.',NewsCategory.politics));
+  if(spousePregnant && day%280==0){spousePregnant=false;children++;news.insert(0,WorldNews(day,'A child is born','A new member joins the household and may later enter the succession record.',NewsCategory.family));}
+ }
+ void reviewLaws(){lawsLastReviewedDay=day;stability=(stability+3).clamp(0,100);news.insert(0,WorldNews(day,'Laws reviewed','The ruler and council have completed the scheduled law review.',NewsCategory.politics));}
+ bool signTrade(){if(activeTradeAgreements>=2)return false;activeTradeAgreements++;return true;}
+ bool signMilitaryPact(){if(activeMilitaryPacts>=1)return false;activeMilitaryPacts++;return true;}
+ void record(String title,String detail,NewsCategory category){news.insert(0,WorldNews(day,title,detail,category));}
+}
