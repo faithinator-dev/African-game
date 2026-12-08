@@ -43,6 +43,7 @@ class PhaseFiveState {
  int treasury=120,food=90,knowledge=12,stability=68;
  int marriageCount=0,children=0;
  bool spousePregnant=false;
+ int? pregnancyStartDay;
  final List<WorldNews> news=[];
  final List<WorldPerson> people=[
   WorldPerson(name:'Chief Adviser',role:'Royal council',rank:PoliticalRank.official,stats:CharacterStats(trust:64,loyalty:72,influence:70,intrigue:48,detection:56)),
@@ -51,14 +52,17 @@ class PhaseFiveState {
   WorldPerson(name:'Military Commander',role:'Military leadership',rank:PoliticalRank.commander,stats:CharacterStats(trust:48,loyalty:54,influence:77,ambition:63,intrigue:51)),
  ];
  final List<String> activePlots=[];
+ int? lastLawReminderDay;
  int get year=>1500+(day-1)~/365;
  int get dayOfYear=>(day-1)%365+1;
  bool get lawReviewDue=>day-lawsLastReviewedDay>=1460;
  void advanceDay(){
   day++;
-  if(lawReviewDue) news.insert(0,WorldNews(day,'Four-year law review due','The council calendar calls for a review of laws and institutions.',NewsCategory.politics));
-  if(spousePregnant && day%280==0){spousePregnant=false;children++;news.insert(0,WorldNews(day,'A child is born','A new member joins the household and may later enter the succession record.',NewsCategory.family));}
+  if(lawReviewDue && day-lawsLastReviewedDay==1460){lastLawReminderDay=day;news.insert(0,WorldNews(day,'Four-year law review due','The council calendar calls for a review of laws and institutions.',NewsCategory.politics));}
+  if(spousePregnant && pregnancyStartDay!=null && day-pregnancyStartDay! >=280){spousePregnant=false;pregnancyStartDay=null;children++;news.insert(0,WorldNews(day,'A child is born','A new member joins the household and may later enter the succession record.',NewsCategory.family));}
  }
+ void announcePregnancy(){spousePregnant=true;pregnancyStartDay=day;news.insert(0,WorldNews(day,'Pregnancy announced','The royal household records an expected child.',NewsCategory.family));}
+ void recordMarriage(){marriageCount++;news.insert(0,WorldNews(day,'Marriage recorded','A marriage strengthens a family connection and may affect dynastic relationships.',NewsCategory.family));}
  void reviewLaws(){lawsLastReviewedDay=day;stability=(stability+3).clamp(0,100);news.insert(0,WorldNews(day,'Laws reviewed','The ruler and council have completed the scheduled law review.',NewsCategory.politics));}
  bool signTrade(){if(activeTradeAgreements>=2)return false;activeTradeAgreements++;return true;}
  bool signMilitaryPact(){if(activeMilitaryPacts>=1)return false;activeMilitaryPacts++;return true;}
