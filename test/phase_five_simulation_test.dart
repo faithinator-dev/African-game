@@ -29,6 +29,23 @@ void main() {
    expect(state.signMilitaryPact(),isTrue);
    expect(state.signMilitaryPact(),isFalse);
   });
+  test('hidden plot is not exposed until detection is sufficient', () {
+   final state=PhaseFiveState();
+   state.generateRivalPlot();
+   expect(state.rivalPlotDiscovered,isFalse);
+   expect(state.investigatePlot(),isFalse);
+   state.playerDetection=90;
+   expect(state.investigatePlot(),isTrue);
+   expect(state.rivalPlotDiscovered,isTrue);
+  });
+  test('war campaigns and throne claims create news records', () {
+   final state=PhaseFiveState();
+   state.startCampaign(historicalStates1500.first);
+   state.raiseThroneClaim('A rival claimant','recognised lineage',70);
+   expect(state.wars,hasLength(1));
+   expect(state.throneClaims,hasLength(1));
+   expect(state.news.length,2);
+  });
   test('global starter list has multiple world regions', () {
    expect(historicalStates1500.map((s)=>s.region).toSet().length,greaterThan(5));
   });
