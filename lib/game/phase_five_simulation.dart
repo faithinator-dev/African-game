@@ -37,8 +37,9 @@ class WorldNews {
  final int day; final String title,detail; final NewsCategory category;
 }
 class PhaseFiveState {
- PhaseFiveState({this.day=1,this.speed=1,this.lawsLastReviewedDay=1});
+ PhaseFiveState({this.day=1,this.speed=1,this.lawsLastReviewedDay=1,this.playerName='New Ruler',this.startingPolity='Oyo polity'});
  int day,speed,lawsLastReviewedDay;
+ final String playerName,startingPolity;
  int activeTradeAgreements=0,activeMilitaryPacts=0;
  int treasury=120,food=90,knowledge=12,stability=68;
  int marriageCount=0,children=0;
