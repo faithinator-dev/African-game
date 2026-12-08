@@ -1,21 +1,19 @@
 # PRESIDENT — Technical Roadmap
 
-## Phase 0 — Direction and foundation (current)
+## Phase 0 — Direction and foundation (complete)
 - Approve fictional country, President role and real-time clock.
 - Establish design and architecture boundaries.
-- Preserve historical atlas and legacy prototype as archived material, not active game flow.
+- Preserve historical atlas and legacy prototype as archived material.
 - Add pure Dart simulation domain and deterministic clock tests.
 
-**Exit:** the project clearly boots into the new presidential identity and has a tested time model.
-
-## Phase 1 — Presidential office vertical slice
-- New game setup with fictional country and presidential term.
+## Phase 1 — Presidential office vertical slice (implemented; verification pending)
+- New presidency setup with editable country, capital, currency and President identity.
 - Presidential dashboard and simulation controls.
-- National indicators, treasury, cabinet overview and news feed.
+- National indicators, treasury, cabinet overview and opening briefing.
 - Clock pause/resume and 1x/2x/4x speed.
-- Seeded, deterministic simulation tick.
+- Widget and simulation clock tests authored.
 
-**Exit:** player can start a presidency, run/pause time, observe changes and read explanations.
+**Exit:** local analyze/test and Android layout checks pass; player can configure and start a presidency, run/pause time and inspect the opening briefing.
 
 ## Phase 2 — Government and cabinet
 - Eight ministries with mandates and capacity.
