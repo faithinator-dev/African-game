@@ -4,7 +4,8 @@ import '../../game/game_home.dart';
 import '../../ui/app_theme.dart';
 
 class CharacterCreationScreen extends StatefulWidget {
-  const CharacterCreationScreen({super.key, this.startingPolity = 'Oyo polity'});\n  final String startingPolity;
+  const CharacterCreationScreen({super.key, this.startingPolity = 'Oyo polity'});
+  final String startingPolity;
   @override
   State<CharacterCreationScreen> createState() =>
       _CharacterCreationScreenState();
