@@ -32,7 +32,16 @@ class WorldPerson {
  WorldPerson({required this.name,required this.role,required this.rank,CharacterStats? stats}) : stats=stats??CharacterStats();
  final String name,role; final PoliticalRank rank; final CharacterStats stats;
 }
-class WarCampaign {\n WarCampaign({required this.attacker,required this.defender,required this.city,required this.lat,required this.lon});\n final String attacker,defender,city; final double lat,lon;\n}\nclass ThroneClaim {\n ThroneClaim({required this.claimant,required this.basis,required this.support});\n final String claimant,basis; final int support;\n}\n\nclass WorldNews {
+class WarCampaign {
+ WarCampaign({required this.attacker,required this.defender,required this.city,required this.lat,required this.lon});
+ final String attacker,defender,city; final double lat,lon;
+}
+class ThroneClaim {
+ ThroneClaim({required this.claimant,required this.basis,required this.support});
+ final String claimant,basis; final int support;
+}
+
+class WorldNews {
  WorldNews(this.day,this.title,this.detail,this.category);
  final int day; final String title,detail; final NewsCategory category;
 }
@@ -45,7 +54,9 @@ class PhaseFiveState {
  int marriageCount=0,children=0;
  bool spousePregnant=false;
  int? pregnancyStartDay;
- final List<WorldNews> news=[];\n final List<WarCampaign> wars=[];\n final List<ThroneClaim> throneClaims=[];
+ final List<WorldNews> news=[];
+ final List<WarCampaign> wars=[];
+ final List<ThroneClaim> throneClaims=[];
  final List<WorldPerson> people=[
   WorldPerson(name:'Chief Adviser',role:'Royal council',rank:PoliticalRank.official,stats:CharacterStats(trust:64,loyalty:72,influence:70,intrigue:48,detection:56)),
   WorldPerson(name:'Provincial King',role:'Subordinate ruler',rank:PoliticalRank.king,stats:CharacterStats(trust:42,loyalty:38,influence:82,ambition:76,legitimacy:75,intrigue:62,detection:45)),
@@ -67,5 +78,7 @@ class PhaseFiveState {
  void reviewLaws(){lawsLastReviewedDay=day;stability=(stability+3).clamp(0,100);news.insert(0,WorldNews(day,'Laws reviewed','The ruler and council have completed the scheduled law review.',NewsCategory.politics));}
  bool signTrade(){if(activeTradeAgreements>=2)return false;activeTradeAgreements++;return true;}
  bool signMilitaryPact(){if(activeMilitaryPacts>=1)return false;activeMilitaryPacts++;return true;}
- void startCampaign(HistoricalState state){wars.add(WarCampaign(attacker:startingPolity,defender:'Neighbouring polity',city:'Frontier settlement',lat:state.lat,lon:state.lon));record('War campaign begins','A fictional campaign is underway between $startingPolity and a neighbouring polity. The frontier settlement is marked on the map.',NewsCategory.war);}\n void raiseThroneClaim(String claimant,String basis,int support){throneClaims.add(ThroneClaim(claimant:claimant,basis:basis,support:support.clamp(0,100)));stability=(stability-8).clamp(0,100);record('A throne claim is raised','$claimant has presented a $basis claim. Political recognition and support remain contested.',NewsCategory.politics);}\n void record(String title,String detail,NewsCategory category){news.insert(0,WorldNews(day,title,detail,category));}
+ void startCampaign(HistoricalState state){wars.add(WarCampaign(attacker:startingPolity,defender:'Neighbouring polity',city:'Frontier settlement',lat:state.lat,lon:state.lon));record('War campaign begins','A fictional campaign is underway between $startingPolity and a neighbouring polity. The frontier settlement is marked on the map.',NewsCategory.war);}
+ void raiseThroneClaim(String claimant,String basis,int support){throneClaims.add(ThroneClaim(claimant:claimant,basis:basis,support:support.clamp(0,100)));stability=(stability-8).clamp(0,100);record('A throne claim is raised','$claimant has presented a $basis claim. Political recognition and support remain contested.',NewsCategory.politics);}
+ void record(String title,String detail,NewsCategory category){news.insert(0,WorldNews(day,title,detail,category));}
 }
