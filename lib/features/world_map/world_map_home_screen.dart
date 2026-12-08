@@ -172,6 +172,11 @@ class _WorldMapHomeScreenState extends State<WorldMapHomeScreen> {
   )),
  );
 
+ void _showNamedProfile(String name,String role,PoliticalRank rank,{String biography='A named member of the wider political community.',List<String> traits=const ['Experienced','Well-connected']}) {
+  final existing=sim.people.where((person)=>person.name==name).firstOrNull;
+  _showPersonDetails(existing??WorldPerson(name:name,role:role,rank:rank,origin:sim.startingPolity,age:32,birthYear:sim.year-32,biography:biography,traits:traits));
+ }
+
  void _showPersonDetails(WorldPerson person) {
   showDialog<void>(
    context:context,
@@ -288,7 +293,7 @@ class _WorldMapHomeScreenState extends State<WorldMapHomeScreen> {
     return [
      const Text('Hire respected specialists. Their expertise can support journeys, trade or military planning.',style:TextStyle(color:muted,fontSize:12)),
      ...sim.empire.heroes.map((h)=>Card(color:const Color(0xFF202E28),child:ListTile(
-      leading:CharacterPortrait(seed:h.name,size:48),title:Text(h.name),subtitle:Text('${h.speciality} · Reputation ${h.reputation} · Cost ${h.hireCost}',style:const TextStyle(color:muted,fontSize:10)),
+      leading:CharacterPortrait(seed:h.name,size:48),title:Text(h.name),onTap:()=>_showNamedProfile(h.name,h.speciality,PoliticalRank.official,biography:'A recognised specialist known for ${h.speciality.toLowerCase()}. Reputation: ${h.reputation}.',traits:const ['Recognised specialist','Experienced','Independent reputation']),subtitle:Text('${h.speciality} · Reputation ${h.reputation} · Cost ${h.hireCost}',style:const TextStyle(color:muted,fontSize:10)),
       trailing:FilledButton(onPressed:h.hired||sim.treasury<h.hireCost?null:(){setState((){if(sim.empire.hireHero(h.name))sim.treasury-=h.hireCost;});close();},child:Text(h.hired?'Hired':'Hire'))
      ))),
     ];
@@ -400,7 +405,7 @@ class _WorldMapHomeScreenState extends State<WorldMapHomeScreen> {
   _gridStat('Army groups','${sim.empire.territories.fold<int>(0,(n,t)=>n+t.barracks)}',Icons.shield),
   ...sim.empire.subordinateRulerCounts.entries.map((e)=>_card('${e.key}','${e.value} subordinate ruler army groups',Icons.groups)),
   _gridStat('Generals','${sim.empire.generals.length}',Icons.military_tech),
-  ...sim.empire.generals.map((g)=>_card(g.name,'Skill ${g.skill} · Army groups ${g.armyGroups} · Salary ${g.salary}/month',Icons.person)),
+  ...sim.empire.generals.map((g)=>_card(g.name,'Skill ${g.skill} · Army groups ${g.armyGroups} · Salary ${g.salary}/month',Icons.person,onTap:()=>_showNamedProfile(g.name,'General · Military leadership',PoliticalRank.commander,biography:'A serving general responsible for coordinating ${g.armyGroups} army group(s). Current skill rating: ${g.skill}.',traits:const ['Military experience','Command responsibility','Strategic judgement']))),
   FilledButton.icon(onPressed:sim.treasury<180?null:(){setState((){if(sim.empire.recruitGeneral('General ${sim.empire.generals.length+1}',sim.treasury))sim.treasury-=180;});},icon:const Icon(Icons.person_add),label:const Text('Recruit general · 180 coin')),
   _section('BARRACKS & LOCAL FORCES'),
   ...sim.empire.territories.map((t)=>_card(t.city,'${t.ruler} · ${t.barracks} barracks · capacity ${t.garrisonCapacity} · military ${t.militaryScore}',Icons.location_city)),
@@ -432,7 +437,7 @@ class _WorldMapHomeScreenState extends State<WorldMapHomeScreen> {
   _card('Spy network guild',sim.empire.guildMembership[GuildKind.spyNetwork]??false?'Membership active':'Join the network to recruit agents',Icons.visibility),
   FilledButton.icon(onPressed:()=>setState(()=>sim.empire.joinGuild(GuildKind.spyNetwork)),icon:const Icon(Icons.group_add),label:const Text('Join spy network')),
   _section('SPY AGENTS'),
-  ...sim.empire.spies.map((spy)=>_card(spy.name,'Cover: ${spy.cover} · Intelligence skill ${spy.skill}',Icons.person_search)),
+  ...sim.empire.spies.map((spy)=>_card(spy.name,'Cover: ${spy.cover} · Intelligence skill ${spy.skill}',Icons.person_search,onTap:()=>_showNamedProfile(spy.name,'Intelligence agent',PoliticalRank.official,biography:'An intelligence specialist operating under the public cover of ${spy.cover}. Skill rating: ${spy.skill}.',traits:const ['Observant','Discreet','Resourceful']))),
   FilledButton.icon(onPressed:sim.treasury<50?null:(){setState((){if(sim.empire.hireSpy('Agent ${sim.empire.spies.length+1}','Travelling artisan',35))sim.treasury-=50;});},icon:const Icon(Icons.person_add),label:const Text('Recruit a spy · 50 coin')),
   _section('POLITICAL PLOTS'),
   _card('Your detection skill','${sim.playerDetection}/100 · Stronger intelligence reveals more information.',Icons.visibility),
