@@ -1,3 +1,4 @@
+import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:african_empires/main.dart';
 
@@ -15,7 +16,7 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.text('NEW PRESIDENCY'), findsOneWidget);
-    await tester.enterText(find.widgetWithText(TextFormField, 'Enter your leader name'), 'Ayo Adeyemi');
+    await tester.enterText(find.byType(TextFormField).last, 'Ayo Adeyemi');
     await tester.ensureVisible(find.text('ESTABLISH MY PRESIDENCY'));
     await tester.tap(find.text('ESTABLISH MY PRESIDENCY'));
     await tester.pumpAndSettle();
