@@ -1,3 +1,5 @@
+import 'empire_systems.dart';
+
 enum PoliticalRank { emperor, king, noble, commander, official, subject }
 enum NewsCategory { politics, diplomacy, family, war, economy, intrigue }
 
@@ -46,9 +48,10 @@ class WorldNews {
  final int day; final String title,detail; final NewsCategory category;
 }
 class PhaseFiveState {
- PhaseFiveState({this.day=1,this.speed=1,this.lawsLastReviewedDay=1,this.playerName='New Ruler',this.startingPolity='Oyo polity',this.playerRole='Ruler'});
+ PhaseFiveState({this.day=1,this.speed=1,this.lawsLastReviewedDay=1,this.playerName='New Ruler',this.startingPolity='Oyo polity',this.playerRole='Ruler'}) : empire=EmpireSystems(playerRealm:startingPolity,playerRole:playerRole);
  int day,speed,lawsLastReviewedDay;
  final String playerName,startingPolity,playerRole;
+ final EmpireSystems empire;
  int activeTradeAgreements=0,activeMilitaryPacts=0;
  int treasury=120,food=90,knowledge=12,stability=68;
  final Map<String,int> technologyLevels={'Agriculture':0,'Construction':0,'Metallurgy & Craft':0,'Commerce':0,'Education & Knowledge':0,'Military Organisation':0};
@@ -74,6 +77,8 @@ class PhaseFiveState {
  bool get lawReviewDue=>day-lawsLastReviewedDay>=1460;
  void advanceDay(){
   day++;
+  empire.completeTraining(day);
+  if(day%30==0){treasury+=empire.totalCoinYield*30;}
   if(lawReviewDue && day-lawsLastReviewedDay==1460){lastLawReminderDay=day;news.insert(0,WorldNews(day,'Four-year law review due','The council calendar calls for a review of laws and institutions.',NewsCategory.politics));}
   if(day%30==0){final claimant=people.firstWhere((p)=>p.rank==PoliticalRank.king);if(claimant.stats.loyalty<45 && claimant.stats.ambition>=65 && claimant.stats.influence>=70 && claimant.stats.legitimacy>=60 && !throneClaims.any((claim)=>claim.claimant==claimant.name)){raiseThroneClaim(claimant.name,'ambition amid declining royal loyalty',claimant.stats.influence);}}
   if(spousePregnant && pregnancyStartDay!=null && day-pregnancyStartDay! >=280){spousePregnant=false;pregnancyStartDay=null;children++;news.insert(0,WorldNews(day,'A child is born','A new member joins the household and may later enter the succession record.',NewsCategory.family));}
@@ -88,5 +93,10 @@ class PhaseFiveState {
  bool investigatePlot(){if(!rivalPlotActive||rivalPlotDiscovered)return rivalPlotDiscovered;final rival=people.firstWhere((p)=>p.name==rivalPlotter);if(playerDetection+10>=rival.stats.intrigue){rivalPlotDiscovered=true;record('Political scheme exposed','Evidence points to $rivalPlotter. Trust and loyalty in the court require attention.',NewsCategory.intrigue);return true;}record('Investigation inconclusive','Your intelligence network has not gathered enough reliable information.',NewsCategory.intrigue);return false;}
  void startCampaign(HistoricalState state){wars.add(WarCampaign(attacker:startingPolity,defender:'Neighbouring polity',city:'Frontier settlement',lat:state.lat,lon:state.lon));record('War campaign begins','A fictional campaign is underway between $startingPolity and a neighbouring polity. The frontier settlement is marked on the map.',NewsCategory.war);}
  void raiseThroneClaim(String claimant,String basis,int support){throneClaims.add(ThroneClaim(claimant:claimant,basis:basis,support:support.clamp(0,100)));stability=(stability-8).clamp(0,100);record('A throne claim is raised','$claimant has presented a $basis claim. Political recognition and support remain contested.',NewsCategory.politics);}
+ PoliticalClaim? filePoliticalClaim({required String target,required ClaimScope scope,required String basis})=>empire.fileClaim(id:'claim-${day}-${empire.claims.length+1}',target:target,scope:scope,basis:basis,day:day);
+ bool holdPoliticalMeeting(String id)=>empire.holdClaimMeeting(id,day);
+ bool resolvePoliticalClaim(String id,{required bool accepted})=>empire.resolveClaim(id,accepted:accepted,day:day);
+ bool launchClaimedCampaign(String id){final claim=empire.claims.where((c)=>c.id==id).firstOrNull;if(claim==null)return false;if(day<empire.truceEndDay(claim.target))return false;final launched=empire.canLaunchClaimedCampaign(id,day:day);if(launched){final target=empire.territories.where((t)=>t.id==claim.target||t.name==claim.target||t.city==claim.target).firstOrNull;final city=target?.city??claim.target;final point=historicalStates1500.first;wars.add(WarCampaign(attacker:startingPolity,defender:claim.target,city:city,lat:point.lat,lon:point.lon));record('Claim campaign begins','A campaign has begun over ${claim.label.toLowerCase()}: ${claim.target}.',NewsCategory.war);}return launched;}
+ void concludeCampaignWithTruce(String otherRealm){empire.recordCampaignPeace(otherRealm,day);record('Three-year truce signed','A three-year truce is now in effect with $otherRealm. New claims may be prepared, but campaigns must wait until it ends.',NewsCategory.diplomacy);}
  void record(String title,String detail,NewsCategory category){news.insert(0,WorldNews(day,title,detail,category));}
 }
