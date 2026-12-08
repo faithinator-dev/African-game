@@ -252,7 +252,7 @@ const oyoPolity1500 = HistoricalPolitySnapshot(
   rulerName: 'Onigbogi',
   rulerTitle: 'Alaafin',
   boundaryNote: 'No verified 1500 political polygon is included. Display this polity as an approximate locator until a defensible boundary source is digitised.',
-  settlementIds: ['oyo-ile', 'koso'],
+  settlementIds: ['oyo-ile'],
 );
 
 /// Basic integrity checks used by tests and future content import tooling.
@@ -280,6 +280,16 @@ List<String> validateHistoricalWorldData() {
       if (!historicalSources.containsKey(sourceId)) {
         errors.add('Settlement ${settlement.id} references missing source $sourceId');
       }
+    }
+  }
+  for (final settlementId in oyoPolity1500.settlementIds) {
+    if (!historicalSettlements1500.any((settlement) => settlement.id == settlementId)) {
+      errors.add('Polity ${oyoPolity1500.id} references missing settlement $settlementId');
+    }
+  }
+  for (final claimId in oyoPolity1500.claimIds) {
+    if (!historicalClaims.any((claim) => claim.id == claimId)) {
+      errors.add('Polity ${oyoPolity1500.id} references missing claim $claimId');
     }
   }
   for (final sourceId in oyoPolity1500.sourceIds) {
