@@ -99,6 +99,15 @@ void main() {
       expect(empire.leadersBy('war').first.city, 'Frontier town');
     });
 
+    test('personal religion, imperial petition and ruler gold request are available', () {
+      final subject = EmpireSystems(playerRealm: 'Oyo', playerRole: 'Palace servant');
+      expect(subject.changePlayerReligion('Islam'), isTrue);
+      expect(subject.playerReligion, 'Islam');
+      expect(subject.petitionForImperialTitle(), isTrue);
+      expect(subject.requestGoldFromRuler(), isTrue);
+      final emperor = EmpireSystems(playerRealm: 'Empire', playerRole: 'Emperor');
+      expect(emperor.petitionForImperialTitle(), isFalse);
+    });
     test('changing a territory religion updates the whole territory record', () {
       final empire = EmpireSystems(playerRealm: 'Oyo', playerRole: 'Ruler');
       empire.updateCityFaith('river-city', 'Islam');
