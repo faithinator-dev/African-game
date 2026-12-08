@@ -5,17 +5,16 @@ import '../../widgets/character_portrait.dart';
 class CharacterCreationScreen extends StatefulWidget {
   const CharacterCreationScreen({super.key, this.startingPolity = 'Oyo polity', this.startingRulerTitle = 'Ruler', this.onStartGame});
   final String startingPolity, startingRulerTitle;
-  final void Function(BuildContext context,String name,String role,String polity,String rulerTitle)? onStartGame;
+  final void Function(BuildContext context,String name,String role,String polity,String rulerTitle,String background,String ambition)? onStartGame;
   @override
   State<CharacterCreationScreen> createState() =>
       _CharacterCreationScreenState();
 }
 
 class _CharacterCreationScreenState extends State<CharacterCreationScreen> {
-  final nameController = TextEditingController(text: 'Aderonke');
+  final nameController = TextEditingController(text: 'Aderonke Adebayo');
   String background = 'Administrative household';
   String ambition = 'Earn trust through service';
-  String position = 'Ruler';
   @override
   void dispose() {
     nameController.dispose();
@@ -98,9 +97,22 @@ class _CharacterCreationScreenState extends State<CharacterCreationScreen> {
                   ],
                   onChanged: (value) => setState(() => background = value)),
               const SizedBox(height: 18),
-              const _FieldLabel('STARTING POSITION'),
+              const _FieldLabel('YOUR CAMPAIGN ROLE'),
               const SizedBox(height: 8),
-              _ChoiceGroup(value: position, options: const ['Ruler', 'Royal family member', 'Noble / local ruler', 'Palace servant', 'Soldier / royal guard', 'Merchant', 'Scholar', 'Ordinary subject'], onChanged: (value) => setState(() => position = value)),
+              Container(
+                width:double.infinity,
+                padding:const EdgeInsets.all(15),
+                decoration:BoxDecoration(color:EmpireColors.panel,borderRadius:BorderRadius.circular(13),border:Border.all(color:EmpireColors.goldMuted)),
+                child:Row(children:[
+                  const Icon(Icons.account_balance,color:EmpireColors.gold,size:25),
+                  const SizedBox(width:12),
+                  Expanded(child:Column(crossAxisAlignment:CrossAxisAlignment.start,children:[
+                    Text('Ruler of ${widget.startingPolity}',style:const TextStyle(fontWeight:FontWeight.w800,color:EmpireColors.ivory)),
+                    const SizedBox(height:3),
+                    const Text('The first playable campaign focuses on governing Oyo. Other life paths will become playable when their systems are ready.',style:TextStyle(color:EmpireColors.muted,fontSize:11,height:1.4)),
+                  ])),
+                ]),
+              ),
               const SizedBox(height: 18),
               const _FieldLabel('PERSONAL AMBITION'),
               const SizedBox(height: 8),
@@ -115,7 +127,7 @@ class _CharacterCreationScreenState extends State<CharacterCreationScreen> {
                   onChanged: (value) => setState(() => ambition = value)),
               const SizedBox(height: 14),
               const Text(
-                  'This is the fictional sandbox character setup. Historical character origins will use period-specific, researched options.',
+                  'This campaign begins from the researched 1500 AD Oyo setting. Your decisions create an alternate-history path; documented history and simulated outcomes remain separate.',
                   style: TextStyle(
                       color: EmpireColors.goldMuted,
                       fontSize: 11,
@@ -124,9 +136,9 @@ class _CharacterCreationScreenState extends State<CharacterCreationScreen> {
               FilledButton(
                   onPressed: () {
                     final name = nameController.text.trim().isEmpty
-                        ? 'Aderonke'
+                        ? 'Aderonke Adebayo'
                         : nameController.text.trim();
-                    widget.onStartGame?.call(context,name,position,widget.startingPolity,widget.startingRulerTitle);
+                    widget.onStartGame?.call(context,name,'Ruler',widget.startingPolity,widget.startingRulerTitle,background,ambition);
                   },
                   child: const Row(
                       mainAxisAlignment: MainAxisAlignment.center,
