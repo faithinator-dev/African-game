@@ -55,7 +55,7 @@ Secondary systems open from the Kingdom dashboard instead of crowding the bottom
 
 - Religion is a territory-level property and a world-level population record.
 - The starter registry includes African, Abrahamic, Dharmic, Iranian, East Asian, Mesoamerican and Andean religious traditions.
-- Conversion currently updates a whole selected territory and records a Chronicle event. Public tolerance, unrest, conversion spread and historical religious institutions require deeper simulation.
+- The player can change personal faith independently of converting a whole selected territory. Conversion currently updates a whole selected territory, adjusts follower records and may affect public support according to tolerance. Public unrest, conversion spread and historical religious institutions require deeper simulation.
 - The name registry contains fictional NPC name pools grouped by broad cultural context. It is not a list of historical people. Historical people must be added only with sourced names, dates, offices and confidence labels.
 
 ## Kingdom modules
