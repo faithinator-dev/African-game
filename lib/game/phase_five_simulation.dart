@@ -95,7 +95,7 @@ class PhaseFiveState {
  bool get lawReviewDue=>day-lawsLastReviewedDay>=1460;
  void advanceDay(){
   day++;
-  empire.completeTraining(day);
+  empire.completeTraining(day);\n  empire.expireTimedRecords(day);
   if(day%30==0){treasury+=empire.totalCoinYield*30;}
   if(lawReviewDue && day-lawsLastReviewedDay==1460){lastLawReminderDay=day;news.insert(0,WorldNews(day,'Four-year law review due','The council calendar calls for a review of laws and institutions.',NewsCategory.politics));}
   if(day%30==0){final claimant=people.firstWhere((p)=>p.rank==PoliticalRank.king);if(claimant.stats.loyalty<45 && claimant.stats.ambition>=65 && claimant.stats.influence>=70 && claimant.stats.legitimacy>=60 && !throneClaims.any((claim)=>claim.claimant==claimant.name)){raiseThroneClaim(claimant.name,'ambition amid declining royal loyalty',claimant.stats.influence);}}
