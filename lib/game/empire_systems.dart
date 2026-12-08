@@ -178,7 +178,12 @@ class EmpireSystems {
     return true;
   }
 
-  void expireTimedRecords(int day) {\n    truces.removeWhere((t)=>day>=t.endsOnDay);\n    claims.removeWhere((c)=>day>c.expiresDay);\n  }\n\n  int truceEndDay(String otherRealm) {
+  void expireTimedRecords(int day) {
+    truces.removeWhere((t)=>day>=t.endsOnDay);
+    claims.removeWhere((c)=>day>c.expiresDay);
+  }
+
+  int truceEndDay(String otherRealm) {
     final active=truces.where((t)=>t.appliesTo(playerRealm,otherRealm)).toList();
     if(active.isEmpty) return 0;
     return active.map((t)=>t.endsOnDay).reduce((a,b)=>a>b?a:b);
