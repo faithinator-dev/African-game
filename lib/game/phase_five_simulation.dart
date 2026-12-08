@@ -166,7 +166,7 @@ class PhaseFiveState {
    if(food==0){starvationMonths++;stability=(stability-8).clamp(0,100);_adjustPublicSupport(-4);record('Food shortage','Food reserves are exhausted. Public confidence and stability are falling.',NewsCategory.economy);}
    else if(food<20){stability=(stability-3).clamp(0,100);_adjustPublicSupport(-1);record('Food reserves running low','The court is warned that food supplies need attention.',NewsCategory.economy);}else{starvationMonths=0;}
    if(provinceCrisisPending){stability=(stability-1).clamp(0,100);record('Provincial pressure continues','The provincial delegation is still waiting for the court to answer its request.',NewsCategory.politics);}
-   if(starvationMonths>=3){_finishCampaign(CampaignOutcome.defeat,'The realm could not recover from prolonged food shortages.');}
+   if(enableStewardshipCampaign&&starvationMonths>=3){_finishCampaign(CampaignOutcome.defeat,'The realm could not recover from prolonged food shortages.');}
   }
   if(day==30){
    final claimant=people.where((p)=>p.rank==PoliticalRank.king&&!p.removedFromCourt).firstOrNull;
