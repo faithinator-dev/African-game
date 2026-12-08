@@ -33,9 +33,9 @@ void main() {
 
     test('carries time into the next day', () {
       final simulation = RealtimeSimulation(PresidentialState.newRepublic());
-      simulation.tick(1000);
+      simulation.tick(900);
       expect(simulation.state.day, 1);
-      simulation.tick(0.1);
+      simulation.tick(120);
       expect(simulation.state.day, 2);
       expect(simulation.state.reports.first.title, 'Daily national summary');
     });
