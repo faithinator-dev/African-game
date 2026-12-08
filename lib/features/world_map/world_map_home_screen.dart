@@ -54,7 +54,7 @@ class _WorldMapHomeScreenState extends State<WorldMapHomeScreen>{
  Widget _family()=>_list('FAMILY & SUCCESSION','Dynastic ties and household events',[
   _card('Royal household','Marriage links: ${sim.marriageCount} · Children: ${sim.children}',Icons.family_restroom),
   FilledButton.icon(onPressed:()=>setState(sim.recordMarriage),icon:const Icon(Icons.favorite),label:const Text('Record royal marriage')),
-  _card('Pregnancy','${sim.spousePregnant?'An expected child is recorded':'No pregnancy currently recorded'}',Icons.child_friendly),
+  _card('Pregnancy',sim.spousePregnant ? 'An expected child is recorded' : 'No pregnancy currently recorded',Icons.child_friendly),
   FilledButton.icon(onPressed:sim.spousePregnant?null:()=>setState(sim.announcePregnancy),icon:const Icon(Icons.notifications_active),label:const Text('Record pregnancy announcement')),
   _card('Succession','Heirs, legitimacy, claims and recognition by political institutions',Icons.account_tree),
  ]);
