@@ -1,4 +1,4 @@
-import 'package:material_ui/material_ui.dart';
+import 'package:flutter/material.dart';
 
 class EmpireColors {
   static const ink = Color(0xFF0B1110);
