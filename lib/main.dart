@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 
-import 'features/campaign/campaign_selection_screen.dart';
+import 'features/world_map/world_map_home_screen.dart';
 import 'ui/app_theme.dart';
 
 void main() => runApp(const AfricanEmpiresApp());
@@ -13,6 +13,6 @@ class AfricanEmpiresApp extends StatelessWidget {
         debugShowCheckedModeBanner: false,
         title: 'African Empires — A Living Historical World',
         theme: buildEmpireTheme(),
-        home: const CampaignSelectionScreen(),
+        home: const WorldMapHomeScreen(),
       );
 }
