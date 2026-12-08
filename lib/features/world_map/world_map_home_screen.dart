@@ -270,7 +270,8 @@ class _WorldMapHomeScreenState extends State<WorldMapHomeScreen> {
   if(sim.wars.isNotEmpty)...[
    _section('ACTIVE CAMPAIGNS'),
    ...sim.wars.map((w)=>_card('${w.city} · UNDER ATTACK','${w.attacker} vs ${w.defender}',Icons.warning_amber)),
-   FilledButton.icon(onPressed:()=>setState(()=>sim.concludeCampaignWithTruce('Neighbouring Kingdom')),icon:const Icon(Icons.handshake),label:const Text('Conclude campaign · sign 3-year truce')),
+   if(sim.wars.any((w)=>!w.truceSigned))FilledButton.icon(onPressed:()=>setState(()=>sim.concludeCampaignWithTruce('Neighbouring Kingdom')),icon:const Icon(Icons.handshake),label:const Text('Conclude campaign · sign 3-year truce')),
+   if(sim.wars.every((w)=>w.truceSigned))_card('Truce in force','Three-year peace agreement is active. New claims may be prepared, but attacks must wait.',Icons.handshake),
   ],
  ]);
 
