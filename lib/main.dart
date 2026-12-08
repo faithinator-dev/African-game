@@ -14,6 +14,19 @@ class AfricanEmpiresApp extends StatelessWidget {
         debugShowCheckedModeBanner: false,
         title: 'African Empires — A Living Historical World',
         theme: buildEmpireTheme(),
-        home: WorldMapHomeScreen(onStartCharacter:(context,polity,title)=>Navigator.of(context).push(MaterialPageRoute(builder:(_)=>CharacterCreationScreen(startingPolity:polity,startingRulerTitle:title)))),
+        home: WorldMapHomeScreen(onStartCharacter:(context,polity,title){
+          Navigator.of(context).push(MaterialPageRoute(builder:(_)=>CharacterCreationScreen(
+            startingPolity:polity,
+            startingRulerTitle:title,
+            onStartGame:(gameContext,name,role,startingPolity,startingTitle){
+              Navigator.of(gameContext).pushAndRemoveUntil(
+                MaterialPageRoute(builder:(_)=>WorldMapHomeScreen(
+                  playerName:name,startingPolity:startingPolity,playerRole:role,startingRulerTitle:startingTitle,
+                )),
+                (route)=>false,
+              );
+            },
+          )));
+        }),
       );
 }
