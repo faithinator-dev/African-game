@@ -256,7 +256,7 @@ class _WorldMapHomeScreenState extends State<WorldMapHomeScreen> {
   ...sim.empire.territories.map((t)=>_card(t.city,'${t.ruler} · ${t.barracks} barracks · capacity ${t.garrisonCapacity} · military ${t.militaryScore}',Icons.location_city)),
   _section('COMMANDER EDUCATION'),
   _card('Military studies','The player may study leadership and strategy for two to four years.',Icons.school),
-  for(final years in [2,3,4])FilledButton(onPressed:()=>setState(()=>sim.empire.startSkillTraining(skill:'Player military studies $years-year',day:sim.day,years:years)),child:Text('Study military leadership · ${years} years')),
+  for(final years in [2,3,4])FilledButton(onPressed:()=>setState(()=>sim.empire.startSkillTraining(skill:'Player military studies $years-year',day:sim.day,years:years)),child:Text('Study military leadership · $years years')),
   _section('ELITE TRAINING'),
   _card('Training rule',isEmperor?'Imperial rulers can train elite army formations over 2–4 years.':'Kings and lesser rulers may train elite city guards; imperial elite formations are reserved for the emperor.',Icons.school),
   for(final years in [2,3,4])FilledButton(onPressed:()=>setState(()=>sim.empire.trainElite(unitName:isEmperor?'Imperial elite squad ${years}y':'Elite city guard ${years}y',day:sim.day,years:years,emperor:isEmperor)),child:Text('Begin $years-year elite training')),
