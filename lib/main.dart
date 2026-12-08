@@ -19,11 +19,10 @@ class AfricanEmpiresApp extends StatelessWidget {
             startingPolity:polity,
             startingRulerTitle:title,
             onStartGame:(gameContext,name,role,startingPolity,startingTitle,background,ambition){
-              Navigator.of(gameContext).pushAndRemoveUntil(
+              Navigator.of(gameContext).pushReplacement(
                 MaterialPageRoute(builder:(_)=>WorldMapHomeScreen(
-                  playerName:name,startingPolity:startingPolity,playerRole:role,startingRulerTitle:startingTitle,playerBackground:background,playerAmbition:ambition,
+                  playerName:name,startingPolity:startingPolity,playerRole:role,startingRulerTitle:startingTitle,playerBackground:background,playerAmbition:ambition,enableStewardshipCampaign:true,
                 )),
-                (route)=>false,
               );
             },
           )));
