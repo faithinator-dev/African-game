@@ -1,5 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:african_empires/game/data/world_name_registry.dart';
+import 'package:african_empires/game/phase_five_simulation.dart';
 
 void main() {
   test('every mapped polity has 100 distinct procedural names', () {
@@ -7,6 +8,12 @@ void main() {
       final names=WorldNameRegistry.namesForPolity(polity);
       expect(names,hasLength(100),reason:polity);
       expect(names.toSet(),hasLength(100),reason:polity);
+    }
+  });
+  test('every selectable 1500 polity has a dedicated cultural name mapping', () {
+    for (final state in historicalStates1500) {
+      expect(WorldNameRegistry.polityCultures.containsKey(state.id.replaceAll('-', '_')),isTrue,reason:state.id);
+      expect(WorldNameRegistry.namesForPolity(state.id).toSet(),hasLength(100),reason:state.id);
     }
   });
   test('polity name generation is deterministic and culture-specific', () {
