@@ -54,7 +54,7 @@ class WorldPerson {
 }
 class WarCampaign {
  WarCampaign({required this.attacker,required this.defender,required this.city,required this.lat,required this.lon});
- final String attacker,defender,city; final double lat,lon;
+ final String attacker,defender,city; final double lat,lon; bool truceSigned=false;
 }
 class ThroneClaim {
  ThroneClaim({required this.claimant,required this.basis,required this.support});
@@ -116,6 +116,6 @@ class PhaseFiveState {
  bool holdPoliticalMeeting(String id)=>empire.holdClaimMeeting(id,day);
  bool resolvePoliticalClaim(String id,{required bool accepted})=>empire.resolveClaim(id,accepted:accepted,day:day);
  bool launchClaimedCampaign(String id){final claim=empire.claims.where((c)=>c.id==id).firstOrNull;if(claim==null)return false;if(day<empire.truceEndDay(claim.opponentRealm))return false;final launched=empire.canLaunchClaimedCampaign(id,day:day);if(launched){final target=empire.territories.where((t)=>t.id==claim.target||t.name==claim.target||t.city==claim.target).firstOrNull;final city=target?.city??claim.target;final point=historicalStates1500.first;wars.add(WarCampaign(attacker:startingPolity,defender:claim.target,city:city,lat:point.lat,lon:point.lon));record('Claim campaign begins','A campaign has begun over ${claim.label.toLowerCase()}: ${claim.target}.',NewsCategory.war);}return launched;}
- void concludeCampaignWithTruce(String otherRealm){empire.recordCampaignPeace(otherRealm,day);record('Three-year truce signed','A three-year truce is now in effect with $otherRealm. New claims may be prepared, but campaigns must wait until it ends.',NewsCategory.diplomacy);}
+ void concludeCampaignWithTruce(String otherRealm){for(final war in wars){war.truceSigned=true;}empire.recordCampaignPeace(otherRealm,day);record('Three-year truce signed','A three-year truce is now in effect with $otherRealm. New claims may be prepared, but campaigns must wait until it ends.',NewsCategory.diplomacy);}
  void record(String title,String detail,NewsCategory category){news.insert(0,WorldNews(day,title,detail,category));}
 }
