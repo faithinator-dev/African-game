@@ -1,7 +1,7 @@
 name: african_empires
-description: A text-driven African historical grand-strategy and living-world simulation.
+description: A real-time presidential governance simulation set in a fictional African republic.
 publish_to: "none"
-version: 0.1.0+1
+version: 0.2.0+2
 environment:
   sdk: ">=3.4.0 <4.0.0"
 dependencies:
