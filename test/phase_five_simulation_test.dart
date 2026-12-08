@@ -43,28 +43,28 @@ void main() {
    final state=PhaseFiveState();
    for(var i=0;i<30;i++){state.advanceDay();}
    expect(state.throneClaims,hasLength(1));
-   expect(state.throneClaims.first.claimant,'Provincial King');
+   expect(state.throneClaims.first.claimant,'Adeyemi Akinyemi');
   });
   test('covert plot can succeed as an abstract political removal', () {
    final state=PhaseFiveState();
    state.empire.joinGuild(GuildKind.spyNetwork);
-   expect(state.startCovertPlot('Provincial King'),isTrue);
+   expect(state.startCovertPlot('Adeyemi Akinyemi'),isTrue);
    final plot=state.covertPlots.single;
    expect(state.hireCovertAgent(plot.id),isTrue);
    expect(state.resolveCovertPlot(plot.id),isTrue);
    expect(plot.succeeded,isTrue);
-   expect(state.people.firstWhere((p)=>p.name=='Provincial King').removedFromCourt,isTrue);
+   expect(state.people.firstWhere((p)=>p.name=='Adeyemi Akinyemi').removedFromCourt,isTrue);
   });
   test('failed covert plot can expose sponsor and damage relationship', () {
    final state=PhaseFiveState();
    state.playerIntrigue=20;
    state.empire.joinGuild(GuildKind.spyNetwork);
-   state.startCovertPlot('Provincial King');
+   state.startCovertPlot('Adeyemi Akinyemi');
    final plot=state.covertPlots.single;
    state.hireCovertAgent(plot.id);
    expect(state.resolveCovertPlot(plot.id),isFalse);
    expect(plot.sponsorExposed,isTrue);
-   final target=state.people.firstWhere((p)=>p.name=='Provincial King');
+   final target=state.people.firstWhere((p)=>p.name=='Adeyemi Akinyemi');
    expect(target.stats.trust,22);
    expect(target.stats.loyalty,23);
   });
@@ -93,6 +93,22 @@ void main() {
   });
   test('global starter list has multiple world regions', () {
    expect(historicalStates1500.map((s)=>s.region).toSet().length,greaterThan(5));
+  });
+  test('all initial court people have full profiles and distinct names', () {
+   final state=PhaseFiveState();
+   expect(state.people.map((person)=>person.name).toSet().length,state.people.length);
+   expect(state.people.every((person)=>person.name.trim().split(' ').length>=2),isTrue);
+   expect(state.people.every((person)=>person.biography.isNotEmpty && person.traits.isNotEmpty),isTrue);
+   expect(state.people.first.role,contains('Chief Adviser'));
+  });
+  test('generated people receive a full identity and unique name', () {
+   final state=PhaseFiveState();
+   state.addGeneratedPerson(culture:'yoruba',role:'Royal secretary',rank:PoliticalRank.official);
+   final person=state.people.last;
+   expect(person.name.split(' ').length,greaterThanOrEqualTo(2));
+   expect(person.role,'Royal secretary');
+   expect(person.biography,contains('Royal secretary'));
+   expect(person.age,inInclusiveRange(18,62));
   });
   test('pregnancy event is dated from announcement', () {
    final state=PhaseFiveState();
