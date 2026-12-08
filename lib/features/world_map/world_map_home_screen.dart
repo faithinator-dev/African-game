@@ -157,7 +157,11 @@ class _WorldMapHomeScreenState extends State<WorldMapHomeScreen> {
     ];
    case 'People':
     return [
-     action('Invite a new local court character',(){setState(()=>sim.addGeneratedPerson(culture:'yoruba',role:'Court visitor',rank:PoliticalRank.subject));close();}),
+     action('Generate Yoruba court character',(){setState(()=>sim.addGeneratedPerson(culture:'yoruba',role:'Court visitor',rank:PoliticalRank.subject));close();}),
+     action('Generate Arabic court character',(){setState(()=>sim.addGeneratedPerson(culture:'arabic',role:'Visiting envoy',rank:PoliticalRank.official));close();}),
+     action('Generate East Asian court character',(){setState(()=>sim.addGeneratedPerson(culture:'east_asian',role:'Visiting scholar',rank:PoliticalRank.official));close();}),
+     action('Generate European court character',(){setState(()=>sim.addGeneratedPerson(culture:'european',role:'Visiting noble',rank:PoliticalRank.noble));close();}),
+     action('Generate Mesoamerican court character',(){setState(()=>sim.addGeneratedPerson(culture:'mesoamerican',role:'Visiting dignitary',rank:PoliticalRank.official));close();}),
      ...sim.people.map((p)=>Card(color:const Color(0xFF202E28),child:Padding(padding:const EdgeInsets.all(12),child:Row(crossAxisAlignment:CrossAxisAlignment.start,children:[
       CharacterPortrait(seed:p.name,size:62),const SizedBox(width:12),Expanded(child:Column(crossAxisAlignment:CrossAxisAlignment.start,children:[
        Text(p.name,style:const TextStyle(fontWeight:FontWeight.bold)),Text('${p.role} · ${p.rank.name}',style:const TextStyle(color:muted,fontSize:11)),const SizedBox(height:8),
