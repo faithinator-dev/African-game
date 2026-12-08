@@ -209,15 +209,15 @@ class _WorldMapHomeScreenState extends State<WorldMapHomeScreen> {
    case 'Claims & Council':
     return [
      const Text('A formal claim meeting must take place before a campaign. A claim can concern one city or one subordinate ruling territory. Claims last four years and can be prepared during a truce.',style:TextStyle(color:muted,fontSize:12)),
-     action('File a claim on River market (city)',(){setState(()=>sim.filePoliticalClaim(target:'River market',opponentRealm:'Neighbouring Kingdom',scope:ClaimScope.city,basis:'Historic jurisdiction'));close();}),
-     action('File a claim on Frontier town (ruling territory)',(){setState(()=>sim.filePoliticalClaim(target:'Frontier town',opponentRealm:'Neighbouring Kingdom',scope:ClaimScope.rulingTerritory,basis:'Dynastic and political claim'));close();}),
+     action('File a claim on River market (city)',(){setState(()=>sim.filePoliticalClaim(target:'River market',opponentRealm:'Neighbouring Kingdom',scope:ClaimScope.city,basis:'Historic jurisdiction'));close();},disabled:sim.empire.claims.any((c)=>c.expiresDay>sim.day&&!c.campaignStarted&&(!c.resolved||c.accepted))),
+     action('File a claim on Frontier town (ruling territory)',(){setState(()=>sim.filePoliticalClaim(target:'Frontier town',opponentRealm:'Neighbouring Kingdom',scope:ClaimScope.rulingTerritory,basis:'Dynastic and political claim'));close();},disabled:sim.empire.claims.any((c)=>c.expiresDay>sim.day&&!c.campaignStarted&&(!c.resolved||c.accepted))),
      ...sim.empire.claims.map((claim)=>Card(color:const Color(0xFF202E28),child:Padding(padding:const EdgeInsets.all(12),child:Column(crossAxisAlignment:CrossAxisAlignment.start,children:[
       Text('${claim.label}: ${claim.target}',style:const TextStyle(fontWeight:FontWeight.bold)),
-      Text('Opponent: ${claim.opponentRealm} · Expires day ${claim.expiresDay} · ${claim.meetingHeld?'Meeting held':'Meeting required'} · ${claim.resolved?(claim.accepted?'Accepted':'Rejected'):'Unresolved'} · ${sim.day<sim.empire.truceEndDay(claim.opponentRealm)?'Truce: ${sim.empire.truceEndDay(claim.opponentRealm)-sim.day} days remaining':'No active truce'}',style:const TextStyle(color:muted,fontSize:10)),
+      Text('Opponent: ${claim.opponentRealm} · Expires day ${claim.expiresDay} · ${claim.meetingHeld?'Meeting held':'Meeting required'} ·  ${claim.campaignStarted?'Campaign started':claim.resolved?(claim.accepted?'Accepted':'Rejected'):'Unresolved'} · ${sim.day<sim.empire.truceEndDay(claim.opponentRealm)?'Truce: ${sim.empire.truceEndDay(claim.opponentRealm)-sim.day} days remaining':'No active truce'}',style:const TextStyle(color:muted,fontSize:10)),
       if(!claim.meetingHeld)action('Hold claim meeting',(){setState(()=>sim.holdPoliticalMeeting(claim.id));close();}),
       if(claim.meetingHeld&&!claim.resolved)action('Council accepts claim',(){setState(()=>sim.resolvePoliticalClaim(claim.id,accepted:true));close();}),
       if(claim.meetingHeld&&!claim.resolved)action('Council rejects claim',(){setState(()=>sim.resolvePoliticalClaim(claim.id,accepted:false));close();}),
-      if(claim.accepted)action('Launch campaign when truce ends',(){final launched=sim.launchClaimedCampaign(claim.id);if(launched)sim.record('Campaign authorised','The approved claim has moved into a campaign.',NewsCategory.war);close();},disabled:sim.day<sim.empire.truceEndDay(claim.opponentRealm)),
+      if(claim.accepted&&!claim.campaignStarted)action('Launch campaign when truce ends',(){final launched=sim.launchClaimedCampaign(claim.id);if(launched)sim.record('Campaign authorised','The approved claim has moved into a campaign.',NewsCategory.war);close();},disabled:sim.day<sim.empire.truceEndDay(claim.opponentRealm)),
      ])))),
     ];
    case 'Tournaments':
