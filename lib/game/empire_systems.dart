@@ -25,7 +25,7 @@ class RulingTerritory {
   bool isImperialHolding;
   int population, prosperity, publicSupport, barracks, trade, governance, military, strategy;
   String religion, coinName;
-  int get dailyCoinYield => ((prosperity * publicSupport * population) / 1000000).round().clamp(1, 500);
+  int get dailyCoinYield => ((prosperity * publicSupport * population) / 1000000).round().clamp(1, 500).toInt();
   int get garrisonCapacity => barracks * 250;
   int get militaryScore => (military + strategy + barracks * 4).clamp(0, 100);
 }
@@ -150,11 +150,11 @@ class EmpireSystems {
   final Set<String> joinedOrders={};
   final Set<String> activeExpeditions={};
   int heldTitles=1;
-  int totalCoinYield=>territories.where((t)=>t.ownerRealm==playerRealm || t.isImperialHolding).fold(0,(sum,t)=>sum+t.dailyCoinYield);
+  int get totalCoinYield=>territories.where((t)=>t.ownerRealm==playerRealm || t.isImperialHolding).fold<int>(0,(sum,t)=>sum+t.dailyCoinYield);
   int get publicSupport=>territories.isEmpty?0:territories.map((t)=>t.publicSupport).reduce((a,b)=>a+b)~/territories.length;
   int get maxTitles=>3;
   int get titleConcentrationPenalty=>heldTitles>2?(heldTitles-2)*12:0;
-  bool canGrantTitle=>heldTitles<maxTitles;
+  bool get canGrantTitle=>heldTitles<maxTitles;
 
   PoliticalClaim? fileClaim({required String id,required String target,required String opponentRealm,required ClaimScope scope,required String basis,required int day}) {
     if (claims.any((c)=>c.target==target && c.claimant==playerRealm && c.expiresDay>day && !c.accepted)) return null;
