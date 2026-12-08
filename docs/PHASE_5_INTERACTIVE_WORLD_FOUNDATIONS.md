@@ -6,7 +6,7 @@
 - Selectable 1500-era map markers provide a starting-polity choice and pass that choice into character creation and campaign state.
 - The first global selection layer includes researched-historical starting examples from Africa, Europe, West Asia, South Asia, East Asia, Southeast Asia and the Americas.
 - Marker positions are locator points, not political borders. The screen explicitly labels the 1500 snapshot and approximate/variable historical coverage; unverified territory polygons are not fabricated.
-- A management dashboard groups government, territories, population, technology, agriculture, industry, education, law, family, diplomacy, war and intrigue.
+- A management dashboard groups government, territories, population, technology, agriculture, industry, education, law, family, diplomacy, war and intrigue. Six technology branches have knowledge-cost upgrades.
 - Character records have independent trust, respect, loyalty, influence, ambition, intrigue, detection, legitimacy and intelligence attributes. Intrigue/detection values remain hidden until discovered through the intelligence layer.
 - The simulation clock supports 1×, 3× and 5×; one real second advances one, three or five in-game days.
 - Law review scheduling uses 1,460 in-game days as a four-year interval on a 365-day simulation calendar.
