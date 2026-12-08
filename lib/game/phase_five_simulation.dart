@@ -51,8 +51,24 @@ const historicalStates1500 = <HistoricalState>[
 ];
 
 class WorldPerson {
- WorldPerson({required this.name,required this.role,required this.rank,CharacterStats? stats}) : stats=stats??CharacterStats();
- final String name,role; final PoliticalRank rank; final CharacterStats stats; bool removedFromCourt=false;
+ WorldPerson({
+  required this.name,
+  required this.role,
+  required this.rank,
+  CharacterStats? stats,
+  this.culture='yoruba',
+  this.origin='Oyo polity',
+  this.age=30,
+  this.birthYear=1470,
+  this.biography='A member of the wider political community whose influence and responsibilities may change over time.',
+  List<String>? traits,
+ }) : stats=stats??CharacterStats(), traits=traits??const ['Courtly experience','Local connections'];
+ final String name,role,culture,origin,biography;
+ final PoliticalRank rank;
+ final CharacterStats stats;
+ final int age,birthYear;
+ final List<String> traits;
+ bool removedFromCourt=false;
 }
 class WarCampaign {
  WarCampaign({required this.attacker,required this.defender,required this.city,required this.lat,required this.lon});
@@ -94,16 +110,16 @@ class PhaseFiveState {
  final List<InternalConflictRecord> internalConflicts=[];
  final List<CovertPlotRecord> covertPlots=[];
  final List<WorldPerson> people=[
-  WorldPerson(name:'Chief Adviser',role:'Royal council',rank:PoliticalRank.official,stats:CharacterStats(trust:64,loyalty:72,influence:70,intrigue:48,detection:56)),
-  WorldPerson(name:'Provincial King',role:'Subordinate ruler',rank:PoliticalRank.king,stats:CharacterStats(trust:42,loyalty:38,influence:82,ambition:76,legitimacy:75,intrigue:62,detection:45)),
-  WorldPerson(name:'Court Scholar',role:'Scholar',rank:PoliticalRank.official,stats:CharacterStats(trust:70,intelligence:86,detection:68)),
-  WorldPerson(name:'Military Commander',role:'Military leadership',rank:PoliticalRank.commander,stats:CharacterStats(trust:48,loyalty:54,influence:77,ambition:63,intrigue:51)),
+  WorldPerson(name:'Akinwale Adebayo',role:'Chief Adviser · Royal council',rank:PoliticalRank.official,culture:'yoruba',origin:'Oyo polity',age:46,birthYear:1454,biography:'A senior court adviser trusted to coordinate petitions, counsel and the daily business of the royal household.',traits:['Patient negotiator','Court experience','Well-connected'],stats:CharacterStats(trust:64,loyalty:72,influence:70,intrigue:48,detection:56)),
+  WorldPerson(name:'Adeyemi Akinyemi',role:'Provincial King · Subordinate ruler',rank:PoliticalRank.king,culture:'yoruba',origin:'Oyo polity',age:39,birthYear:1461,biography:'A subordinate ruler responsible for local administration and maintaining relationships with the central court.',traits:['Ambitious','Influential','Strong local support'],stats:CharacterStats(trust:42,loyalty:38,influence:82,ambition:76,legitimacy:75,intrigue:62,detection:45)),
+  WorldPerson(name:'Babatunde Ogundipe',role:'Court Scholar',rank:PoliticalRank.official,culture:'yoruba',origin:'Oyo polity',age:52,birthYear:1448,biography:'A respected scholar who preserves records, advises on custom and interprets reports from across the realm.',traits:['Learned','Observant','Measured'],stats:CharacterStats(trust:70,intelligence:86,detection:68)),
+  WorldPerson(name:'Kehinde Balogun',role:'Military Commander',rank:PoliticalRank.commander,culture:'yoruba',origin:'Oyo polity',age:35,birthYear:1465,biography:'A senior commander who coordinates the realm’s forces and advises the ruler on readiness and logistics.',traits:['Disciplined','Pragmatic','Command experience'],stats:CharacterStats(trust:48,loyalty:54,influence:77,ambition:63,intrigue:51)),
  ];
  final List<String> activePlots=[];
  int? lastLawReminderDay;
  int playerDetection=24;
  int playerIntrigue=45;
- int generatedPersonCounter=0;
+ int generatedPersonCounter=4;
  bool rivalPlotActive=false,rivalPlotDiscovered=false;
  String rivalPlotter='Provincial King';
  int get year=>1500+(day-1)~/365;
@@ -138,6 +154,18 @@ class PhaseFiveState {
  bool resolvePoliticalClaim(String id,{required bool accepted})=>empire.resolveClaim(id,accepted:accepted,day:day);
  bool launchClaimedCampaign(String id){final claim=empire.claims.where((c)=>c.id==id).firstOrNull;if(claim==null)return false;if(day<empire.truceEndDay(claim.opponentRealm))return false;final launched=empire.canLaunchClaimedCampaign(id,day:day);if(launched){final target=empire.territories.where((t)=>t.id==claim.target||t.name==claim.target||t.city==claim.target).firstOrNull;final city=target?.city??claim.target;final point=historicalStates1500.first;wars.add(WarCampaign(attacker:startingPolity,defender:claim.opponentRealm,city:city,lat:target?.lat??point.lat,lon:target?.lon??point.lon));record('Claim campaign begins','A campaign has begun over ${claim.label.toLowerCase()}: ${claim.target}.',NewsCategory.war);}return launched;}
  void concludeCampaignWithTruce(String otherRealm){for(final war in wars){war.truceSigned=true;}empire.recordCampaignPeace(otherRealm,day);record('Three-year truce signed','A three-year truce is now in effect with $otherRealm. New claims may be prepared, but campaigns must wait until it ends.',NewsCategory.diplomacy);}
- void addGeneratedPerson({String culture='yoruba',String role='Court visitor',PoliticalRank rank=PoliticalRank.subject}){final name=WorldNameRegistry.fullNameFor(culture,generatedPersonCounter++);people.add(WorldPerson(name:name,role:role,rank:rank));record('A new person arrives','$name has arrived at court as a $role.',NewsCategory.politics);}
+ void addGeneratedPerson({String culture='yoruba',String role='Court visitor',PoliticalRank rank=PoliticalRank.subject,String? origin}) {
+  var name=WorldNameRegistry.fullNameFor(culture,generatedPersonCounter);
+  while(people.any((person)=>person.name==name)){generatedPersonCounter++;name=WorldNameRegistry.fullNameFor(culture,generatedPersonCounter);}
+  final index=generatedPersonCounter++;
+  final age=18+(index*7)%45;
+  final home=origin??startingPolity;
+  people.add(WorldPerson(
+   name:name,role:role,rank:rank,culture:culture,origin:home,age:age,birthYear:year-age,
+   biography:'A $role from $home who has entered the royal world. Their standing, loyalties and influence develop as the simulation progresses.',
+   traits:rank==PoliticalRank.king?const ['Local authority','Political ambition','Regional connections']:const ['Community connections','Personal ambition','Court potential'],
+  ));
+  record('A new person arrives','$name has arrived at court as a $role.',NewsCategory.politics);
+ }
  void record(String title,String detail,NewsCategory category){news.insert(0,WorldNews(day,title,detail,category));}
 }
