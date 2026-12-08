@@ -4,6 +4,7 @@ import 'package:latlong2/latlong.dart';
 
 import '../../ui/app_theme.dart';
 import 'data/historical_atlas_1500.dart';
+import 'data/historical_world_1500.dart';
 
 class AfricaAtlasScreen extends StatefulWidget {
   const AfricaAtlasScreen({super.key});
@@ -19,6 +20,7 @@ class _AfricaAtlasScreenState extends State<AfricaAtlasScreen> {
   bool _showPolities = true;
   bool _showSocieties = true;
   bool _showTerritories = true;
+  bool _showSettlements = true;
 
   @override
   void dispose() {
@@ -115,6 +117,11 @@ class _AfricaAtlasScreenState extends State<AfricaAtlasScreen> {
                         onTap: () => setState(
                             () => _showTerritories = !_showTerritories)),
                     _AtlasChip(
+                        label: 'Settlements',
+                        selected: _showSettlements,
+                        onTap: () => setState(
+                            () => _showSettlements = !_showSettlements)),
+                    _AtlasChip(
                         label: 'Societies',
                         selected: _showSocieties,
                         onTap: () =>
@@ -202,6 +209,49 @@ class _AfricaAtlasScreenState extends State<AfricaAtlasScreen> {
                                           ),
                                         ),
                                       ],
+                                    ),
+                                  ),
+                                ))
+                            .toList(),
+                      ),
+                    if (_showSettlements)
+                      MarkerLayer(
+                        markers: settlementsForYear(1500)
+                            .map((settlement) => Marker(
+                                  point: settlement.location,
+                                  width: 112,
+                                  height: 34,
+                                  child: GestureDetector(
+                                    onTap: () => showModalBottomSheet<void>(
+                                      context: context,
+                                      isScrollControlled: true,
+                                      backgroundColor: EmpireColors.panel,
+                                      builder: (context) => _SettlementDetails(
+                                        settlement: settlement,
+                                      ),
+                                    ),
+                                    child: Container(
+                                      padding: const EdgeInsets.symmetric(
+                                          horizontal: 6, vertical: 4),
+                                      decoration: BoxDecoration(
+                                        color: const Color(0xF01D241E),
+                                        borderRadius: BorderRadius.circular(6),
+                                        border: Border.all(
+                                          color: const Color(0xFFD9B66F),
+                                          width: .8,
+                                        ),
+                                      ),
+                                      child: Text(
+                                        settlement.displayName,
+                                        maxLines: 1,
+                                        overflow: TextOverflow.ellipsis,
+                                        textAlign: TextAlign.center,
+                                        style: const TextStyle(
+                                          color: EmpireColors.ivory,
+                                          fontSize: 7,
+                                          fontWeight: FontWeight.w700,
+                                        ),
+                                      ),
                                     ),
                                   ),
                                 ))
@@ -466,6 +516,55 @@ class _PolityDetails extends StatelessWidget {
                       color: EmpireColors.muted,
                       fontSize: 11,
                       height: 1.45)),
+            ],
+          ),
+        ),
+      );
+}
+
+class _SettlementDetails extends StatelessWidget {
+  const _SettlementDetails({required this.settlement});
+  final HistoricalSettlement settlement;
+
+  @override
+  Widget build(BuildContext context) => SafeArea(
+        child: SingleChildScrollView(
+          padding: const EdgeInsets.fromLTRB(18, 18, 18, 26),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Text(settlementKindLabel(settlement.kind).toUpperCase(),
+                  style: const TextStyle(
+                      color: EmpireColors.gold,
+                      fontSize: 9,
+                      letterSpacing: 1.2)),
+              const SizedBox(height: 5),
+              Text(settlement.displayName,
+                  style: const TextStyle(
+                      color: EmpireColors.ivory,
+                      fontSize: 21,
+                      fontWeight: FontWeight.w800)),
+              if (settlement.names.length > 1) ...[
+                const SizedBox(height: 5),
+                Text('Also known as: ${settlement.names.skip(1).join(', ')}',
+                    style: const TextStyle(color: EmpireColors.muted, fontSize: 11)),
+              ],
+              const SizedBox(height: 13),
+              Text(settlement.note,
+                  style: const TextStyle(color: EmpireColors.ivory, height: 1.5)),
+              const SizedBox(height: 12),
+              _DetailRow(
+                  label: 'LOCATION CONFIDENCE',
+                  value: confidenceLabel(settlement.locationConfidence)),
+              _DetailRow(
+                  label: 'POLITY LINKS',
+                  value: settlement.polityIds.join(', ')),
+              const SizedBox(height: 8),
+              const Text(
+                'Settlement markers are historical locators. A polity link does not by itself prove uniform control of the surrounding countryside.',
+                style: TextStyle(color: EmpireColors.muted, fontSize: 11, height: 1.4),
+              ),
             ],
           ),
         ),
