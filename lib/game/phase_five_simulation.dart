@@ -17,7 +17,7 @@ class HistoricalState {
 
 // Locator points are illustrative map labels, not claims about exact borders.
 const historicalStates1500 = <HistoricalState>[
- HistoricalState(id:'oyo',name:'Oyo polity',region:'West Africa',capital:'Old Oyo region',rulerTitle:'Alaafin',yearNote:'Historical scope requires period-specific verification',lat:8.95,lon:3.55),
+ HistoricalState(id:'oyo',name:'Oyo polity',region:'West Africa',capital:'Old Oyo region',rulerTitle:'Alaafin',yearNote:'Historical scope requires period-specific verification',lat:8.99,lon:3.93),
  HistoricalState(id:'songhai',name:'Songhai Empire',region:'West Africa',capital:'Gao',rulerTitle:'Askia',yearNote:'1500-era polity; boundaries are approximate',lat:16.27,lon:-0.04),
  HistoricalState(id:'benin',name:'Kingdom of Benin',region:'West Africa',capital:'Benin City',rulerTitle:'Oba',yearNote:'1500-era polity; boundaries are approximate',lat:6.34,lon:5.62),
  HistoricalState(id:'ethiopia',name:'Ethiopian Empire',region:'East Africa',capital:'Highland royal centres',rulerTitle:'Negusa Nagast',yearNote:'Royal centres shifted over time',lat:9.03,lon:38.74),
