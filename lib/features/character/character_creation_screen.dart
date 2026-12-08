@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import '../world_map/world_map_home_screen.dart';
 import '../../ui/app_theme.dart';
+import '../../widgets/character_portrait.dart';
 
 class CharacterCreationScreen extends StatefulWidget {
   const CharacterCreationScreen({super.key, this.startingPolity = 'Oyo polity'});
@@ -47,9 +48,7 @@ class _CharacterCreationScreenState extends State<CharacterCreationScreen> {
                   Positioned(
                       right: 20,
                       bottom: 0,
-                      child: Icon(Icons.person,
-                          size: 145,
-                          color: EmpireColors.gold.withValues(alpha: .18))),
+                      child: CharacterPortrait(seed:'${nameController.text} · ${widget.startingPolity}',size:132)),
                   const Positioned(
                       left: 18,
                       bottom: 18,
