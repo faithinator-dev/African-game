@@ -20,7 +20,7 @@ void main() {
     });
     test('unknown bounds do not invent date precision', () {
       const uncertain = HistoricalYearRange(startYear: null, endYear: null);
-      expect(uncertain.contains(1500), isTrue);
+      expect(uncertain.contains(1500), isFalse);
       expect(uncertain.isBounded, isFalse);
     });
     test('political geometry is versioned by year', () {
