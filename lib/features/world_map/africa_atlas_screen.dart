@@ -27,6 +27,12 @@ class _AfricaAtlasScreenState extends State<AfricaAtlasScreen> {
   ];
 
   @override
+  void dispose() {
+    _mapController.dispose();
+    super.dispose();
+  }
+
+  @override
   Widget build(BuildContext context) => Column(children: [
     Padding(
       padding: const EdgeInsets.fromLTRB(16, 12, 16, 10),
@@ -116,9 +122,9 @@ class _AfricaAtlasScreenState extends State<AfricaAtlasScreen> {
         ],
       ),
       Positioned(right: 12, top: 12, child: Column(children: [
-        _MapControl(icon: Icons.add, onTap: () => _mapController.move(_mapController.camera.center, (_mapController.camera.zoom + .7).clamp(2.4, 9.5))),
+        _MapControl(icon: Icons.add, onTap: () => _mapController.move(_mapController.camera.center, (_mapController.camera.zoom + .7).clamp(2.4, 9.5).toDouble())),
         const SizedBox(height: 7),
-        _MapControl(icon: Icons.remove, onTap: () => _mapController.move(_mapController.camera.center, (_mapController.camera.zoom - .7).clamp(2.4, 9.5))),
+        _MapControl(icon: Icons.remove, onTap: () => _mapController.move(_mapController.camera.center, (_mapController.camera.zoom - .7).clamp(2.4, 9.5).toDouble())),
       ])),
       Positioned(left: 12, right: 12, bottom: 12, child: Container(
         padding: const EdgeInsets.fromLTRB(15, 13, 15, 14),
