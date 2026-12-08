@@ -30,6 +30,7 @@ The player is part of history, not the centre of it. Kingdoms, councils, rulers,
 - [Development Roadmap](docs/ROADMAP.md)
 - [Playable Prototype Notes](docs/PLAYABLE_PROTOTYPE.md)
 - [Phase 2 — African Atlas](docs/PHASE_2_ATLAS.md)
+- [Historical Atlas — Africa, 1500 AD](docs/HISTORICAL_ATLAS_1500.md)
 
 ## Current design boundaries
 
@@ -41,7 +42,7 @@ The player is part of history, not the centre of it. Kingdoms, councils, rulers,
 
 ## Development status
 
-The repository includes a Flutter Android scaffold, a playable fictional sandbox prototype, and the first interactive African geographic atlas. The atlas currently provides a modern geographic basemap and broad regional orientation labels; it does not yet contain validated historical borders, settlement records, or offline map data. The game is still an early development build, not a complete release.
+The repository includes a Flutter Android scaffold, a playable fictional sandbox prototype, and an initial 1500 AD historical atlas layer with selected African polities, ruler records, broad reconstructed influence zones and society reference markers. This is a researched starter dataset, not an exhaustive or fully verified continental gazetteer; many ruler tenures, settlements and territorial extents remain under review. The game is still an early development build, not a complete release.
 
 ## Contributing to the project
 
