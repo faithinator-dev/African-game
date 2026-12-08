@@ -9,19 +9,19 @@ import '../../game/data/world_name_registry.dart';
 import '../../widgets/character_portrait.dart';
 
 class WorldMapHomeScreen extends StatefulWidget {
- const WorldMapHomeScreen({super.key,this.playerName='New Ruler',this.startingPolity='Oyo polity',this.playerRole='Ruler',this.startingRulerTitle='Ruler',this.onStartCharacter});
- final String playerName,startingPolity,playerRole,startingRulerTitle;
+ const WorldMapHomeScreen({super.key,this.playerName='New Ruler',this.startingPolity='Oyo polity',this.playerRole='Ruler',this.startingRulerTitle='Ruler',this.playerBackground='Administrative household',this.playerAmbition='Earn trust through service',this.onStartCharacter});
+ final String playerName,startingPolity,playerRole,startingRulerTitle,playerBackground,playerAmbition;
  final void Function(BuildContext context,String polity,String rulerTitle)? onStartCharacter;
  @override State<WorldMapHomeScreen> createState()=>_WorldMapHomeScreenState();
 }
 
 class _WorldMapHomeScreenState extends State<WorldMapHomeScreen> {
  final MapController map=MapController();
- late final PhaseFiveState sim=PhaseFiveState(playerName:widget.playerName,startingPolity:widget.startingPolity,playerRole:isEmperor?'Emperor':widget.playerRole);
+ late final PhaseFiveState sim=PhaseFiveState(playerName:widget.playerName,startingPolity:widget.startingPolity,playerRole:isEmperor?'Emperor':widget.playerRole,playerBackground:widget.playerBackground,playerAmbition:widget.playerAmbition);
  HistoricalState? selected;
  Timer? clock;
  int tab=2;
- @override void initState(){super.initState();clock=Timer.periodic(const Duration(seconds:1),(_){if(mounted)setState((){for(var i=0;i<sim.speed;i++){sim.advanceDay();}});});}
+ @override void initState(){super.initState();clock=Timer.periodic(const Duration(seconds:1),(_){if(mounted&&sim.speed>0&&sim.campaignOutcome==CampaignOutcome.active)setState((){for(var i=0;i<sim.speed;i++){sim.advanceDay();}});});}
  @override void dispose(){clock?.cancel();map.dispose();super.dispose();}
  static const gold=Color(0xFFD8B56D),panel=Color(0xFF18231F),muted=Color(0xFF9BA79F);
  bool get isEmperor=>widget.playerRole.toLowerCase().contains('emperor')||widget.startingRulerTitle.toLowerCase().contains('emperor')||widget.startingPolity.toLowerCase().contains('empire');
@@ -35,11 +35,12 @@ class _WorldMapHomeScreenState extends State<WorldMapHomeScreen> {
    ]),
    actions:[
     PopupMenuButton<int>(tooltip:'Simulation speed',onSelected:(v)=>setState(()=>sim.speed=v),itemBuilder:(_)=>[
+     const PopupMenuItem(value:0,child:Text('Pause simulation')),
      const PopupMenuItem(value:1,child:Text('1× · 1 day / second')),
      const PopupMenuItem(value:3,child:Text('3× · 3 days / second')),
      const PopupMenuItem(value:5,child:Text('5× · 5 days / second')),
-    ],child:Padding(padding:const EdgeInsets.symmetric(horizontal:14),child:Center(child:Text('${sim.speed}×',style:const TextStyle(color:gold,fontWeight:FontWeight.bold))))),
-    IconButton(onPressed:()=>setState(()=>sim.advanceDay()),icon:const Icon(Icons.skip_next),tooltip:'Advance one day')
+    ],child:Padding(padding:const EdgeInsets.symmetric(horizontal:14),child:Center(child:Text(sim.speed==0?'PAUSED':'${sim.speed}×',style:const TextStyle(color:gold,fontWeight:FontWeight.bold))))),
+    IconButton(onPressed:sim.campaignOutcome!=CampaignOutcome.active?null:()=>setState(()=>sim.advanceDays(30)),icon:const Icon(Icons.fast_forward),tooltip:'Advance 30 days')
    ]),
   body:SafeArea(child:IndexedStack(index:tab,children:[_dashboard(),_news(),_mapPage(),_army(),_plots()])),
   bottomNavigationBar:NavigationBar(
@@ -123,13 +124,18 @@ class _WorldMapHomeScreenState extends State<WorldMapHomeScreen> {
      Text('${oyoPolity1500.sourceIds.length} research sources linked · evidence confidence: ${oyoPolity1500.confidence.name}',style:const TextStyle(color:gold,fontSize:9))
     ]))
    ],
-   const SizedBox(height:9),SizedBox(width:double.infinity,child:FilledButton.icon(onPressed:widget.onStartCharacter==null?null:()=>widget.onStartCharacter!(context,selected!.name,selected!.rulerTitle),icon:const Icon(Icons.flag),label:Text('START IN ${selected!.name.toUpperCase()}')))
+   const SizedBox(height:9),
+    if(selected!.id=='oyo')
+     SizedBox(width:double.infinity,child:FilledButton.icon(onPressed:widget.onStartCharacter==null?null:()=>widget.onStartCharacter!(context,selected!.name,selected!.rulerTitle),icon:const Icon(Icons.flag),label:const Text('START OYO 1500 CAMPAIGN')))
+    else
+     const SizedBox(width:double.infinity,child:OutlinedButton(onPressed:null,child:Text('ATLAS ONLY · CAMPAIGN IN DEVELOPMENT')))
   ]))
  ]);
 
  Widget _dashboard()=>_list('YOUR KINGDOM','Your people, court, economy and institutions',[
-  _hero('YEAR ${sim.year} · DAY ${sim.dayOfYear}','${sim.playerName} · ${widget.playerRole} of ${sim.startingPolity}'),
-  Wrap(spacing:8,runSpacing:8,children:[
+  _hero('OYO 1500 · STEWARDSHIP CAMPAIGN','${sim.playerName} · Ruler of ${sim.startingPolity}'),
+   _campaignPanel(),
+   Wrap(spacing:8,runSpacing:8,children:[
    _stat('Treasury','${sim.treasury}',Icons.account_balance),
    _stat('Monthly coin','${sim.empire.totalCoinYield*30}',Icons.monetization_on),
    _stat('Public support','${sim.empire.publicSupport}%',Icons.favorite),
