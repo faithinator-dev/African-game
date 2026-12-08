@@ -8,21 +8,21 @@ import '../../widgets/character_portrait.dart';
 import '../character/character_creation_screen.dart';
 
 class WorldMapHomeScreen extends StatefulWidget {
- const WorldMapHomeScreen({super.key,this.playerName='New Ruler',this.startingPolity='Oyo polity',this.playerRole='Ruler'});
- final String playerName,startingPolity,playerRole;
+ const WorldMapHomeScreen({super.key,this.playerName='New Ruler',this.startingPolity='Oyo polity',this.playerRole='Ruler',this.startingRulerTitle='Ruler'});
+ final String playerName,startingPolity,playerRole,startingRulerTitle;
  @override State<WorldMapHomeScreen> createState()=>_WorldMapHomeScreenState();
 }
 
 class _WorldMapHomeScreenState extends State<WorldMapHomeScreen> {
  final MapController map=MapController();
- late final PhaseFiveState sim=PhaseFiveState(playerName:widget.playerName,startingPolity:widget.startingPolity,playerRole:widget.playerRole);
+ late final PhaseFiveState sim=PhaseFiveState(playerName:widget.playerName,startingPolity:widget.startingPolity,playerRole:isEmperor?'Emperor':widget.playerRole);
  HistoricalState? selected;
  Timer? clock;
  int tab=2;
  @override void initState(){super.initState();clock=Timer.periodic(const Duration(seconds:1),(_){if(mounted)setState((){for(var i=0;i<sim.speed;i++){sim.advanceDay();}});});}
  @override void dispose(){clock?.cancel();map.dispose();super.dispose();}
  static const gold=Color(0xFFD8B56D),panel=Color(0xFF18231F),muted=Color(0xFF9BA79F);
- bool get isEmperor=>widget.playerRole.toLowerCase().contains('emperor')||widget.startingPolity.toLowerCase().contains('empire');
+ bool get isEmperor=>widget.playerRole.toLowerCase().contains('emperor')||widget.startingRulerTitle.toLowerCase().contains('emperor')||widget.startingPolity.toLowerCase().contains('empire');
 
  @override Widget build(BuildContext context)=>Scaffold(
   backgroundColor:const Color(0xFF0D1512),
@@ -82,7 +82,7 @@ class _WorldMapHomeScreenState extends State<WorldMapHomeScreen> {
    Row(children:[Expanded(child:Text(selected!.name,style:const TextStyle(fontWeight:FontWeight.w800,fontSize:17))),IconButton(onPressed:()=>setState(()=>selected=null),icon:const Icon(Icons.close))]),
    Text('${selected!.region} · Capital/centre: ${selected!.capital}',style:const TextStyle(color:muted,fontSize:11)),
    const SizedBox(height:5),Text('${selected!.rulerTitle} · ${selected!.yearNote}',style:const TextStyle(color:muted,fontSize:10)),
-   const SizedBox(height:9),SizedBox(width:double.infinity,child:FilledButton.icon(onPressed:()=>Navigator.push(context,MaterialPageRoute(builder:(_)=>CharacterCreationScreen(startingPolity:selected!.name))),icon:const Icon(Icons.flag),label:Text('START IN ${selected!.name.toUpperCase()}')))
+   const SizedBox(height:9),SizedBox(width:double.infinity,child:FilledButton.icon(onPressed:()=>Navigator.push(context,MaterialPageRoute(builder:(_)=>CharacterCreationScreen(startingPolity:selected!.name,startingRulerTitle:selected!.rulerTitle))),icon:const Icon(Icons.flag),label:Text('START IN ${selected!.name.toUpperCase()}')))
   ]))
  ]);
 
