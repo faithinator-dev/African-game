@@ -50,7 +50,8 @@ class _WorldMapHomeScreenState extends State<WorldMapHomeScreen>{
   ...sim.people.map((p)=>Card(color:panel,child:Padding(padding:const EdgeInsets.all(14),child:Column(crossAxisAlignment:CrossAxisAlignment.start,children:[Text(p.name,style:const TextStyle(fontSize:16,fontWeight:FontWeight.bold)),Text('${p.role} · ${p.rank.name}',style:const TextStyle(color:muted,fontSize:11)),const SizedBox(height:10),_meter('Trust',p.stats.trust),_meter('Respect',p.stats.respect),_meter('Loyalty',p.stats.loyalty),_meter('Influence',p.stats.influence),_meter('Ambition',p.stats.ambition),_meter('Intrigue',p.stats.intrigue),_meter('Detection',p.stats.detection),_meter('Legitimacy',p.stats.legitimacy),_meter('Intelligence',p.stats.intelligence)])))),
  ]);
  Widget _family()=>_list('FAMILY & SUCCESSION','Dynastic ties and household events',[
-  _card('Royal household','Marriage links: ${sim.marriageCount} · Children: ${sim.children}',Icons.family_restroom),\n  FilledButton.icon(onPressed:()=>setState(sim.recordMarriage),icon:const Icon(Icons.favorite),label:const Text('Record royal marriage')),
+  _card('Royal household','Marriage links: ${sim.marriageCount} · Children: ${sim.children}',Icons.family_restroom),
+  FilledButton.icon(onPressed:()=>setState(sim.recordMarriage),icon:const Icon(Icons.favorite),label:const Text('Record royal marriage')),
   _card('Pregnancy','${sim.spousePregnant?'An expected child is recorded':'No pregnancy currently recorded'}',Icons.child_friendly),
   FilledButton.icon(onPressed:sim.spousePregnant?null:()=>setState(sim.announcePregnancy),icon:const Icon(Icons.notifications_active),label:const Text('Record pregnancy announcement')),
   _card('Succession','Heirs, legitimacy, claims and recognition by political institutions',Icons.account_tree),
