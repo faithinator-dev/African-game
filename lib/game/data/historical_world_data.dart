@@ -389,6 +389,21 @@ const ileIfePolity1500 = HistoricalPolitySnapshot(
   settlementIds: ['ile-ife'],
 );
 
+const nupePolity1500 = HistoricalPolitySnapshot(
+  id: 'nupe-polity',
+  name: 'Nupe political communities',
+  region: 'Middle Niger · West Africa',
+  snapshotYear: 1500,
+  statusNote: 'The Nupe region is represented as connected political communities. The degree and shape of centralised kingship around 1500 remain uncertain; no single capital or named ruler is asserted.',
+  capitalSettlementId: 'not-established',
+  confidence: EvidenceConfidence.disputed,
+  sourceIds: ['mason2014', 'usmanFalola2019'],
+  claimIds: ['nupe-tsoede-tradition-contested'],
+  rulerTitle: 'Etsu (period ruler not asserted)',
+  boundaryNote: 'No verified 1500 boundary or capital point is supplied for this record.',
+  settlementIds: const [],
+);
+
 const historicalRelationships1500 = <HistoricalRelationship>[
   HistoricalRelationship(
     id: 'oyo-yoruba-regional-network',
@@ -468,7 +483,7 @@ List<String> validateHistoricalWorldData() {
       errors.add('Polity ${oyoPolity1500.id} references missing source $sourceId');
     }
   }
-  for (final polity in [beninPolity1500, ileIfePolity1500]) {
+  for (final polity in [beninPolity1500, ileIfePolity1500, nupePolity1500]) {
     if (polity.snapshotYear != 1500) errors.add('Polity ${polity.id} must be dated 1500');
     for (final sourceId in polity.sourceIds) {
       if (!historicalSources.containsKey(sourceId)) errors.add('Polity ${polity.id} references missing source $sourceId');
