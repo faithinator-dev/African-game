@@ -5,6 +5,7 @@ import 'package:latlong2/latlong.dart';
 import '../../ui/app_theme.dart';
 import 'data/historical_atlas_1500.dart';
 import 'data/historical_world_1500.dart';
+import 'data/historical_timeline.dart';
 
 class AfricaAtlasScreen extends StatefulWidget {
   const AfricaAtlasScreen({super.key});
@@ -174,66 +175,20 @@ class _AfricaAtlasScreenState extends State<AfricaAtlasScreen> {
                     ),
                     if (_selectedYear == 1500 && _showTerritories)
                       PolygonLayer(
-                        polygons: atlas1500Polities
-                            .map((polity) => Polygon(
-                                  points: polity.zone,
-                                  color: polity.color.withOpacity(0.20),
-                                  borderColor: polity.color.withOpacity(0.92),
+                        polygons: historicalGeometryForYear(_selectedYear)
+                            .map((geometry) => Polygon(
+                                  points: geometry.points,
+                                  color: atlas1500Polities.firstWhere((polity) => polity.id == geometry.polityId).color.withOpacity(0.20),
+                                  borderColor: atlas1500Polities.firstWhere((polity) => polity.id == geometry.polityId).color.withOpacity(0.92),
                                   borderStrokeWidth: 1.6,
                                 ))
                             .toList(),
                       ),
                     if (_selectedYear == 1500 && _showPolities)
                       MarkerLayer(
-                        markers: atlas1500Polities
-                            .map((polity) => Marker(
-                                  point: polity.centre,
-                                  width: 122,
-                                  height: 53,
-                                  child: GestureDetector(
-                                    onTap: () =>
-                                        _showPolityDetails(polity),
-                                    child: Column(
-                                      mainAxisSize: MainAxisSize.min,
-                                      children: [
-                                        Container(
-                                          constraints: const BoxConstraints(
-                                              maxWidth: 120),
-                                          padding: const EdgeInsets.symmetric(
-                                              horizontal: 7, vertical: 4),
-                                          decoration: BoxDecoration(
-                                            color: const Color(0xF01A211C),
-                                            borderRadius:
-                                                BorderRadius.circular(8),
-                                            border: Border.all(
-                                                color: polity.color,
-                                                width: 1),
-                                          ),
-                                          child: Text(
-                                            polity.name,
-                                            maxLines: 2,
-                                            textAlign: TextAlign.center,
-                                            overflow: TextOverflow.ellipsis,
-                                            style: const TextStyle(
-                                                color: EmpireColors.ivory,
-                                                fontSize: 8,
-                                                fontWeight: FontWeight.w800),
-                                          ),
-                                        ),
-                                        Container(
-                                          width: 9,
-                                          height: 9,
-                                          decoration: BoxDecoration(
-                                            color: polity.color,
-                                            shape: BoxShape.circle,
-                                            border: Border.all(
-                                                color: Colors.black87,
-                                                width: 1.2),
-                                          ),
-                                        ),
-                                      ],
-                                    ),
-                                  ),
+                                  color: polity.color.withOpacity(0.20),
+                                  borderColor: polity.color.withOpacity(0.92),
+                                  borderStrokeWidth: 1.6,
                                 ))
                             .toList(),
                       ),
