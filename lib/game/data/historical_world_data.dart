@@ -114,6 +114,34 @@ class HistoricalPolitySnapshot {
   final List<String> settlementIds;
 }
 
+
+
+class HistoricalRelationship {
+  const HistoricalRelationship({
+    required this.id,
+    required this.fromPolityId,
+    required this.toPolityId,
+    required this.kind,
+    required this.description,
+    required this.confidence,
+    required this.sourceIds,
+    this.validFromYear,
+    this.validToYear,
+    this.dateNote,
+  });
+
+  final String id;
+  final String fromPolityId;
+  final String toPolityId;
+  final String kind;
+  final String description;
+  final EvidenceConfidence confidence;
+  final List<String> sourceIds;
+  final int? validFromYear;
+  final int? validToYear;
+  final String? dateNote;
+}
+
 const historicalSources = <String, HistoricalSource>{
   'smith1965': HistoricalSource(
     id: 'smith1965',
@@ -153,6 +181,29 @@ const historicalSources = <String, HistoricalSource>{
     publishedYear: 2023,
     sourceType: 'Peer-reviewed heritage study',
     url: 'https://doi.org/10.1080/13527258.2023.2169332',
+  ),
+  'artInstituteBenin': HistoricalSource(
+    id: 'artInstituteBenin',
+    title: 'The Warrior Obas',
+    author: 'Art Institute of Chicago',
+    sourceType: 'Museum research resource',
+    url: 'https://archive.artic.edu/benin/warrior/',
+  ),
+  'mason2014': HistoricalSource(
+    id: 'mason2014',
+    title: 'The Tsoede Myth and the Nupe Kinglists: More Political Propaganda?',
+    author: 'Michael Mason',
+    publishedYear: 2014,
+    sourceType: 'Peer-reviewed journal article',
+    url: 'https://www.cambridge.org/core/journals/history-in-africa/article/abs/tsoede-myth-and-the-nupe-kinglists-more-political-propaganda/A138E2BF9355AA83AEE1732C79B0B1A7',
+  ),
+  'usmanFalola2019': HistoricalSource(
+    id: 'usmanFalola2019',
+    title: 'States and Small-Scale Polities, AD 1400–1600',
+    author: 'Aribidesi Usman and Toyin Falola',
+    publishedYear: 2019,
+    sourceType: 'Academic book chapter',
+    url: 'https://doi.org/10.1017/9781107587656.004',
   ),
 };
 
@@ -206,6 +257,45 @@ const historicalClaims = <HistoricalClaim>[
     validFromYear: 1600,
     validToYear: 1800,
   ),
+  HistoricalClaim(
+    id: 'benin-ozolua-c1500',
+    subjectId: 'benin-polity',
+    statement: 'Oba Ozolua was the ruler associated with Benin around 1500; the Art Institute places his enthronement around 1481 and describes the fifteenth and sixteenth centuries as a period of major court expansion.',
+    confidence: EvidenceConfidence.medium,
+    sourceIds: ['artInstituteBenin'],
+    validFromYear: 1481,
+    validToYear: 1504,
+    dateNote: 'The dates are approximate; do not treat the endpoint as a securely established succession year.',
+  ),
+  HistoricalClaim(
+    id: 'ife-regional-centre-1500',
+    subjectId: 'ile-ife-polity',
+    statement: 'Ilé-Ifẹ̀ held a major political, economic and religious position in the wider Yoruba region from about 1000 to 1500.',
+    confidence: EvidenceConfidence.high,
+    sourceIds: ['ogunnaike2022'],
+    validFromYear: 1000,
+    validToYear: 1500,
+  ),
+  HistoricalClaim(
+    id: 'nupe-tsoede-tradition-contested',
+    subjectId: 'nupe-polity',
+    statement: 'Nupe political origin traditions associate the Edegi/Tsoede figure with the formation of a central kingdom, but the historicity and political role of Tsoede are disputed by scholars.',
+    confidence: EvidenceConfidence.disputed,
+    sourceIds: ['mason2014'],
+    validFromYear: 1400,
+    validToYear: 1600,
+    dateNote: 'Represent Tsoede as a contested tradition, not a verified individual ruler with a precise reign.',
+  ),
+  HistoricalClaim(
+    id: 'oyo-nupe-frontier-pressure-c1535',
+    subjectId: 'oyo-polity',
+    statement: 'Robert Smith links the abandonment of Oyo-Ile during Onigbogi’s reign to Nupe pressure from across the Niger.',
+    confidence: EvidenceConfidence.medium,
+    sourceIds: ['smith1965'],
+    validFromYear: 1535,
+    validToYear: 1535,
+    dateNote: 'This is Smith’s tentative reconstruction and belongs after the 1500 start snapshot, not as an active war in 1500.',
+  ),
 ];
 
 const historicalSettlements1500 = <HistoricalSettlementRecord>[
@@ -220,6 +310,17 @@ const historicalSettlements1500 = <HistoricalSettlementRecord>[
     sourceIds: ['smith1965', 'agbajeWilliams1990'],
     alternativeNames: ['Old Oyo', 'Katunga'],
     notes: 'Coordinate is a map locator for the archaeological site, not a surveyed ancient city-centre point. Its status around 1500 precedes the tentatively dated abandonment.',
+  ),
+  HistoricalSettlementRecord(
+    id: 'benin-city',
+    name: 'Benin City',
+    region: 'Edo region · West Africa',
+    latitude: 6.34,
+    longitude: 5.62,
+    role: 'Royal capital of the Kingdom of Benin',
+    confidence: EvidenceConfidence.high,
+    sourceIds: ['artInstituteBenin'],
+    notes: 'Modern city coordinate used as a regional locator; not a surveyed palace or 1500 city-centre coordinate.',
   ),
   HistoricalSettlementRecord(
     id: 'ile-ife',
@@ -254,6 +355,76 @@ const oyoPolity1500 = HistoricalPolitySnapshot(
   boundaryNote: 'No verified 1500 political polygon is included. Display this polity as an approximate locator until a defensible boundary source is digitised.',
   settlementIds: ['oyo-ile'],
 );
+
+
+
+const beninPolity1500 = HistoricalPolitySnapshot(
+  id: 'benin-polity',
+  name: 'Kingdom of Benin',
+  region: 'Edo region · West Africa',
+  snapshotYear: 1500,
+  statusNote: 'A powerful Edo kingdom with an established royal court and flourishing artistic production.',
+  capitalSettlementId: 'benin-city',
+  confidence: EvidenceConfidence.medium,
+  sourceIds: ['artInstituteBenin'],
+  claimIds: ['benin-ozolua-c1500'],
+  rulerName: 'Ozolua',
+  rulerTitle: 'Oba',
+  boundaryNote: 'No reviewed 1500 political polygon is included. The point marks the capital region only.',
+  settlementIds: ['benin-city'],
+);
+
+const ileIfePolity1500 = HistoricalPolitySnapshot(
+  id: 'ile-ife-polity',
+  name: 'Ilé-Ifẹ̀ regional centre',
+  region: 'Central Yorubaland · West Africa',
+  snapshotYear: 1500,
+  statusNote: 'A major sacred, artistic and political centre in the Yoruba region. This entry does not imply Oyo sovereignty.',
+  capitalSettlementId: 'ile-ife',
+  confidence: EvidenceConfidence.high,
+  sourceIds: ['ogunnaike2022'],
+  claimIds: ['ife-regional-centre-1500'],
+  rulerTitle: 'Ooni (period ruler not asserted)',
+  boundaryNote: 'No reviewed 1500 political polygon is included; this is a city locator.',
+  settlementIds: ['ile-ife'],
+);
+
+const historicalRelationships1500 = <HistoricalRelationship>[
+  HistoricalRelationship(
+    id: 'oyo-yoruba-regional-network',
+    fromPolityId: 'oyo-polity',
+    toPolityId: 'ile-ife-polity',
+    kind: 'shared-cultural-region',
+    description: 'Oyo and Ilé-Ifẹ̀ belong to the wider Yoruba historical and cultural landscape; this does not establish direct rule or a specific diplomatic treaty in 1500.',
+    confidence: EvidenceConfidence.medium,
+    sourceIds: ['ogunnaike2022', 'usmanFalola2019'],
+    validFromYear: 1400,
+    validToYear: 1600,
+  ),
+  HistoricalRelationship(
+    id: 'oyo-nupe-frontier-contact',
+    fromPolityId: 'oyo-polity',
+    toPolityId: 'nupe-polity',
+    kind: 'frontier-contact',
+    description: 'Oyo and Nupe were neighbouring political communities across the Niger frontier; Smith associates Nupe pressure with the later sixteenth-century abandonment of Oyo-Ile.',
+    confidence: EvidenceConfidence.medium,
+    sourceIds: ['smith1965', 'mason2014'],
+    validFromYear: 1500,
+    validToYear: 1600,
+    dateNote: 'The specific Oyo-Ile abandonment episode is dated tentatively around 1535 by Smith; do not simulate it as already completed in 1500.',
+  ),
+  HistoricalRelationship(
+    id: 'benin-independent-neighbour',
+    fromPolityId: 'benin-polity',
+    toPolityId: 'ile-ife-polity',
+    kind: 'regional-neighbourhood',
+    description: 'Benin and Yoruba-speaking polities formed part of the connected forest and savanna worlds of the wider region; no specific 1500 alliance or subordination is asserted here.',
+    confidence: EvidenceConfidence.low,
+    sourceIds: ['artInstituteBenin', 'ogunnaike2022'],
+    validFromYear: 1400,
+    validToYear: 1600,
+  ),
+];
 
 /// Basic integrity checks used by tests and future content import tooling.
 List<String> validateHistoricalWorldData() {
@@ -295,6 +466,26 @@ List<String> validateHistoricalWorldData() {
   for (final sourceId in oyoPolity1500.sourceIds) {
     if (!historicalSources.containsKey(sourceId)) {
       errors.add('Polity ${oyoPolity1500.id} references missing source $sourceId');
+    }
+  }
+  for (final polity in [beninPolity1500, ileIfePolity1500]) {
+    if (polity.snapshotYear != 1500) errors.add('Polity ${polity.id} must be dated 1500');
+    for (final sourceId in polity.sourceIds) {
+      if (!historicalSources.containsKey(sourceId)) errors.add('Polity ${polity.id} references missing source $sourceId');
+    }
+    for (final claimId in polity.claimIds) {
+      if (!historicalClaims.any((claim) => claim.id == claimId)) errors.add('Polity ${polity.id} references missing claim $claimId');
+    }
+    for (final settlementId in polity.settlementIds) {
+      if (!historicalSettlements1500.any((settlement) => settlement.id == settlementId)) errors.add('Polity ${polity.id} references missing settlement $settlementId');
+    }
+  }
+  for (final relationship in historicalRelationships1500) {
+    for (final sourceId in relationship.sourceIds) {
+      if (!historicalSources.containsKey(sourceId)) errors.add('Relationship ${relationship.id} references missing source $sourceId');
+    }
+    if (relationship.validFromYear != null && relationship.validToYear != null && relationship.validFromYear! > relationship.validToYear!) {
+      errors.add('Relationship ${relationship.id} has an inverted date range');
     }
   }
   if (oyoPolity1500.snapshotYear != 1500) {
