@@ -133,25 +133,31 @@ class _WorldMapHomeScreenState extends State<WorldMapHomeScreen> {
    _stat('Stability','${sim.stability}/100',Icons.balance),
   ]),
   _section('GOVERNMENT & PALACE'),
-  _card('The Palace','Court, family, appointments, council and royal household',Icons.castle,onTap:()=>_openKingdomModule('Palace')),
-  _card('People & characters','Rulers, nobles, advisers, heroes and personal relationships',Icons.groups,onTap:()=>_openKingdomModule('People')),
-  _card('Territories & titles','${sim.empire.territories.length} governed territories · ${sim.empire.heldTitles} titles held',Icons.map,onTap:()=>_openKingdomModule('Territories')),
-  _card('Law & justice',sim.lawReviewDue?'Four-year review is due':'Next review in ${1460-(sim.day-sim.lawsLastReviewedDay)} days',Icons.gavel,onTap:sim.lawReviewDue?(){setState(sim.reviewLaws);}:()=>_openKingdomModule('Law & Justice')),
+  _kingdomGrid([
+   _kingdomChip('The Palace','Court and royal household',Icons.castle,onTap:()=>_openKingdomModule('Palace')),
+   _kingdomChip('People & characters','${sim.people.length} named people',Icons.groups,onTap:()=>_openKingdomModule('People')),
+   _kingdomChip('Territories & titles','${sim.empire.territories.length} governed territories',Icons.map,onTap:()=>_openKingdomModule('Territories')),
+   _kingdomChip('Law & justice',sim.lawReviewDue?'Four-year review due':'Review and institutions',Icons.gavel,onTap:sim.lawReviewDue?(){setState(sim.reviewLaws);}:()=>_openKingdomModule('Law & Justice')),
+  ]),
   _section('ECONOMY & DEVELOPMENT'),
-  _card('Trade caravan','Local coin, city markets, caravans and trade agreements',Icons.swap_horiz,onTap:()=>_openKingdomModule('Trade Caravan')),
-  _card('City rankings','Leading cities in trade, government, military and strategy',Icons.leaderboard,onTap:()=>_openKingdomModule('City Rankings')),
-  _card('The Forge','Technology, craftsmanship, tools and upgrades',Icons.hardware,onTap:()=>_openKingdomModule('Forge')),
-  _card('Religion & beliefs','Religions, city faiths, tolerance and conversion',Icons.temple_buddhist,onTap:()=>_openKingdomModule('Religion')),
+  _kingdomGrid([
+   _kingdomChip('Trade caravan','Markets and agreements',Icons.swap_horiz,onTap:()=>_openKingdomModule('Trade Caravan')),
+   _kingdomChip('City rankings','Compare city development',Icons.leaderboard,onTap:()=>_openKingdomModule('City Rankings')),
+   _kingdomChip('The Forge','Technology and craftsmanship',Icons.hardware,onTap:()=>_openKingdomModule('Forge')),
+   _kingdomChip('Religion & beliefs','Faith and local traditions',Icons.temple_buddhist,onTap:()=>_openKingdomModule('Religion')),
+  ]),
   _section('PEOPLE, GUILDS & THE WORLD'),
-  _card('Heroes','Discover and hire renowned specialists',Icons.military_tech,onTap:()=>_openKingdomModule('Heroes')),
-  _card('Orders','Secretive societies and membership',Icons.shield_moon,onTap:()=>_openKingdomModule('Orders')),
-  _card('The Ancient Ones','An old and influential order',Icons.auto_awesome,onTap:()=>_openKingdomModule('Ancient Ones')),
-  _card('Guild Hall','The Witch, spy network, forge, caravan and other guilds',Icons.account_balance,onTap:()=>_openKingdomModule('Guild Hall')),
-  _card('Expeditions','Send people beyond your borders',Icons.explore,onTap:()=>_openKingdomModule('Expeditions')),
-  _card('Tournaments','Meet notable people, earn recognition and receive invitations',Icons.emoji_events,onTap:()=>_openKingdomModule('Tournaments')),
-  _card('Promenade','Visit public places and improve personal relationships',Icons.directions_walk,onTap:()=>_openKingdomModule('Promenade')),
-  _card('The Witch','A fictional lorekeeper, rumours and old knowledge',Icons.auto_awesome,onTap:()=>_openKingdomModule('The Witch')),
-  _card('Claims & council meetings','Present a claim before any campaign can begin',Icons.gavel,onTap:()=>_openKingdomModule('Claims & Council')),
+  _kingdomGrid([
+   _kingdomChip('Heroes','Discover and hire specialists',Icons.military_tech,onTap:()=>_openKingdomModule('Heroes')),
+   _kingdomChip('Orders','Societies and membership',Icons.shield_moon,onTap:()=>_openKingdomModule('Orders')),
+   _kingdomChip('The Ancient Ones','An influential old order',Icons.auto_awesome,onTap:()=>_openKingdomModule('Ancient Ones')),
+   _kingdomChip('Guild Hall','Guilds and their services',Icons.account_balance,onTap:()=>_openKingdomModule('Guild Hall')),
+   _kingdomChip('Expeditions','Journeys beyond your borders',Icons.explore,onTap:()=>_openKingdomModule('Expeditions')),
+   _kingdomChip('Tournaments','Recognition and invitations',Icons.emoji_events,onTap:()=>_openKingdomModule('Tournaments')),
+   _kingdomChip('Promenade','Public places and relationships',Icons.directions_walk,onTap:()=>_openKingdomModule('Promenade')),
+   _kingdomChip('The Witch','Lore, rumours and old knowledge',Icons.auto_awesome,onTap:()=>_openKingdomModule('The Witch')),
+   _kingdomChip('Claims & council','Claims and formal meetings',Icons.gavel,onTap:()=>_openKingdomModule('Claims & Council')),
+  ]),
  ]);
 
  void _openKingdomModule(String module)=>showModalBottomSheet<void>(
@@ -165,6 +171,54 @@ class _WorldMapHomeScreenState extends State<WorldMapHomeScreen> {
    ])),
   )),
  );
+
+ void _showPersonDetails(WorldPerson person) {
+  showDialog<void>(
+   context:context,
+   builder:(dialogContext)=>Dialog(
+    backgroundColor:panel,
+    shape:RoundedRectangleBorder(borderRadius:BorderRadius.circular(20),side:BorderSide(color:gold.withValues(alpha:.35))),
+    child:ConstrainedBox(
+     constraints:const BoxConstraints(maxWidth:440,maxHeight:680),
+     child:SingleChildScrollView(padding:const EdgeInsets.all(20),child:Column(crossAxisAlignment:CrossAxisAlignment.start,mainAxisSize:MainAxisSize.min,children:[
+      Row(crossAxisAlignment:CrossAxisAlignment.start,children:[
+       CharacterPortrait(seed:person.name,size:82),
+       const SizedBox(width:14),
+       Expanded(child:Column(crossAxisAlignment:CrossAxisAlignment.start,children:[
+        Text(person.name,style:const TextStyle(fontSize:19,fontWeight:FontWeight.w900)),
+        const SizedBox(height:4),
+        Text(person.role,style:const TextStyle(color:gold,fontSize:12,fontWeight:FontWeight.w700)),
+        Text(person.rank.name.toUpperCase(),style:const TextStyle(color:muted,fontSize:9,letterSpacing:1.2)),
+       ])),
+       IconButton(onPressed:()=>Navigator.pop(dialogContext),icon:const Icon(Icons.close)),
+      ]),
+      const SizedBox(height:16),
+      _section('PERSONAL RECORD'),
+      _profileLine('Age','${person.age} years'),
+      _profileLine('Born','${person.birthYear} AD (approx.)'),
+      _profileLine('Culture',person.culture.replaceAll('_',' ').toUpperCase()),
+      _profileLine('Homeland',person.origin),
+      const SizedBox(height:12),
+      _section('BIOGRAPHY'),
+      Text(person.biography,style:const TextStyle(color:Colors.white70,height:1.5,fontSize:12)),
+      const SizedBox(height:12),
+      _section('PERSONAL TRAITS'),
+      Wrap(spacing:6,runSpacing:6,children:person.traits.map((trait)=>Container(padding:const EdgeInsets.symmetric(horizontal:10,vertical:6),decoration:BoxDecoration(color:const Color(0xFF26372F),borderRadius:BorderRadius.circular(20),border:Border.all(color:gold.withValues(alpha:.2))),child:Text(trait,style:const TextStyle(color:gold,fontSize:10)))).toList()),
+      const SizedBox(height:12),
+      _section('COURT & CHARACTER'),
+      _meter('Trust',person.stats.trust),_meter('Respect',person.stats.respect),_meter('Loyalty',person.stats.loyalty),_meter('Influence',person.stats.influence),_meter('Ambition',person.stats.ambition),_meter('Intelligence',person.stats.intelligence),_meter('Intrigue',person.stats.intrigue),_meter('Detection',person.stats.detection),_meter('Legitimacy',person.stats.legitimacy),
+      const SizedBox(height:8),
+      const Text('Procedural character profile. Historical figures will use separately researched biographies and source citations.',style:TextStyle(color:muted,fontSize:9,height:1.4)),
+     ])),
+    ),
+   ),
+  );
+ }
+
+ Widget _profileLine(String label,String value)=>Padding(padding:const EdgeInsets.only(top:5),child:Row(crossAxisAlignment:CrossAxisAlignment.start,children:[
+  SizedBox(width:82,child:Text(label,style:const TextStyle(color:muted,fontSize:11))),
+  Expanded(child:Text(value,style:const TextStyle(fontSize:11,fontWeight:FontWeight.w600))),
+ ]));
 
  List<Widget> _moduleContents(String module,BuildContext sheetContext){
   void close()=>Navigator.pop(sheetContext);
@@ -200,12 +254,17 @@ class _WorldMapHomeScreenState extends State<WorldMapHomeScreen> {
      action('Generate East Asian court character',(){setState(()=>sim.addGeneratedPerson(culture:'east_asian',role:'Visiting scholar',rank:PoliticalRank.official));close();}),
      action('Generate European court character',(){setState(()=>sim.addGeneratedPerson(culture:'european',role:'Visiting noble',rank:PoliticalRank.noble));close();}),
      action('Generate Mesoamerican court character',(){setState(()=>sim.addGeneratedPerson(culture:'mesoamerican',role:'Visiting dignitary',rank:PoliticalRank.official));close();}),
-     ...sim.people.where((p)=>!p.removedFromCourt).map((p)=>Card(color:const Color(0xFF202E28),child:Padding(padding:const EdgeInsets.all(12),child:Row(crossAxisAlignment:CrossAxisAlignment.start,children:[
-      CharacterPortrait(seed:p.name,size:62),const SizedBox(width:12),Expanded(child:Column(crossAxisAlignment:CrossAxisAlignment.start,children:[
-       Text(p.name,style:const TextStyle(fontWeight:FontWeight.bold)),Text('${p.role} · ${p.rank.name}',style:const TextStyle(color:muted,fontSize:11)),const SizedBox(height:8),
-       _meter('Trust',p.stats.trust),_meter('Respect',p.stats.respect),_meter('Loyalty',p.stats.loyalty),_meter('Influence',p.stats.influence)
-      ]))
-     ])))),
+     ...sim.people.where((p)=>!p.removedFromCourt).map((p)=>InkWell(
+      onTap:()=>_showPersonDetails(p),
+      borderRadius:BorderRadius.circular(14),
+      child:Card(color:const Color(0xFF202E28),child:Padding(padding:const EdgeInsets.all(12),child:Row(crossAxisAlignment:CrossAxisAlignment.start,children:[
+       CharacterPortrait(seed:p.name,size:62),const SizedBox(width:12),Expanded(child:Column(crossAxisAlignment:CrossAxisAlignment.start,children:[
+        Text(p.name,style:const TextStyle(fontWeight:FontWeight.bold)),Text('${p.role} · ${p.rank.name}',style:const TextStyle(color:muted,fontSize:11)),const SizedBox(height:8),
+        _meter('Trust',p.stats.trust),_meter('Respect',p.stats.respect),_meter('Loyalty',p.stats.loyalty),_meter('Influence',p.stats.influence),
+        const SizedBox(height:5),const Text('TAP TO VIEW FULL PROFILE',style:TextStyle(color:gold,fontSize:8,letterSpacing:1,fontWeight:FontWeight.bold))
+       ]))
+      ]))),
+     )),
     ];
    case 'Territories':
     return [
@@ -408,6 +467,25 @@ class _WorldMapHomeScreenState extends State<WorldMapHomeScreen> {
  Widget _stat(String a,String b,IconData i)=>SizedBox(width:MediaQuery.sizeOf(context).width/2-22,child:Card(color:panel,child:ListTile(dense:true,leading:Icon(i,color:gold),title:Text(b,style:const TextStyle(fontWeight:FontWeight.bold)),subtitle:Text(a,style:const TextStyle(color:muted,fontSize:10)))));
  Widget _gridStat(String a,String b,IconData i)=>Card(color:panel,child:ListTile(leading:Icon(i,color:gold),title:Text(b,style:const TextStyle(fontWeight:FontWeight.bold)),subtitle:Text(a,style:const TextStyle(color:muted,fontSize:11))));
  Widget _section(String s)=>Padding(padding:const EdgeInsets.fromLTRB(3,16,3,5),child:Text(s,style:const TextStyle(color:gold,fontWeight:FontWeight.bold,letterSpacing:1.2,fontSize:11)));
+ Widget _kingdomGrid(List<Widget> children)=>GridView.count(
+  crossAxisCount:2,shrinkWrap:true,physics:const NeverScrollableScrollPhysics(),
+  crossAxisSpacing:8,mainAxisSpacing:8,childAspectRatio:1.48,children:children,
+ );
+ Widget _kingdomChip(String title,String subtitle,IconData icon,{VoidCallback? onTap})=>Material(
+  color:panel,borderRadius:BorderRadius.circular(13),
+  child:InkWell(onTap:onTap,borderRadius:BorderRadius.circular(13),child:Container(
+   padding:const EdgeInsets.all(11),
+   decoration:BoxDecoration(borderRadius:BorderRadius.circular(13),border:Border.all(color:Colors.white.withValues(alpha:.07))),
+   child:Column(crossAxisAlignment:CrossAxisAlignment.start,mainAxisAlignment:MainAxisAlignment.spaceBetween,children:[
+    Row(children:[Icon(icon,color:gold,size:19),const Spacer(),const Icon(Icons.arrow_outward,color:muted,size:13)]),
+    Column(crossAxisAlignment:CrossAxisAlignment.start,children:[
+     Text(title,maxLines:1,overflow:TextOverflow.ellipsis,style:const TextStyle(fontSize:12,fontWeight:FontWeight.w800)),
+     const SizedBox(height:3),
+     Text(subtitle,maxLines:2,overflow:TextOverflow.ellipsis,style:const TextStyle(color:muted,fontSize:9,height:1.2)),
+    ])
+   ]),
+  )),
+ );
  Widget _card(String a,String b,IconData i,{VoidCallback? onTap})=>Card(color:panel,child:ListTile(onTap:onTap,leading:Icon(i,color:gold),title:Text(a),subtitle:Text(b,style:const TextStyle(color:muted,fontSize:11)),trailing:onTap==null?null:const Icon(Icons.chevron_right)));
  Widget _meter(String s,int v)=>Padding(padding:const EdgeInsets.only(bottom:5),child:Row(children:[
   SizedBox(width:68,child:Text(s,style:const TextStyle(color:muted,fontSize:10))),
