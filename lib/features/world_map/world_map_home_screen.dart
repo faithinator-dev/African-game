@@ -328,4 +328,52 @@ class _WorldMapHomeScreenState extends State<WorldMapHomeScreen> {
   NewsCategory.politics=>Icons.account_balance,NewsCategory.diplomacy=>Icons.handshake,NewsCategory.family=>Icons.family_restroom,
   NewsCategory.war=>Icons.shield,NewsCategory.economy=>Icons.store,NewsCategory.intrigue=>Icons.visibility
  };
-}
+}    case 'Palace':
+     return [
+      _hero('ROYAL HOUSEHOLD','${widget.playerRole} · ${widget.playerName}'),
+      _card('Court and council','Advisers, officials, royal family and appointments',Icons.groups),
+      _card('Family and succession','Marriages: ${sim.marriageCount} · Children: ${sim.children}',Icons.family_restroom),
+      action('Record a royal marriage',(){setState(sim.recordMarriage);close();}),
+      action('Record a pregnancy announcement',(){if(!sim.spousePregnant)setState(sim.announcePregnancy);close();},disabled:sim.spousePregnant),
+      _card('Palace service','Household service, duties, promotion and favour',Icons.workspace_premium),
+      if(!isEmperor)_card('Imperial petition',sim.empire.imperialPetitionFiled?'Your request has been submitted.':'Ask the imperial council to recognise your claim to the imperial title.',Icons.workspace_premium),
+      if(!isEmperor)action(sim.empire.imperialPetitionFiled?'Petition submitted':'Request imperial recognition',(){
+       setState(()=>sim.empire.petitionForImperialTitle());
+       if(sim.empire.imperialPetitionFiled)sim.record('Imperial petition submitted','The ruler has asked the imperial council to consider their claim to the imperial title.',NewsCategory.politics);
+       close();
+      },disabled:sim.empire.imperialPetitionFiled),
+      if(!isEmperor)action(sim.empire.goldRequestFiled?'Gold request already made':'Request gold from your ruler',(){
+       setState((){
+        final granted=sim.empire.requestGoldFromRuler();
+        if(granted)sim.treasury+=20;
+        sim.record('Request to the ruler',granted?'The ruler granted a modest treasury allowance.':'The request was declined or could not be considered.',NewsCategory.diplomacy);
+       });
+       close();
+      },disabled:sim.empire.goldRequestFiled),
+     ];
+    case 'Religion':
+     return [
+      _card('Personal faith','Current faith: ${sim.empire.playerReligion}',Icons.person),
+      const Text('Adopting a faith changes your character. City conversion changes the faith record for the entire territory and may affect public support.',style:TextStyle(color:muted,fontSize:12)),
+      ...sim.empire.religions.map((r)=>ListTile(
+       title:Text(r.name),subtitle:Text(r.family,style:const TextStyle(color:muted,fontSize:10)),
+       trailing:FilledButton(onPressed:(){
+        setState(()=>sim.empire.changePlayerReligion(r.name));
+        sim.record('Personal faith changed','${widget.playerName} adopted ${r.name}.',NewsCategory.family);
+        close();
+       },child:const Text('Adopt'))
+      )),
+      _section('CONVERT A WHOLE CITY'),
+      ...sim.empire.territories.map((t)=>ExpansionTile(
+       title:Text(t.city),subtitle:Text('Current faith: ${t.religion}',style:const TextStyle(color:muted,fontSize:10)),
+       children:sim.empire.religions.map((r)=>ListTile(
+        title:Text(r.name),subtitle:Text(r.family,style:const TextStyle(color:muted,fontSize:10)),
+        trailing:TextButton(onPressed:(){
+         setState(()=>sim.empire.updateCityFaith(t.id,r.name));
+         sim.record('Religious change in ${t.city}','The whole city now records ${r.name}. Local tolerance and public support should be monitored.',NewsCategory.politics);
+         close();
+        },child:const Text('Convert city'))
+       )).toList()
+      )),
+     ];
+
