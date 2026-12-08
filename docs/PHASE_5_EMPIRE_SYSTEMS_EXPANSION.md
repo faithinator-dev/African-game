@@ -29,6 +29,7 @@ Secondary systems open from the Kingdom dashboard instead of crowding the bottom
 - Only an accepted and resolved claim can authorise a campaign.
 - Claims expire after four in-game years.
 - A campaign peace settlement creates a 1,095-day (three-year) truce between the parties.
+- Only one unresolved or approved claim may be active for the player at a time, preventing simultaneous conquest claims.
 - A claim may be prepared and heard during a truce, but the campaign cannot launch until the truce expires.
 - Expired truces stop blocking campaigns automatically.
 
@@ -57,6 +58,8 @@ Secondary systems open from the Kingdom dashboard instead of crowding the bottom
 - The starter registry includes African, Abrahamic, Dharmic, Iranian, East Asian, Mesoamerican and Andean religious traditions.
 - The player can change personal faith independently of converting a whole selected territory. Conversion currently updates a whole selected territory, adjusts follower records and may affect public support according to tolerance. Public unrest, conversion spread and historical religious institutions require deeper simulation.
 - The name registry contains fictional NPC name pools grouped by broad cultural context. It is not a list of historical people. Historical people must be added only with sourced names, dates, offices and confidence labels.
+
+- Non-emperor characters can petition the imperial council for recognition and request financial support from their superior ruler.
 
 ## Kingdom modules
 
