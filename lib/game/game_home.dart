@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import '../features/world_map/africa_atlas_screen.dart';
 import 'game_engine.dart';
 
