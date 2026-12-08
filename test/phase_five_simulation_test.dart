@@ -126,7 +126,7 @@ void main() {
    expect(state.buildGranary(),isTrue);
    expect(state.granaryBuilt,isTrue);
    expect(state.developmentProjectsCompleted,1);
-   expect(state.treasury,lessThan(initialTreasury));
+   expect(state.treasury,initialTreasury-65+state.empire.totalCoinYield*30);
    expect(state.food,greaterThan(90));
    expect(state.day,initialDay+30);
    expect(state.buildGranary(),isFalse);
