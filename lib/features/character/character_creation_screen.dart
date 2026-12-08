@@ -4,8 +4,8 @@ import '../../ui/app_theme.dart';
 import '../../widgets/character_portrait.dart';
 
 class CharacterCreationScreen extends StatefulWidget {
-  const CharacterCreationScreen({super.key, this.startingPolity = 'Oyo polity'});
-  final String startingPolity;
+  const CharacterCreationScreen({super.key, this.startingPolity = 'Oyo polity', this.startingRulerTitle = 'Ruler'});
+  final String startingPolity, startingRulerTitle;
   @override
   State<CharacterCreationScreen> createState() =>
       _CharacterCreationScreenState();
@@ -128,7 +128,7 @@ class _CharacterCreationScreenState extends State<CharacterCreationScreen> {
                         : nameController.text.trim();
                     Navigator.of(context).pushAndRemoveUntil(
                         MaterialPageRoute(
-                            builder: (_) => WorldMapHomeScreen(playerName: name, startingPolity: widget.startingPolity, playerRole: position)),
+                            builder: (_) => WorldMapHomeScreen(playerName: name, startingPolity: widget.startingPolity, playerRole: position, startingRulerTitle: widget.startingRulerTitle)),
                         (route) => false);
                   },
                   child: const Row(
