@@ -44,6 +44,29 @@ void main() {
    expect(state.throneClaims,hasLength(1));
    expect(state.throneClaims.first.claimant,'Provincial King');
   });
+  test('covert plot can succeed as an abstract political removal', () {
+   final state=PhaseFiveState();
+   state.empire.joinGuild(GuildKind.spyNetwork);
+   expect(state.startCovertPlot('Provincial King'),isTrue);
+   final plot=state.covertPlots.single;
+   expect(state.hireCovertAgent(plot.id),isTrue);
+   expect(state.resolveCovertPlot(plot.id),isTrue);
+   expect(plot.succeeded,isTrue);
+   expect(state.people.firstWhere((p)=>p.name=='Provincial King').removedFromCourt,isTrue);
+  });
+  test('failed covert plot can expose sponsor and damage relationship', () {
+   final state=PhaseFiveState();
+   state.playerIntrigue=20;
+   state.empire.joinGuild(GuildKind.spyNetwork);
+   state.startCovertPlot('Provincial King');
+   final plot=state.covertPlots.single;
+   state.hireCovertAgent(plot.id);
+   expect(state.resolveCovertPlot(plot.id),isFalse);
+   expect(plot.sponsorExposed,isTrue);
+   final target=state.people.firstWhere((p)=>p.name=='Provincial King');
+   expect(target.stats.trust,22);
+   expect(target.stats.loyalty,23);
+  });
   test('low loyalty subordinate ruler can trigger an internal conflict and settle it', () {
    final state=PhaseFiveState();
    expect(state.startInternalConflict(),isTrue);
