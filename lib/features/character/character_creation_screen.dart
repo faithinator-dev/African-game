@@ -1,11 +1,11 @@
 import 'package:flutter/material.dart';
-import '../world_map/world_map_home_screen.dart';
 import '../../ui/app_theme.dart';
 import '../../widgets/character_portrait.dart';
 
 class CharacterCreationScreen extends StatefulWidget {
-  const CharacterCreationScreen({super.key, this.startingPolity = 'Oyo polity', this.startingRulerTitle = 'Ruler'});
+  const CharacterCreationScreen({super.key, this.startingPolity = 'Oyo polity', this.startingRulerTitle = 'Ruler', this.onStartGame});
   final String startingPolity, startingRulerTitle;
+  final void Function(BuildContext context,String name,String role,String polity,String rulerTitle)? onStartGame;
   @override
   State<CharacterCreationScreen> createState() =>
       _CharacterCreationScreenState();
@@ -126,10 +126,7 @@ class _CharacterCreationScreenState extends State<CharacterCreationScreen> {
                     final name = nameController.text.trim().isEmpty
                         ? 'Aderonke'
                         : nameController.text.trim();
-                    Navigator.of(context).pushAndRemoveUntil(
-                        MaterialPageRoute(
-                            builder: (_) => WorldMapHomeScreen(playerName: name, startingPolity: widget.startingPolity, playerRole: position, startingRulerTitle: widget.startingRulerTitle)),
-                        (route) => false);
+                    widget.onStartGame?.call(context,name,position,widget.startingPolity,widget.startingRulerTitle);
                   },
                   child: const Row(
                       mainAxisAlignment: MainAxisAlignment.center,
