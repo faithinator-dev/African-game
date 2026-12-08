@@ -77,13 +77,30 @@ This roadmap prioritises proving the map, historical data pipeline, offline camp
 
 **Exit criteria:** a player can start, advance, save, close, and resume a small offline campaign.
 
-## Phase 4 — First playable simulation
+## Phase 4 — Historical Time and Political Geography
+
+**Goals**
+- Add a reusable historical timeline and explicit snapshot coverage.
+- Version territory geometry by polity and historical validity.
+- Connect political geography, ruler tenures and settlements to selected dates.
+- Expand map navigation to a world-scale canvas without overstating data coverage.
+
+**Deliverables**
+- Year scrubber and unsupported-snapshot state
+- Date-bounded historical geometry records
+- Global pan/zoom map navigation
+- 1500 AD African starter snapshot with confidence and provenance
+- Validation tests for date coverage and geometry validity
+
+**Exit criteria:** the map never silently reuses a historical snapshot for an unsupported year, and every displayed territory geometry has an explicit validity interval and uncertainty note.
+
+## Phase 5 — First playable simulation
 
 **Goals**
 - Implement basic government and institutional decisions.
 - Add settlement economy and population summaries.
 - Add basic diplomacy and relationships.
-- Implement the first autonomous non-player polity and settlement decisions.
+- Implement autonomous non-player polity and settlement decisions.
 
 **Deliverables**
 - Political decision loop
@@ -94,7 +111,7 @@ This roadmap prioritises proving the map, historical data pipeline, offline camp
 
 **Exit criteria:** at least two non-player actors can make independent, valid decisions with persistent consequences while the player does something else.
 
-## Phase 5 — Oyo showcase campaign
+## Phase 6 — Oyo showcase campaign
 
 **Goals**
 - Research and implement one selected Oyo period deeply.
@@ -111,23 +128,23 @@ This roadmap prioritises proving the map, historical data pipeline, offline camp
 
 **Exit criteria:** the Oyo scenario demonstrates the game's distinctive institutional and living-world systems without pretending to represent every period of Oyo history.
 
-## Phase 6 — Wider continental simulation
+## Phase 7 — Global historical expansion
 
 **Goals**
-- Expand historical coverage across African regions and periods.
-- Add regional trade systems and broader diplomacy.
+- Expand beyond Africa with researched polities, rulers, settlements and territories.
+- Add region-specific political and social models.
+- Add cross-regional trade and diplomacy.
 - Improve hierarchical simulation and performance.
-- Add more political forms and settlement models.
 
 **Deliverables**
-- Additional researched scenarios and regions
+- Researched regional datasets across Europe, Asia, the Americas and Oceania
 - Trade-network simulation
 - Regional intelligence summaries
 - Expanded polity and institution templates
 
-**Exit criteria:** the game can support multiple distinct societies without forcing them into one government or economy template.
+**Exit criteria:** the world map supports multiple distinct societies without forcing them into one government or economy template.
 
-## Phase 7 — Advanced systems and narrative
+## Phase 8 — Advanced systems and narrative
 
 **Goals**
 - Expand culture, religion, knowledge, migration, succession, and long-term social change.
@@ -143,7 +160,7 @@ This roadmap prioritises proving the map, historical data pipeline, offline camp
 
 **Exit criteria:** major systems interact coherently and narrative presentation remains faithful to simulation state.
 
-## Phase 8 — Optimisation and release preparation
+## Phase 9 — Optimisation and release preparation
 
 **Goals**
 - Profile on target Android devices.
@@ -167,7 +184,7 @@ This roadmap prioritises proving the map, historical data pipeline, offline camp
 
 The first vertical slice should be deliberately small but prove the whole concept:
 
-1. Africa map with pan/zoom and a small, sourced set of time-aware locations.
+1. World-scale map canvas with pan/zoom and a small, sourced 1500 AD African starter layer.
 2. One selected historical start scenario.
 3. Player character and a small set of historically grounded institutions.
 4. A few meaningful text decisions.
@@ -177,7 +194,7 @@ The first vertical slice should be deliberately small but prove the whole concep
 8. Time progression, chronicle, and offline save/load.
 9. Clear distinction between historical records and generated campaign outcomes.
 
-The first slice is not a full Africa simulation. It is an architectural proof that can be expanded safely.
+The first slice is not a full global simulation. It is an architectural proof that can be expanded safely.
 
 ## Quality gates
 
