@@ -46,9 +46,9 @@ class WorldNews {
  final int day; final String title,detail; final NewsCategory category;
 }
 class PhaseFiveState {
- PhaseFiveState({this.day=1,this.speed=1,this.lawsLastReviewedDay=1,this.playerName='New Ruler',this.startingPolity='Oyo polity'});
+ PhaseFiveState({this.day=1,this.speed=1,this.lawsLastReviewedDay=1,this.playerName='New Ruler',this.startingPolity='Oyo polity',this.playerRole='Ruler'});
  int day,speed,lawsLastReviewedDay;
- final String playerName,startingPolity;
+ final String playerName,startingPolity,playerRole;
  int activeTradeAgreements=0,activeMilitaryPacts=0;
  int treasury=120,food=90,knowledge=12,stability=68;
  final Map<String,int> technologyLevels={'Agriculture':0,'Construction':0,'Metallurgy & Craft':0,'Commerce':0,'Education & Knowledge':0,'Military Organisation':0};
@@ -75,6 +75,7 @@ class PhaseFiveState {
  void advanceDay(){
   day++;
   if(lawReviewDue && day-lawsLastReviewedDay==1460){lastLawReminderDay=day;news.insert(0,WorldNews(day,'Four-year law review due','The council calendar calls for a review of laws and institutions.',NewsCategory.politics));}
+  if(day%30==0){final claimant=people.firstWhere((p)=>p.rank==PoliticalRank.king);if(claimant.stats.loyalty<45 && claimant.stats.ambition>=65 && claimant.stats.influence>=70 && claimant.stats.legitimacy>=60 && !throneClaims.any((claim)=>claim.claimant==claimant.name)){raiseThroneClaim(claimant.name,'ambition amid declining royal loyalty',claimant.stats.influence);}}
   if(spousePregnant && pregnancyStartDay!=null && day-pregnancyStartDay! >=280){spousePregnant=false;pregnancyStartDay=null;children++;news.insert(0,WorldNews(day,'A child is born','A new member joins the household and may later enter the succession record.',NewsCategory.family));}
  }
  bool upgradeTechnology(String branch){if(!technologyLevels.containsKey(branch)||knowledge<5)return false;knowledge-=5;technologyLevels[branch]=technologyLevels[branch]!+1;record('Technology improved','$branch advanced to level ${technologyLevels[branch]}.',NewsCategory.economy);return true;}
