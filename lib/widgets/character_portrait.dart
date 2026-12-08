@@ -30,7 +30,7 @@ class CharacterPortrait extends StatelessWidget {
     width:size,height:size,
     alignment:Alignment.center,
     decoration:const BoxDecoration(gradient:LinearGradient(colors:[Color(0xFF35483A),Color(0xFF17221D)])),
-    child:Text(seed.trim().isEmpty?'?':seed.trim().characters.first.toUpperCase(),
+    child:Text(seed.trim().isEmpty?'?':seed.trim().substring(0,1).toUpperCase(),
       style:TextStyle(color:const Color(0xFFD8B56D),fontSize:size*.38,fontWeight:FontWeight.w800)),
   );
 }
