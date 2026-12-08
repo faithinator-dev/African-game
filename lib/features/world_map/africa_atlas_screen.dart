@@ -68,6 +68,16 @@ class _AfricaAtlasScreenState extends State<AfricaAtlasScreen> {
               children: [
                 Row(
                   children: [
+                    IconButton(
+                      tooltip: 'Back to main menu',
+                      onPressed: () {
+                        if (Navigator.of(context).canPop()) {
+                          Navigator.of(context).pop();
+                        }
+                      },
+                      icon: const Icon(Icons.arrow_back,
+                          color: EmpireColors.ivory),
+                    ),
                     const Expanded(
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
