@@ -23,6 +23,25 @@ void main() {
       expect(historicalClaims.singleWhere((c) => c.id == 'oyo-empire-later-rise').validFromYear, 1600);
     });
 
+    test('regional 1500 records include Benin and Ile-Ife without invented borders', () {
+      expect(beninPolity1500.snapshotYear, 1500);
+      expect(beninPolity1500.rulerName, 'Ozolua');
+      expect(beninPolity1500.territoryGeoJsonAsset, isNull);
+      expect(ileIfePolity1500.statusNote, contains('does not imply Oyo sovereignty'));
+    });
+
+    test('Nupe origin tradition remains explicitly contested', () {
+      final claim = historicalClaims.singleWhere((c) => c.id == 'nupe-tsoede-tradition-contested');
+      expect(claim.confidence, EvidenceConfidence.disputed);
+      expect(claim.dateNote, contains('contested tradition'));
+    });
+
+    test('regional relationships carry provenance and time limits', () {
+      expect(historicalRelationships1500, isNotEmpty);
+      expect(historicalRelationships1500.every((r) => r.sourceIds.isNotEmpty), isTrue);
+      expect(historicalRelationships1500.any((r) => r.id == 'oyo-nupe-frontier-contact'), isTrue);
+    });
+
     test('settlement coordinates are within valid geographic ranges', () {
       for (final settlement in historicalSettlements1500) {
         expect(settlement.latitude, inInclusiveRange(-90, 90));
