@@ -125,7 +125,7 @@ class AiRealmState {
 List<AiRealmState> createInitialAiRealms(String playerRealm)=>historicalStates1500.where((state){final selected=playerRealm.trim().toLowerCase();return state.id!=selected&&state.name.toLowerCase()!=selected&&!(selected=='oyo polity'&&state.id=='oyo')&&state.id!='haudenosaunee';}).map((state){final seed=state.id.codeUnits.fold<int>(0,(sum,unit)=>sum+unit);return AiRealmState(id:state.id,name:state.name,region:state.region,capital:state.capital,ruler:'${state.rulerTitle} of ${state.name}',rulerTitle:state.rulerTitle,treasury:90+seed%90,stability:45+seed%35,food:45+seed%50,military:35+seed%50,ambition:35+seed%60);}).toList();
 
 class PhaseFiveState {
- PhaseFiveState({this.day=1,this.speed=0,this.lawsLastReviewedDay=1,this.playerName='New Ruler',this.startingPolity='Oyo polity',this.playerRole='Ruler',this.playerBackground='Administrative household',this.playerAmbition='Earn trust through service',this.enableStewardshipCampaign=false}) : empire=EmpireSystems(playerRealm:startingPolity,playerRole:playerRole,playerName:playerName) { aiRealms.addAll(createInitialAiRealms(startingPolity)); _applyStartingBackground(); }
+ PhaseFiveState({this.day=1,this.speed=0,this.lawsLastReviewedDay=1,this.playerName='New Ruler',this.startingPolity='Oyo polity',this.playerRole='Ruler',this.playerBackground='Administrative household',this.playerAmbition='Earn trust through service',this.enableStewardshipCampaign=false}) : empire=EmpireSystems(playerRealm:startingPolity,playerRole:playerRole,playerName:playerName) { aiRealms.addAll(createInitialAiRealms(startingPolity)); _applyStartingBackground(); if(isBeninCampaign){_configureBeninStart();} }
  int day,speed,lawsLastReviewedDay;
  final String playerName,startingPolity,playerRole,playerBackground,playerAmbition;
  final bool enableStewardshipCampaign;
@@ -134,7 +134,12 @@ class PhaseFiveState {
  int get stableAiRealms=>aiRealms.where((realm)=>realm.isStable).length;
  int activeTradeAgreements=0,activeMilitaryPacts=0;
  int treasury=120,food=90,knowledge=12,stability=68;
- static const int campaignDeadlineDay=1096;
+ int get campaignDeadlineDay=>isBeninCampaign?1461:1096;
+ bool get isBeninCampaign=>startingPolity.toLowerCase().contains('benin');
+ int beninCraftCommissionsCompleted=0;
+ bool beninGuildCompactEstablished=false,beninTradeCharterEstablished=false,beninCourtQuestionPending=false,beninCourtQuestionResolved=false;
+ int beninCourtConfidence=58;
+
  CampaignOutcome campaignOutcome=CampaignOutcome.active;
  String? campaignOutcomeReason;
  int developmentProjectsCompleted=0,foodProductionBonus=2,starvationMonths=0;
@@ -142,7 +147,17 @@ class PhaseFiveState {
  bool provinceCrisisPending=false,provinceCrisisResolved=false,publicFestivalHeld=false;
  int get daysRemaining=>(campaignDeadlineDay-day).clamp(0,campaignDeadlineDay);
  int get completedObjectives=>campaignObjectives.where((o)=>o.completed).length;
- List<CampaignObjective> get campaignObjectives=>[
+ List<CampaignObjective> get campaignObjectives=>isBeninCampaign?[
+  CampaignObjective(id:'benin-court',title:'Secure the royal court',description:'Resolve the court confidence question and maintain its support',progress:beninCourtQuestionResolved?1:0,target:1,completed:beninCourtQuestionResolved),
+  CampaignObjective(id:'benin-guild',title:'Formalise the craft guild compact',description:'Establish a working compact with specialist palace and city guilds',progress:beninGuildCompactEstablished?1:0,target:1,completed:beninGuildCompactEstablished),
+  CampaignObjective(id:'benin-craft',title:'Patronise royal craft production',description:'Complete two royal craft commissions',progress:beninCraftCommissionsCompleted.clamp(0,2),target:2,completed:beninCraftCommissionsCompleted>=2),
+  CampaignObjective(id:'benin-trade',title:'Strengthen external exchange',description:'Secure a formal trade treaty with an independent court',progress:activeTradeAgreements.clamp(0,1),target:1,completed:activeTradeAgreements>=1),
+  CampaignObjective(id:'benin-charter',title:'Organise the city markets',description:'Establish a royal market and trade charter',progress:beninTradeCharterEstablished?1:0,target:1,completed:beninTradeCharterEstablished),
+  CampaignObjective(id:'benin-support',title:'Maintain public confidence',description:'Raise average public support to 65%',progress:empire.publicSupport.clamp(0,65),target:65,completed:empire.publicSupport>=65),
+  CampaignObjective(id:'benin-stability',title:'Preserve royal stability',description:'Maintain realm stability at 72 or higher',progress:stability.clamp(0,72),target:72,completed:stability>=72),
+  CampaignObjective(id:'benin-treasury',title:'Secure royal finances',description:'Hold at least 300 coin in the royal treasury',progress:treasury.clamp(0,300),target:300,completed:treasury>=300),
+ ]:[
+
   CampaignObjective(id:'support',title:'Earn public confidence',description:'Raise average public support to 70%',progress:empire.publicSupport.clamp(0,70),target:70,completed:empire.publicSupport>=70),
   CampaignObjective(id:'stability',title:'Secure the realm',description:'Raise realm stability to 75',progress:stability.clamp(0,75),target:75,completed:stability>=75),
   CampaignObjective(id:'treasury',title:'Strengthen the treasury',description:'Hold at least 250 coin',progress:treasury.clamp(0,250),target:250,completed:treasury>=250),
@@ -186,6 +201,7 @@ class PhaseFiveState {
   if(day%30==0){
    _advanceIndependentRealms();
    treasury+=empire.totalCoinYield*30;
+   if(isBeninCampaign){treasury+=(beninGuildCompactEstablished?12:4)+(beninTradeCharterEstablished?14:0);if(beninCourtConfidence<35)stability=(stability-2).clamp(0,100);}
    food=(food-6+foodProductionBonus).clamp(0,999).toInt();
    final subordinate=people.where((p)=>p.rank==PoliticalRank.king&&!p.removedFromCourt).firstOrNull;
    if(subordinate!=null){if(stability>=65&&empire.publicSupport>=60){subordinate.stats.loyalty=(subordinate.stats.loyalty+1).clamp(0,100);}else{subordinate.stats.loyalty=(subordinate.stats.loyalty-1).clamp(0,100);}}
@@ -194,7 +210,8 @@ class PhaseFiveState {
    if(provinceCrisisPending){stability=(stability-1).clamp(0,100);record('Provincial pressure continues','The provincial delegation is still waiting for the court to answer its request.',NewsCategory.politics);}
    if(enableStewardshipCampaign&&starvationMonths>=3){_finishCampaign(CampaignOutcome.defeat,'The realm could not recover from prolonged food shortages.');}
   }
-  if(day==30){
+  if(isBeninCampaign&&day==120&&!beninCourtQuestionResolved&&!beninCourtQuestionPending){beninCourtQuestionPending=true;record('Royal court confidence question','Senior court voices request a formal hearing on the balance between palace administration, specialist guild responsibilities and city exchange. The Oba must decide how the court will work together.',NewsCategory.politics);}
+  if(day==30&&!isBeninCampaign){
    final claimant=people.where((p)=>p.rank==PoliticalRank.king&&!p.removedFromCourt).firstOrNull;
    if(claimant!=null&&claimant.stats.loyalty<45&&claimant.stats.ambition>=65&&claimant.stats.influence>=70&&claimant.stats.legitimacy>=60&&!throneClaims.any((claim)=>claim.claimant==claimant.name)){raiseThroneClaim(claimant.name,'ambition amid declining royal loyalty',claimant.stats.influence);}
   }
@@ -235,6 +252,23 @@ class PhaseFiveState {
   }else{realm.playerTrust=(realm.playerTrust-3).clamp(0,100);realm.playerGrievance=(realm.playerGrievance+5).clamp(0,100);record('Foreign proposal declined','Your court declined ${realm.name}’s diplomatic proposal. Relations have cooled slightly.',NewsCategory.diplomacy);}
   return true;
  }
+ void _configureBeninStart(){
+  treasury=155;food=105;knowledge=16;stability=72;
+  beninCourtConfidence=62;
+  empire.playerReligion='Edo traditional religion';
+  empire.territories.clear();
+  empire.territories.addAll([
+   RulingTerritory(id:'benin-city-core',name:'Benin City · Royal and civic core',city:'Benin City',region:'Edo country',ruler:playerName,rulerTitle:'Oba',ownerRealm:startingPolity,isImperialHolding:true,population:42000,prosperity:66,publicSupport:64,barracks:2,trade:68,governance:72,military:55,strategy:58,religion:'Edo traditional religion',coinName:'Royal market dues',lat:6.34,lon:5.62),
+   RulingTerritory(id:'benin-market-quarter',name:'City market quarter · simulation district',city:'Benin City market quarter',region:'Edo country',ruler:'Market representatives',rulerTitle:'Civic delegation',ownerRealm:startingPolity,population:18000,prosperity:58,publicSupport:59,barracks:0,trade:74,governance:54,military:20,strategy:35,religion:'Edo traditional religion',coinName:'Market dues',lat:6.35,lon:5.63),
+  ]);
+  people.clear();
+  people.addAll([
+   WorldPerson(name:'Ozolua',role:'Oba of Benin · historical campaign ruler',rank:PoliticalRank.king,culture:'edo',origin:'Kingdom of Benin',age:45,birthYear:1455,biography:'Historical ruler associated with Benin around 1500. His exact end date is disputed: museum chronologies often place Esigie’s succession around 1504, while a peer-reviewed study argues for c.1516.',traits:['Royal authority','Experienced ruler','Historical chronology disputed'],stats:CharacterStats(trust:68,respect:78,loyalty:80,influence:94,ambition:70,legitimacy:88,intelligence:68)),
+   WorldPerson(name:WorldNameRegistry.fullNameFor('edo',701),role:'Royal household adviser · procedural character',rank:PoliticalRank.official,culture:'edo',origin:'Benin City',age:51,birthYear:1449,biography:'A procedurally generated court adviser representing the kind of administrative voice needed in the simulation; not a documented historical individual.',traits:['Court experience','Measured counsel','Local connections'],stats:CharacterStats(trust:68,loyalty:72,influence:66,intelligence:70)),
+   WorldPerson(name:WorldNameRegistry.fullNameFor('edo',702),role:'Palace craft guild liaison · procedural character',rank:PoliticalRank.official,culture:'edo',origin:'Benin City',age:42,birthYear:1458,biography:'A procedurally generated representative used to model specialist guild interests. The profile is fictional and does not claim a named historical guild officer.',traits:['Craft knowledge','Guild connections','Practical negotiator'],stats:CharacterStats(trust:61,loyalty:65,influence:72,intelligence:62)),
+   WorldPerson(name:WorldNameRegistry.fullNameFor('edo',703),role:'City market representative · procedural character',rank:PoliticalRank.subject,culture:'edo',origin:'Benin City',age:38,birthYear:1462,biography:'A procedurally generated civic representative who models market concerns in the campaign; not a documented historical individual.',traits:['Commercial experience','Community ties','Independent voice'],stats:CharacterStats(trust:58,loyalty:60,influence:59,intelligence:64)),
+  ]);
+ }
  void _applyStartingBackground(){
   switch(playerBackground){
    case 'Merchant family':treasury+=25;for(final t in empire.territories){t.trade=(t.trade+5).clamp(0,100);}break;
@@ -259,8 +293,45 @@ class PhaseFiveState {
   if(!enableStewardshipCampaign)return;
   if(campaignOutcome!=CampaignOutcome.active)return;
   if(stability<=0){_finishCampaign(CampaignOutcome.defeat,'Realm stability collapsed and the court lost the ability to govern.');return;}
-  if(campaignObjectives.every((o)=>o.completed)){_finishCampaign(CampaignOutcome.victory,'You secured public confidence, strengthened the court, invested in the realm, opened trade and settled the provincial question.');return;}
+  if(campaignObjectives.every((o)=>o.completed)){_finishCampaign(CampaignOutcome.victory,isBeninCampaign?'You secured the royal court, established guild and market institutions, patronised craft production, strengthened external exchange and preserved the treasury.':'You secured public confidence, strengthened the court, invested in the realm, opened trade and settled the provincial question.');return;}
   if(day>=campaignDeadlineDay){_finishCampaign(CampaignOutcome.defeat,'The three-year stewardship deadline passed before all campaign objectives were completed.');}
+ }
+ bool resolveBeninCourtQuestion({required bool recogniseGuildVoice}){
+  if(!isBeninCampaign||!beninCourtQuestionPending||beninCourtQuestionResolved)return false;
+  final guild=people.where((p)=>p.role.contains('guild liaison')).firstOrNull;
+  final market=people.where((p)=>p.role.contains('market representative')).firstOrNull;
+  if(recogniseGuildVoice){
+   if(treasury<25)return false;
+   treasury-=25;beninCourtConfidence=(beninCourtConfidence+14).clamp(0,100);stability=(stability+5).clamp(0,100);_adjustPublicSupport(3);
+   if(guild!=null)guild.stats.loyalty=(guild.stats.loyalty+10).clamp(0,100);
+   if(market!=null)market.stats.trust=(market.stats.trust+8).clamp(0,100);
+   record('Court compact affirmed','The Oba authorised a consultative arrangement for guild and market voices. Court confidence improved; the decision is a campaign simulation, not a claim about a documented 1500 constitutional reform.',NewsCategory.politics);
+  }else{
+   beninCourtConfidence=(beninCourtConfidence-12).clamp(0,100);stability=(stability-5).clamp(0,100);_adjustPublicSupport(-2);
+   if(guild!=null)guild.stats.loyalty=(guild.stats.loyalty-8).clamp(0,100);
+   if(market!=null)market.stats.trust=(market.stats.trust-6).clamp(0,100);
+   record('Court authority retained','The Oba retained a narrower palace-led process. Royal authority remains clear, but guild and market confidence has weakened.',NewsCategory.politics);
+  }
+  beninCourtQuestionPending=false;beninCourtQuestionResolved=true;_evaluateCampaign();return true;
+ }
+ bool establishBeninGuildCompact(){
+  if(!isBeninCampaign||beninGuildCompactEstablished||!_canSpend(70))return false;
+  treasury-=70;beninGuildCompactEstablished=true;knowledge+=4;stability=(stability+3).clamp(0,100);
+  record('Guild compact established','The palace formalised a working compact with specialist craft guild traditions. Guild service, commissions and recurring royal dues now contribute to the city economy.',NewsCategory.economy);
+  advanceDays(30);return true;
+ }
+ bool commissionBeninCraftwork(){
+  if(!isBeninCampaign||!beninGuildCompactEstablished||beninCraftCommissionsCompleted>=2||!_canSpend(45))return false;
+  treasury-=45;beninCraftCommissionsCompleted++;knowledge+=2;beninCourtConfidence=(beninCourtConfidence+3).clamp(0,100);
+  record('Royal craft commission completed','A palace-sponsored craft commission has been completed through specialist guild production. The work increases court prestige and skilled production capacity.',NewsCategory.economy);
+  advanceDays(30);return true;
+ }
+ bool establishBeninTradeCharter(){
+  if(!isBeninCampaign||beninTradeCharterEstablished||!_canSpend(65))return false;
+  treasury-=65;beninTradeCharterEstablished=true;knowledge+=3;
+  for(final t in empire.territories){t.trade=(t.trade+10).clamp(0,100);t.prosperity=(t.prosperity+4).clamp(0,100);}
+  record('Royal market charter issued','The court standardised market dues and commercial privileges in the city simulation. Recurring market income improves the royal treasury.',NewsCategory.economy);
+  advanceDays(30);return true;
  }
  bool _canSpend(int amount)=>campaignOutcome==CampaignOutcome.active&&treasury>=amount;
  bool buildGranary(){
@@ -367,6 +438,7 @@ class PhaseFiveState {
   'treasury':treasury,'food':food,'knowledge':knowledge,'stability':stability,
   'activeTradeAgreements':activeTradeAgreements,'activeMilitaryPacts':activeMilitaryPacts,
   'campaignOutcome':campaignOutcome.name,'campaignOutcomeReason':campaignOutcomeReason,
+  'beninCraftCommissionsCompleted':beninCraftCommissionsCompleted,'beninGuildCompactEstablished':beninGuildCompactEstablished,'beninTradeCharterEstablished':beninTradeCharterEstablished,'beninCourtQuestionPending':beninCourtQuestionPending,'beninCourtQuestionResolved':beninCourtQuestionResolved,'beninCourtConfidence':beninCourtConfidence,
   'developmentProjectsCompleted':developmentProjectsCompleted,'foodProductionBonus':foodProductionBonus,
   'starvationMonths':starvationMonths,'granaryBuilt':granaryBuilt,
   'marketCharterEstablished':marketCharterEstablished,'roadNetworkBuilt':roadNetworkBuilt,
@@ -421,6 +493,7 @@ class PhaseFiveState {
   state.activeTradeAgreements=n(data['activeTradeAgreements']);state.activeMilitaryPacts=n(data['activeMilitaryPacts']);
   state.campaignOutcome=en(CampaignOutcome.values,data['campaignOutcome'],CampaignOutcome.active);
   state.campaignOutcomeReason=data['campaignOutcomeReason'] is String? data['campaignOutcomeReason'] as String : null;
+  state.beninCraftCommissionsCompleted=n(data['beninCraftCommissionsCompleted']);state.beninGuildCompactEstablished=b(data['beninGuildCompactEstablished']);state.beninTradeCharterEstablished=b(data['beninTradeCharterEstablished']);state.beninCourtQuestionPending=b(data['beninCourtQuestionPending']);state.beninCourtQuestionResolved=b(data['beninCourtQuestionResolved']);state.beninCourtConfidence=n(data['beninCourtConfidence'],58);
   state.developmentProjectsCompleted=n(data['developmentProjectsCompleted']);
   state.foodProductionBonus=n(data['foodProductionBonus'],2);state.starvationMonths=n(data['starvationMonths']);
   state.granaryBuilt=b(data['granaryBuilt']);state.marketCharterEstablished=b(data['marketCharterEstablished']);
