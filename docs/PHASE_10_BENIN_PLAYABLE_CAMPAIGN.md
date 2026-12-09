@@ -42,7 +42,7 @@ This is explicitly an invented campaign dilemma built around historically attest
 1. Establish the guild compact (70 coin).
 2. Complete up to two royal craft commissions (45 coin each; requires the compact).
 3. Issue the royal market charter (65 coin).
-4. Negotiate an external trade accord (50 coin).
+4. Secure a one-year Portuguese court trade treaty (30 coin), using the existing independent-realm diplomacy and bilateral trust system. The treaty is an alternate-history outcome.
 5. Guild and market systems add recurring income; craft commissions improve knowledge and court confidence.
 
 All prices, income amounts and progression effects are game-balance values, not historical monetary estimates.
@@ -53,7 +53,7 @@ The player must complete all eight objectives within 1,461 campaign days:
 1. Resolve the royal court confidence question.
 2. Establish the craft guild compact.
 3. Complete two royal craft commissions.
-4. Secure one external trade treaty.
+4. Secure a one-year trade treaty with the Portuguese monarchy through the independent-court diplomacy system. This is an alternate-history player outcome.
 5. Establish the city market charter.
 6. Reach 65% public support.
 7. Maintain stability at 72 or higher.
