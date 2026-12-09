@@ -384,5 +384,51 @@ void main() {
    expect(state.children,1);
    expect(state.spousePregnant,isFalse);
   });
+
+  test('Benin campaign starts with its own ruler, court, city economy and objectives', () {
+   final state=PhaseFiveState(playerName:'Ozolua',startingPolity:'Kingdom of Benin',playerRole:'Oba',enableStewardshipCampaign:true);
+   expect(state.isBeninCampaign,isTrue);
+   expect(state.people.first.name,'Ozolua');
+   expect(state.people.first.role,contains('Oba of Benin'));
+   expect(state.people.length,4);
+   expect(state.people.skip(1).every((p)=>p.biography.contains('procedurally generated')),isTrue);
+   expect(state.empire.territories.map((t)=>t.id),contains('benin-city-core'));
+   expect(state.empire.territories.any((t)=>t.id=='oyo-capital'),isFalse);
+   expect(state.campaignObjectives.map((o)=>o.id),containsAll(['benin-guild','benin-craft','benin-trade','benin-charter','benin-court']));
+   expect(state.campaignObjectives.any((o)=>o.id=='province'),isFalse);
+   expect(state.campaignDeadlineDay,1461);
+   expect(state.aiRealms.any((r)=>r.id=='benin'),isFalse);
+  });
+  test('Benin court decision, guild compact and craft commissions have costs and consequences', () {
+   final state=PhaseFiveState(playerName:'Ozolua',startingPolity:'Kingdom of Benin',playerRole:'Oba',enableStewardshipCampaign:true);
+   for(var i=0;i<120;i++){state.advanceDay();}
+   expect(state.beninCourtQuestionPending,isTrue);
+   expect(state.resolveBeninCourtQuestion(recogniseGuildVoice:true),isTrue);
+   expect(state.beninCourtQuestionResolved,isTrue);
+   final before=state.treasury;
+   expect(state.establishBeninGuildCompact(),isTrue);
+   expect(state.treasury,before-70);
+   expect(state.commissionBeninCraftwork(),isTrue);
+   expect(state.commissionBeninCraftwork(),isTrue);
+   expect(state.commissionBeninCraftwork(),isFalse);
+   expect(state.beninCraftCommissionsCompleted,2);
+   expect(state.beninGuildCompactEstablished,isTrue);
+   expect(state.beninTradeCharterEstablished,isFalse);
+  });
+  test('Benin campaign state survives save and restore without changing Oyo campaign rules', () {
+   final benin=PhaseFiveState(playerName:'Ozolua',startingPolity:'Kingdom of Benin',playerRole:'Oba',enableStewardshipCampaign:true);
+   benin.beninGuildCompactEstablished=true;benin.beninCraftCommissionsCompleted=1;benin.beninCourtQuestionResolved=true;benin.beninTradeCharterEstablished=true;
+   final restored=PhaseFiveState.fromSaveData(benin.toSaveData());
+   expect(restored.isBeninCampaign,isTrue);
+   expect(restored.beninGuildCompactEstablished,isTrue);
+   expect(restored.beninCraftCommissionsCompleted,1);
+   expect(restored.beninCourtQuestionResolved,isTrue);
+   expect(restored.beninTradeCharterEstablished,isTrue);
+   final oyo=PhaseFiveState(enableStewardshipCampaign:true);
+   expect(oyo.isBeninCampaign,isFalse);
+   expect(oyo.campaignDeadlineDay,1096);
+   expect(oyo.campaignObjectives.map((o)=>o.id),contains('province'));
+   expect(oyo.campaignObjectives.map((o)=>o.id),isNot(contains('benin-guild')));
+  });
  });
 }
