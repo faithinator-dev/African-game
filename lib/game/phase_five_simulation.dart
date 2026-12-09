@@ -292,5 +292,104 @@ class PhaseFiveState {
   ));
   record('A new person arrives','$name has arrived at court as a $role.',NewsCategory.politics);
  }
+
+ Map<String, dynamic> toSaveData() => {
+  'day':day,'speed':speed,'lawsLastReviewedDay':lawsLastReviewedDay,
+  'playerName':playerName,'startingPolity':startingPolity,'playerRole':playerRole,
+  'playerBackground':playerBackground,'playerAmbition':playerAmbition,
+  'enableStewardshipCampaign':enableStewardshipCampaign,
+  'treasury':treasury,'food':food,'knowledge':knowledge,'stability':stability,
+  'activeTradeAgreements':activeTradeAgreements,'activeMilitaryPacts':activeMilitaryPacts,
+  'campaignOutcome':campaignOutcome.name,'campaignOutcomeReason':campaignOutcomeReason,
+  'developmentProjectsCompleted':developmentProjectsCompleted,'foodProductionBonus':foodProductionBonus,
+  'starvationMonths':starvationMonths,'granaryBuilt':granaryBuilt,
+  'marketCharterEstablished':marketCharterEstablished,'roadNetworkBuilt':roadNetworkBuilt,
+  'provinceCrisisPending':provinceCrisisPending,'provinceCrisisResolved':provinceCrisisResolved,
+  'publicFestivalHeld':publicFestivalHeld,'technologyLevels':technologyLevels,
+  'marriageCount':marriageCount,'children':children,'spousePregnant':spousePregnant,
+  'pregnancyStartDay':pregnancyStartDay,'lastLawReminderDay':lastLawReminderDay,
+  'playerDetection':playerDetection,'playerIntrigue':playerIntrigue,
+  'generatedPersonCounter':generatedPersonCounter,'rivalPlotActive':rivalPlotActive,
+  'rivalPlotDiscovered':rivalPlotDiscovered,'rivalPlotter':rivalPlotter,
+  'empire':{
+   'heldTitles':empire.heldTitles,'playerReligion':empire.playerReligion,
+   'imperialPetitionFiled':empire.imperialPetitionFiled,'goldRequestFiled':empire.goldRequestFiled,
+   'territories':empire.territories.map((t)=>{'id':t.id,'name':t.name,'city':t.city,'region':t.region,'ruler':t.ruler,'rulerTitle':t.rulerTitle,'ownerRealm':t.ownerRealm,'isImperialHolding':t.isImperialHolding,'population':t.population,'prosperity':t.prosperity,'publicSupport':t.publicSupport,'barracks':t.barracks,'trade':t.trade,'governance':t.governance,'military':t.military,'strategy':t.strategy,'religion':t.religion,'coinName':t.coinName,'lat':t.lat,'lon':t.lon}).toList(),
+   'claims':empire.claims.map((c)=>{'id':c.id,'claimant':c.claimant,'target':c.target,'opponentRealm':c.opponentRealm,'scope':c.scope.name,'basis':c.basis,'filedDay':c.filedDay,'expiresDay':c.expiresDay,'meetingHeld':c.meetingHeld,'accepted':c.accepted,'resolved':c.resolved,'campaignStarted':c.campaignStarted}).toList(),
+   'truces':empire.truces.map((t)=>{'firstRealm':t.firstRealm,'secondRealm':t.secondRealm,'endsOnDay':t.endsOnDay}).toList(),
+   'heroes':empire.heroes.map((h)=>{'name':h.name,'speciality':h.speciality,'reputation':h.reputation,'hireCost':h.hireCost,'hired':h.hired}).toList(),
+   'generals':empire.generals.map((g)=>{'name':g.name,'skill':g.skill,'armyGroups':g.armyGroups,'salary':g.salary}).toList(),
+   'spies':empire.spies.map((s)=>{'name':s.name,'cover':s.cover,'skill':s.skill,'hired':s.hired}).toList(),
+   'training':empire.training.map((t)=>{'name':t.name,'startedDay':t.startedDay,'durationDays':t.durationDays,'completed':t.completed}).toList(),
+   'guildMembership':empire.guildMembership.map((k,v)=>MapEntry(k.name,v)),
+   'joinedOrders':empire.joinedOrders.toList(),'activeExpeditions':empire.activeExpeditions.toList(),
+   'relations':empire.relations.values.map((r)=>{'otherRealm':r.otherRealm,'loyalty':r.loyalty,'trust':r.trust,'respect':r.respect,'grievance':r.grievance}).toList(),
+   'religions':empire.religions.map((r)=>{'id':r.id,'name':r.name,'family':r.family,'followers':r.followers,'tolerance':r.tolerance}).toList(),
+  },
+  'people':people.map((p)=>{'name':p.name,'role':p.role,'rank':p.rank.name,'culture':p.culture,'origin':p.origin,'age':p.age,'birthYear':p.birthYear,'biography':p.biography,'traits':p.traits,'removedFromCourt':p.removedFromCourt,'stats':{'trust':p.stats.trust,'respect':p.stats.respect,'loyalty':p.stats.loyalty,'influence':p.stats.influence,'ambition':p.stats.ambition,'intrigue':p.stats.intrigue,'detection':p.stats.detection,'legitimacy':p.stats.legitimacy,'intelligence':p.stats.intelligence,'grievance':p.stats.grievance}}).toList(),
+  'news':news.map((n)=>{'day':n.day,'title':n.title,'detail':n.detail,'category':n.category.name}).toList(),
+  'wars':wars.map((w)=>{'attacker':w.attacker,'defender':w.defender,'city':w.city,'lat':w.lat,'lon':w.lon,'truceSigned':w.truceSigned}).toList(),
+  'throneClaims':throneClaims.map((c)=>{'claimant':c.claimant,'basis':c.basis,'support':c.support,'resolved':c.resolved}).toList(),
+  'internalConflicts':internalConflicts.map((c)=>{'ruler':c.ruler,'challenger':c.challenger,'day':c.day,'resolved':c.resolved}).toList(),
+  'covertPlots':covertPlots.map((p)=>{'id':p.id,'targetName':p.targetName,'startedDay':p.startedDay,'agentName':p.agentName,'resolved':p.resolved,'succeeded':p.succeeded,'sponsorExposed':p.sponsorExposed}).toList(),
+ };
+
+ factory PhaseFiveState.fromSaveData(Map<String,dynamic> data) {
+  int n(dynamic v,[int fallback=0])=>v is num?v.toInt():fallback;
+  bool b(dynamic v,[bool fallback=false])=>v is bool?v:fallback;
+  String s(dynamic v,[String fallback=''])=>v is String?v:fallback;
+  Map<String,dynamic> m(dynamic v)=>v is Map<String,dynamic>?v:<String,dynamic>{};
+  List<dynamic> l(dynamic v)=>v is List?v:<dynamic>[];
+  T en<T extends Enum>(List<T> values,dynamic value,T fallback)=>values.firstWhere((e)=>e.name==value,orElse:()=>fallback);
+  final state=PhaseFiveState(
+   day:n(data['day'],1),speed:0,lawsLastReviewedDay:n(data['lawsLastReviewedDay'],1),
+   playerName:s(data['playerName'],'New Ruler'),startingPolity:s(data['startingPolity'],'Oyo polity'),
+   playerRole:s(data['playerRole'],'Ruler'),playerBackground:s(data['playerBackground'],'Administrative household'),
+   playerAmbition:s(data['playerAmbition'],'Earn trust through service'),
+   enableStewardshipCampaign:b(data['enableStewardshipCampaign']),
+  );
+  state.speed=n(data['speed']).clamp(0,5);
+  state.treasury=n(data['treasury'],120);state.food=n(data['food'],90);
+  state.knowledge=n(data['knowledge'],12);state.stability=n(data['stability'],68);
+  state.activeTradeAgreements=n(data['activeTradeAgreements']);state.activeMilitaryPacts=n(data['activeMilitaryPacts']);
+  state.campaignOutcome=en(CampaignOutcome.values,data['campaignOutcome'],CampaignOutcome.active);
+  state.campaignOutcomeReason=data['campaignOutcomeReason'] as String?;
+  state.developmentProjectsCompleted=n(data['developmentProjectsCompleted']);
+  state.foodProductionBonus=n(data['foodProductionBonus'],2);state.starvationMonths=n(data['starvationMonths']);
+  state.granaryBuilt=b(data['granaryBuilt']);state.marketCharterEstablished=b(data['marketCharterEstablished']);
+  state.roadNetworkBuilt=b(data['roadNetworkBuilt']);state.provinceCrisisPending=b(data['provinceCrisisPending']);
+  state.provinceCrisisResolved=b(data['provinceCrisisResolved']);state.publicFestivalHeld=b(data['publicFestivalHeld']);
+  for(final entry in m(data['technologyLevels']).entries){if(state.technologyLevels.containsKey(entry.key))state.technologyLevels[entry.key]=n(entry.value);}
+  state.marriageCount=n(data['marriageCount']);state.children=n(data['children']);
+  state.spousePregnant=b(data['spousePregnant']);state.pregnancyStartDay=data['pregnancyStartDay'] is num?n(data['pregnancyStartDay']):null;
+  state.lastLawReminderDay=data['lastLawReminderDay'] is num?n(data['lastLawReminderDay']):null;
+  state.playerDetection=n(data['playerDetection'],24);state.playerIntrigue=n(data['playerIntrigue'],45);
+  state.generatedPersonCounter=n(data['generatedPersonCounter'],4);state.rivalPlotActive=b(data['rivalPlotActive']);
+  state.rivalPlotDiscovered=b(data['rivalPlotDiscovered']);state.rivalPlotter=s(data['rivalPlotter'],'Adeyemi Akinyemi');
+  final em=m(data['empire']);
+  state.empire.heldTitles=n(em['heldTitles'],1);state.empire.playerReligion=s(em['playerReligion'],'Yoruba traditional religion');
+  state.empire.imperialPetitionFiled=b(em['imperialPetitionFiled']);state.empire.goldRequestFiled=b(em['goldRequestFiled']);
+  final territoryData=l(em['territories']);
+  if(territoryData.isNotEmpty){state.empire.territories.clear();for(final raw in territoryData){final t=m(raw);state.empire.territories.add(RulingTerritory(id:s(t['id']),name:s(t['name']),city:s(t['city']),region:s(t['region']),ruler:s(t['ruler']),rulerTitle:s(t['rulerTitle']),ownerRealm:t['ownerRealm'] as String?,isImperialHolding:b(t['isImperialHolding']),population:n(t['population']),prosperity:n(t['prosperity']),publicSupport:n(t['publicSupport']),barracks:n(t['barracks']),trade:n(t['trade']),governance:n(t['governance']),military:n(t['military']),strategy:n(t['strategy']),religion:s(t['religion']),coinName:s(t['coinName']),lat:(t['lat'] as num?)?.toDouble()??0,lon:(t['lon'] as num?)?.toDouble()??0));}}
+  state.empire.claims.clear();for(final raw in l(em['claims'])){final c=m(raw);state.empire.claims.add(PoliticalClaim(id:s(c['id']),claimant:s(c['claimant']),target:s(c['target']),opponentRealm:s(c['opponentRealm']),scope:en(ClaimScope.values,c['scope'],ClaimScope.city),basis:s(c['basis']),filedDay:n(c['filedDay']),expiresDay:n(c['expiresDay']),meetingHeld:b(c['meetingHeld']),accepted:b(c['accepted']),resolved:b(c['resolved']),campaignStarted:b(c['campaignStarted'])));}
+  state.empire.truces.clear();for(final raw in l(em['truces'])){final t=m(raw);state.empire.truces.add(CampaignTruce(firstRealm:s(t['firstRealm']),secondRealm:s(t['secondRealm']),endsOnDay:n(t['endsOnDay'])));}
+  state.empire.heroes.clear();for(final raw in l(em['heroes'])){final h=m(raw);state.empire.heroes.add(HeroRecord(name:s(h['name']),speciality:s(h['speciality']),reputation:n(h['reputation']),hireCost:n(h['hireCost']),hired:b(h['hired'])));}
+  state.empire.generals.clear();for(final raw in l(em['generals'])){final g=m(raw);state.empire.generals.add(GeneralRecord(name:s(g['name']),skill:n(g['skill']),armyGroups:n(g['armyGroups']),salary:n(g['salary'])));}
+  state.empire.spies.clear();for(final raw in l(em['spies'])){final p=m(raw);state.empire.spies.add(SpyAgent(name:s(p['name']),cover:s(p['cover']),skill:n(p['skill']),hired:b(p['hired'])));}
+  state.empire.training.clear();for(final raw in l(em['training'])){final t=m(raw);state.empire.training.add(ArmyTraining(name:s(t['name']),startedDay:n(t['startedDay']),durationDays:n(t['durationDays']),completed:b(t['completed'])));}
+  for(final entry in m(em['guildMembership']).entries){final kind=GuildKind.values.where((g)=>g.name==entry.key).firstOrNull;if(kind!=null)state.empire.guildMembership[kind]=b(entry.value);}
+  state.empire.joinedOrders.addAll(l(em['joinedOrders']).whereType<String>());
+  state.empire.activeExpeditions.addAll(l(em['activeExpeditions']).whereType<String>());
+  state.empire.relations.clear();for(final raw in l(em['relations'])){final r=m(raw);final relation=RealmRelation(otherRealm:s(r['otherRealm']),loyalty:n(r['loyalty'],55),trust:n(r['trust'],50),respect:n(r['respect'],50),grievance:n(r['grievance']));state.empire.relations[relation.otherRealm]=relation;}
+  final savedReligions=l(em['religions']);if(savedReligions.isNotEmpty){state.empire.religions.clear();for(final raw in savedReligions){final r=m(raw);state.empire.religions.add(ReligionProfile(id:s(r['id']),name:s(r['name']),family:s(r['family']),followers:n(r['followers']),tolerance:n(r['tolerance'],50)));}}
+  state.people.clear();for(final raw in l(data['people'])){final p=m(raw),st=m(p['stats']);final stats=CharacterStats(trust:n(st['trust'],50),respect:n(st['respect'],50),loyalty:n(st['loyalty'],50),influence:n(st['influence'],20),ambition:n(st['ambition'],35),intrigue:n(st['intrigue'],20),detection:n(st['detection'],20),legitimacy:n(st['legitimacy'],20),intelligence:n(st['intelligence'],40),grievance:n(st['grievance']));final person=WorldPerson(name:s(p['name']),role:s(p['role']),rank:en(PoliticalRank.values,p['rank'],PoliticalRank.subject),culture:s(p['culture'],'yoruba'),origin:s(p['origin']),age:n(p['age'],30),birthYear:n(p['birthYear'],1470),biography:s(p['biography']),traits:l(p['traits']).whereType<String>().toList(),stats:stats);person.removedFromCourt=b(p['removedFromCourt']);state.people.add(person);}
+  state.news.clear();for(final raw in l(data['news'])){final x=m(raw);state.news.add(WorldNews(n(x['day']),s(x['title']),s(x['detail']),en(NewsCategory.values,x['category'],NewsCategory.politics)));}
+  state.wars.clear();for(final raw in l(data['wars'])){final w=m(raw);final war=WarCampaign(attacker:s(w['attacker']),defender:s(w['defender']),city:s(w['city']),lat:(w['lat'] as num?)?.toDouble()??0,lon:(w['lon'] as num?)?.toDouble()??0);war.truceSigned=b(w['truceSigned']);state.wars.add(war);}
+  state.throneClaims.clear();for(final raw in l(data['throneClaims'])){final c=m(raw);final claim=ThroneClaim(claimant:s(c['claimant']),basis:s(c['basis']),support:n(c['support']));claim.resolved=b(c['resolved']);state.throneClaims.add(claim);}
+  state.internalConflicts.clear();for(final raw in l(data['internalConflicts'])){final c=m(raw);final conflict=InternalConflictRecord(ruler:s(c['ruler']),challenger:s(c['challenger']),day:n(c['day']));conflict.resolved=b(c['resolved']);state.internalConflicts.add(conflict);}
+  state.covertPlots.clear();for(final raw in l(data['covertPlots'])){final p=m(raw);final plot=CovertPlotRecord(id:s(p['id']),targetName:s(p['targetName']),startedDay:n(p['startedDay']));plot.agentName=p['agentName'] as String?;plot.resolved=b(p['resolved']);plot.succeeded=b(p['succeeded']);plot.sponsorExposed=b(p['sponsorExposed']);state.covertPlots.add(plot);}
+  return state;
+ }
+
  void record(String title,String detail,NewsCategory category){news.insert(0,WorldNews(day,title,detail,category));}
 }
