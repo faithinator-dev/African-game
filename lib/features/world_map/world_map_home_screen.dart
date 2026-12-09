@@ -1,29 +1,41 @@
 import 'dart:async';
+import 'package:flutter/widgets.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_map/flutter_map.dart';
 import 'package:latlong2/latlong.dart';
 import '../../game/phase_five_simulation.dart';
+import '../../game/campaign_save_store.dart';
 import '../../game/empire_systems.dart';
 import '../../game/data/historical_world_data.dart';
 import '../../game/data/world_name_registry.dart';
 import '../../widgets/character_portrait.dart';
 
 class WorldMapHomeScreen extends StatefulWidget {
- const WorldMapHomeScreen({super.key,this.playerName='New Ruler',this.startingPolity='Oyo polity',this.playerRole='Ruler',this.startingRulerTitle='Ruler',this.playerBackground='Administrative household',this.playerAmbition='Earn trust through service',this.enableStewardshipCampaign=false,this.onStartCharacter});
+ const WorldMapHomeScreen({super.key,this.playerName='New Ruler',this.startingPolity='Oyo polity',this.playerRole='Ruler',this.startingRulerTitle='Ruler',this.playerBackground='Administrative household',this.playerAmbition='Earn trust through service',this.enableStewardshipCampaign=false,this.restoredCampaign,this.onStartCharacter});
  final String playerName,startingPolity,playerRole,startingRulerTitle,playerBackground,playerAmbition;
  final bool enableStewardshipCampaign;
+ final Map<String,dynamic>? restoredCampaign;
  final void Function(BuildContext context,String polity,String rulerTitle)? onStartCharacter;
  @override State<WorldMapHomeScreen> createState()=>_WorldMapHomeScreenState();
 }
 
-class _WorldMapHomeScreenState extends State<WorldMapHomeScreen> {
+class _WorldMapHomeScreenState extends State<WorldMapHomeScreen> with WidgetsBindingObserver {
  final MapController map=MapController();
- late final PhaseFiveState sim=PhaseFiveState(playerName:widget.playerName,startingPolity:widget.startingPolity,playerRole:isEmperor?'Emperor':widget.playerRole,playerBackground:widget.playerBackground,playerAmbition:widget.playerAmbition,enableStewardshipCampaign:widget.enableStewardshipCampaign);
+ late final PhaseFiveState sim=widget.restoredCampaign!=null?PhaseFiveState.fromSaveData(widget.restoredCampaign!):PhaseFiveState(playerName:widget.playerName,startingPolity:widget.startingPolity,playerRole:isEmperor?'Emperor':widget.playerRole,playerBackground:widget.playerBackground,playerAmbition:widget.playerAmbition,enableStewardshipCampaign:widget.enableStewardshipCampaign);
  HistoricalState? selected;
  Timer? clock;
  int tab=2;
- @override void initState(){super.initState();clock=Timer.periodic(const Duration(seconds:1),(_){if(mounted&&sim.speed>0&&sim.campaignOutcome==CampaignOutcome.active)setState((){for(var i=0;i<sim.speed;i++){sim.advanceDay();}});});}
- @override void dispose(){clock?.cancel();map.dispose();super.dispose();}
+ bool hasSavedCampaign=false;
+ Map<String,dynamic>? savedCampaign;
+ int _lastAutosavedDay=0;
+ @override void initState(){super.initState();WidgetsBinding.instance.addObserver(this);_loadSavedCampaign();clock=Timer.periodic(const Duration(seconds:1),(_){if(mounted&&sim.speed>0&&sim.campaignOutcome==CampaignOutcome.active){setState((){for(var i=0;i<sim.speed;i++){sim.advanceDay();}});if(sim.day-_lastAutosavedDay>=5){_lastAutosavedDay=sim.day;_autosave();}}});}
+ Future<void> _loadSavedCampaign() async {final data=await CampaignSaveStore.loadAutosave();if(!mounted)return;setState((){savedCampaign=data;hasSavedCampaign=data!=null;});}
+ Future<void> _autosave() async {if(!widget.enableStewardshipCampaign)return;try{await CampaignSaveStore.autosave(sim.toSaveData());}catch(_){if(mounted)ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content:Text('Autosave could not be completed. Use Save Game to try again.')));}}
+ Future<void> _saveToSlot(int slot) async {try{await CampaignSaveStore.save(sim.toSaveData(),slot:slot);if(mounted)ScaffoldMessenger.of(context).showSnackBar(SnackBar(content:Text('Campaign saved to slot $slot.')));}catch(_){if(mounted)ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content:Text('Save failed. Check available device storage and try again.')));}}
+ void _openSaveSlots(){showModalBottomSheet<void>(context:context,backgroundColor:panel,builder:(sheet)=>SafeArea(child:Padding(padding:const EdgeInsets.all(18),child:Column(mainAxisSize:MainAxisSize.min,crossAxisAlignment:CrossAxisAlignment.start,children:[const Text('SAVE CAMPAIGN',style:TextStyle(color:gold,fontWeight:FontWeight.w900,letterSpacing:1.2)),const SizedBox(height:8),for(var slot=1;slot<=3;slot++)ListTile(leading:const Icon(Icons.save,color:gold),title:Text('Save slot $slot'),subtitle:const Text('Save current campaign progress'),onTap:(){Navigator.pop(sheet);_saveToSlot(slot);})]))));}
+ void _continueSavedCampaign(){final data=savedCampaign;if(data==null)return;Navigator.of(context).pushReplacement(MaterialPageRoute(builder:(_)=>WorldMapHomeScreen(playerName:data['playerName']?.toString()??'New Ruler',startingPolity:data['startingPolity']?.toString()??'Oyo polity',playerRole:data['playerRole']?.toString()??'Ruler',playerBackground:data['playerBackground']?.toString()??'Administrative household',playerAmbition:data['playerAmbition']?.toString()??'Earn trust through service',enableStewardshipCampaign:true,restoredCampaign:data)));}
+ @override void didChangeAppLifecycleState(AppLifecycleState state){if(state==AppLifecycleState.inactive||state==AppLifecycleState.paused||state==AppLifecycleState.detached){_autosave();}}
+ @override void dispose(){WidgetsBinding.instance.removeObserver(this);clock?.cancel();map.dispose();super.dispose();}
  static const gold=Color(0xFFD8B56D),panel=Color(0xFF18231F),muted=Color(0xFF9BA79F);
  bool get isEmperor=>widget.playerRole.toLowerCase().contains('emperor')||widget.startingRulerTitle.toLowerCase().contains('emperor')||widget.startingPolity.toLowerCase().contains('empire');
 
@@ -35,13 +47,14 @@ class _WorldMapHomeScreenState extends State<WorldMapHomeScreen> {
     Text('${widget.playerName.toUpperCase()} · ${widget.startingPolity.toUpperCase()}',style:const TextStyle(fontSize:9,color:gold,letterSpacing:1.1))
    ]),
    actions:[
-    PopupMenuButton<int>(tooltip:'Simulation speed',onSelected:(v)=>setState(()=>sim.speed=v),itemBuilder:(_)=>[
+    if(widget.enableStewardshipCampaign)IconButton(onPressed:_openSaveSlots,tooltip:'Save campaign',icon:const Icon(Icons.save_outlined)),
+    PopupMenuButton<int>(tooltip:'Simulation speed',onSelected:(v){setState(()=>sim.speed=v);_autosave();},itemBuilder:(_)=>[
      const PopupMenuItem(value:0,child:Text('Pause simulation')),
      const PopupMenuItem(value:1,child:Text('1× · 1 day / second')),
      const PopupMenuItem(value:3,child:Text('3× · 3 days / second')),
      const PopupMenuItem(value:5,child:Text('5× · 5 days / second')),
     ],child:Padding(padding:const EdgeInsets.symmetric(horizontal:14),child:Center(child:Text(sim.speed==0?'PAUSED':'${sim.speed}×',style:const TextStyle(color:gold,fontWeight:FontWeight.bold))))),
-    IconButton(onPressed:sim.campaignOutcome!=CampaignOutcome.active?null:()=>setState(()=>sim.advanceDays(30)),icon:const Icon(Icons.fast_forward),tooltip:'Advance 30 days')
+    IconButton(onPressed:sim.campaignOutcome!=CampaignOutcome.active?null:(){setState(()=>sim.advanceDays(30));_autosave();},icon:const Icon(Icons.fast_forward),tooltip:'Advance 30 days')
    ]),
   body:SafeArea(child:IndexedStack(index:tab,children:[_dashboard(),_news(),_mapPage(),_army(),_plots()])),
   bottomNavigationBar:NavigationBar(
@@ -136,7 +149,7 @@ class _WorldMapHomeScreenState extends State<WorldMapHomeScreen> {
  Widget _dashboard()=>_list('YOUR KINGDOM','Your people, court, economy and institutions',[
   _hero(widget.enableStewardshipCampaign?'OYO 1500 · STEWARDSHIP CAMPAIGN':'HISTORICAL WORLD ATLAS',widget.enableStewardshipCampaign?'${sim.playerName} · Ruler of ${sim.startingPolity}':'Choose Oyo on the map to begin the first playable campaign'),
    if(widget.enableStewardshipCampaign)_campaignPanel(),
-   if(!widget.enableStewardshipCampaign)_card('No active campaign','Explore the world atlas, then select Oyo to start the first playable scenario.',Icons.flag),
+   if(!widget.enableStewardshipCampaign)...[ _card('No active campaign','Explore the world atlas, then select Oyo to start the first playable scenario.',Icons.flag), if(hasSavedCampaign)_card('Continue saved campaign','Resume ${savedCampaign?['playerName']??'your ruler'} · ${savedCampaign?['startingPolity']??'Oyo'} · day ${savedCampaign?['day']??1}',Icons.play_arrow,onTap:_continueSavedCampaign), ],
    Wrap(spacing:8,runSpacing:8,children:[
    _stat('Treasury','${sim.treasury}',Icons.account_balance),
    _stat('Food reserves','${sim.food}',Icons.grass),
@@ -175,6 +188,7 @@ class _WorldMapHomeScreenState extends State<WorldMapHomeScreen> {
 
  void _runCampaignAction(bool Function() action,String message){
   var success=false;setState(()=>success=action());
+  if(success)_autosave();
   if(!success&&mounted){ScaffoldMessenger.of(context).showSnackBar(SnackBar(content:Text(message)));}
  }
  Widget _campaignPanel()=>Card(color:panel,shape:RoundedRectangleBorder(borderRadius:BorderRadius.circular(16),side:BorderSide(color:gold.withValues(alpha:.28))),child:Padding(padding:const EdgeInsets.all(14),child:Column(crossAxisAlignment:CrossAxisAlignment.start,children:[
@@ -214,8 +228,8 @@ class _WorldMapHomeScreenState extends State<WorldMapHomeScreen> {
     Text('THRONE CLAIM · ${claim.claimant}',style:const TextStyle(color:gold,fontWeight:FontWeight.w800,fontSize:10)),
     const Text('A powerful subordinate ruler has raised a claim. The court must decide whether to recognise the claimant or reject the challenge.',style:TextStyle(color:Colors.white70,fontSize:10)),
     Wrap(spacing:8,children:[
-     TextButton(onPressed:()=>setState(()=>sim.resolveThroneClaim(claim.claimant,recognise:true)),child:const Text('Recognise claim')),
-     TextButton(onPressed:()=>setState(()=>sim.resolveThroneClaim(claim.claimant,recognise:false)),child:const Text('Reject claim')),
+     TextButton(onPressed:(){setState(()=>sim.resolveThroneClaim(claim.claimant,recognise:true));_autosave();},child:const Text('Recognise claim')),
+     TextButton(onPressed:(){setState(()=>sim.resolveThroneClaim(claim.claimant,recognise:false));_autosave();},child:const Text('Reject claim')),
     ]),
    ]))),
   ],
