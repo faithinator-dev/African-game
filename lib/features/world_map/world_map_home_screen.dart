@@ -550,7 +550,7 @@ class _WorldMapHomeScreenState extends State<WorldMapHomeScreen> with WidgetsBin
        const SizedBox(height:7),
        Text('FOREIGN PROPOSAL · ${realm.pendingDiplomaticOffer=='trade'?'ONE-YEAR TRADE TREATY':'SIX-MONTH NON-AGGRESSION PACT'} · ${realm.pendingOfferExpiresDay-sim.day} DAYS TO RESPOND',style:const TextStyle(color:gold,fontSize:9,fontWeight:FontWeight.w800)),
        Wrap(spacing:6,children:[
-        FilledButton(onPressed:realm.pendingDiplomaticOffer=='trade'?sim.activeTradeAgreements>=2:sim.activeMilitaryPacts>=1?null:(){setState(()=>sim.respondToAiOffer(realm.id,accept:true));_autosave();},child:const Text('Accept proposal')),
+        FilledButton(onPressed:(realm.pendingDiplomaticOffer=='trade'?sim.activeTradeAgreements>=2:sim.activeMilitaryPacts>=1)?null:(){setState(()=>sim.respondToAiOffer(realm.id,accept:true));_autosave();},child:const Text('Accept proposal')),
         OutlinedButton(onPressed:(){setState(()=>sim.respondToAiOffer(realm.id,accept:false));_autosave();},child:const Text('Decline')),
        ]),
       ],
