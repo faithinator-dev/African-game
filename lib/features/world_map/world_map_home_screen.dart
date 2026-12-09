@@ -141,8 +141,8 @@ class _WorldMapHomeScreenState extends State<WorldMapHomeScreen> with WidgetsBin
     ]))
    ],
    const SizedBox(height:9),
-    if(selected!.id=='oyo')
-     SizedBox(width:double.infinity,child:FilledButton.icon(onPressed:widget.onStartCharacter==null?null:()=>widget.onStartCharacter!(context,selected!.name,selected!.rulerTitle),icon:const Icon(Icons.flag),label:const Text('START OYO 1500 CAMPAIGN')))
+    if(selected!.id=='oyo'||selected!.id=='benin')
+     SizedBox(width:double.infinity,child:FilledButton.icon(onPressed:widget.onStartCharacter==null?null:()=>widget.onStartCharacter!(context,selected!.name,selected!.rulerTitle),icon:const Icon(Icons.flag),label:Text(selected!.id=='benin'?'START BENIN 1500 COURT CAMPAIGN':'START OYO 1500 STEWARDSHIP CAMPAIGN')))
     else
      const SizedBox(width:double.infinity,child:OutlinedButton(onPressed:null,child:Text('ATLAS ONLY · CAMPAIGN IN DEVELOPMENT')))
   ]))
@@ -195,9 +195,9 @@ class _WorldMapHomeScreenState extends State<WorldMapHomeScreen> with WidgetsBin
   if(!success&&mounted){ScaffoldMessenger.of(context).showSnackBar(SnackBar(content:Text(message)));}
  }
  Widget _campaignPanel()=>Card(color:panel,shape:RoundedRectangleBorder(borderRadius:BorderRadius.circular(16),side:BorderSide(color:gold.withValues(alpha:.28))),child:Padding(padding:const EdgeInsets.all(14),child:Column(crossAxisAlignment:CrossAxisAlignment.start,children:[
-  Row(children:[const Expanded(child:Text('YOUR CAMPAIGN',style:TextStyle(color:gold,fontWeight:FontWeight.w900,letterSpacing:1.2,fontSize:11))),Text(sim.campaignOutcome==CampaignOutcome.active?'YEAR 1500–1503':sim.campaignOutcome==CampaignOutcome.victory?'VICTORY':'DEFEAT',style:TextStyle(color:sim.campaignOutcome==CampaignOutcome.defeat?Colors.redAccent:gold,fontWeight:FontWeight.w800,fontSize:9))]),
-  const SizedBox(height:6),Text(sim.campaignOutcome==CampaignOutcome.active?'The Oyo stewardship challenge':'Campaign ${sim.campaignOutcome.name.toUpperCase()}',style:const TextStyle(fontSize:16,fontWeight:FontWeight.w800)),
-  const SizedBox(height:4),Text(sim.campaignOutcomeReason??'Make decisions, manage resources and settle the provincial crisis before the three-year deadline.',style:const TextStyle(color:muted,fontSize:11,height:1.4)),
+  Row(children:[const Expanded(child:Text('YOUR CAMPAIGN',style:TextStyle(color:gold,fontWeight:FontWeight.w900,letterSpacing:1.2,fontSize:11))),Text(sim.campaignOutcome==CampaignOutcome.active?(sim.isBeninCampaign?'1500–1504':'1500–1503'):sim.campaignOutcome==CampaignOutcome.victory?'VICTORY':'DEFEAT',style:TextStyle(color:sim.campaignOutcome==CampaignOutcome.defeat?Colors.redAccent:gold,fontWeight:FontWeight.w800,fontSize:9))]),
+  const SizedBox(height:6),Text(sim.campaignOutcome==CampaignOutcome.active?(sim.isBeninCampaign?'The Benin royal court campaign':'The Oyo stewardship challenge'):'Campaign ${sim.campaignOutcome.name.toUpperCase()}',style:const TextStyle(fontSize:16,fontWeight:FontWeight.w800)),
+  const SizedBox(height:4),Text(sim.campaignOutcomeReason??'${sim.isBeninCampaign?'Balance palace authority, guild production, city markets and external exchange before the four-year court deadline.':'Make decisions, manage resources and settle the provincial crisis before the three-year deadline.'}',style:const TextStyle(color:muted,fontSize:11,height:1.4)),
   const SizedBox(height:10),Row(children:[Expanded(child:Text('${sim.completedObjectives}/${sim.campaignObjectives.length} objectives complete',style:const TextStyle(fontSize:10,fontWeight:FontWeight.w700))),Text('${sim.daysRemaining} days left',style:const TextStyle(color:muted,fontSize:10))]),
   const SizedBox(height:6),ClipRRect(borderRadius:BorderRadius.circular(8),child:LinearProgressIndicator(value:sim.completedObjectives/sim.campaignObjectives.length,minHeight:7,backgroundColor:Colors.white10,color:gold)),
   const SizedBox(height:8),
@@ -207,6 +207,26 @@ class _WorldMapHomeScreenState extends State<WorldMapHomeScreen> with WidgetsBin
    Text(o.id=='projects'?' ${o.progress}/${o.target}':o.id=='support'?' ${o.progress}%':o.id=='stability'?' ${o.progress}/${o.target}':o.id=='treasury'?' ${o.progress} coin':'${o.completed?'DONE':'PENDING'}',style:const TextStyle(fontSize:9,color:muted)),
   ]))),
   if(sim.campaignOutcome==CampaignOutcome.active)...[
+   if(sim.isBeninCampaign)...[
+    const Divider(color:Colors.white12,height:18),const Text('BENIN COURT & CITY ECONOMY · 30 DAYS PER DECISION',style:TextStyle(color:gold,fontWeight:FontWeight.w800,fontSize:9,letterSpacing:1)),
+    const SizedBox(height:8),Wrap(spacing:7,runSpacing:7,children:[
+     _campaignAction('Guild compact','70 coin',sim.beninGuildCompactEstablished||sim.treasury<70,sim.establishBeninGuildCompact,'The guild compact needs 70 coin or has already been established.'),
+     _campaignAction('Royal craft commission','45 coin',!sim.beninGuildCompactEstablished||sim.beninCraftCommissionsCompleted>=2||sim.treasury<45,sim.commissionBeninCraftwork,'Establish the guild compact first; each commission costs 45 coin.'),
+     _campaignAction('Market charter','65 coin',sim.beninTradeCharterEstablished||sim.treasury<65,sim.establishBeninTradeCharter,'The market charter needs 65 coin or has already been issued.'),
+     _campaignAction('Foreign trade treaty','50 coin',sim.activeTradeAgreements>=2||sim.treasury<50,sim.negotiateTradeAccord,'A trade treaty needs 50 coin and an available treaty slot.'),
+    ]),
+    if(sim.beninCourtQuestionPending)...[
+     const SizedBox(height:12),Container(width:double.infinity,padding:const EdgeInsets.all(12),decoration:BoxDecoration(color:const Color(0xFF30291D),borderRadius:BorderRadius.circular(12),border:Border.all(color:gold.withValues(alpha:.45))),child:Column(crossAxisAlignment:CrossAxisAlignment.start,children:[
+      const Text('ROYAL COURT HEARING',style:TextStyle(color:gold,fontWeight:FontWeight.w900,fontSize:10,letterSpacing:1)),const SizedBox(height:5),
+      const Text('The court asks how guild and market voices should participate in palace decisions. This is a fictional campaign dilemma built around documented guild traditions, not a claim that this exact reform occurred in 1500.',style:TextStyle(color:Colors.white70,fontSize:10,height:1.4)),
+      const SizedBox(height:8),Wrap(spacing:8,children:[
+       FilledButton(onPressed:sim.treasury<25?null:()=>_runCampaignAction(()=>sim.resolveBeninCourtQuestion(recogniseGuildVoice:true),'You need 25 coin to convene the wider court compact.'),child:const Text('Recognise consultative voice · 25')),
+       OutlinedButton(onPressed:()=>_runCampaignAction(()=>sim.resolveBeninCourtQuestion(recogniseGuildVoice:false),'The court hearing is no longer active.'),child:const Text('Retain palace-led process')),
+      ]),
+     ])),
+    ],
+   ],
+   if(!sim.isBeninCampaign)...[
    const Divider(color:Colors.white12,height:18),const Text('STRATEGIC ACTIONS · 30 DAYS EACH (CRISES: 15 DAYS)',style:TextStyle(color:gold,fontWeight:FontWeight.w800,fontSize:9,letterSpacing:1)),
    const SizedBox(height:8),Wrap(spacing:7,runSpacing:7,children:[
     _campaignAction('Build granary','65 coin',sim.granaryBuilt||sim.treasury<65,sim.buildGranary,'Granary unavailable: check funds or existing project.'),
@@ -227,6 +247,7 @@ class _WorldMapHomeScreenState extends State<WorldMapHomeScreen> with WidgetsBin
      ]),
     ])),
    ],
+   ],
    ...sim.throneClaims.where((claim)=>!claim.resolved).map((claim)=>Container(margin:const EdgeInsets.only(top:10),padding:const EdgeInsets.all(12),decoration:BoxDecoration(color:const Color(0xFF30291D),borderRadius:BorderRadius.circular(12)),child:Column(crossAxisAlignment:CrossAxisAlignment.start,children:[
     Text('THRONE CLAIM · ${claim.claimant}',style:const TextStyle(color:gold,fontWeight:FontWeight.w800,fontSize:10)),
     const Text('A powerful subordinate ruler has raised a claim. The court must decide whether to recognise the claimant or reject the challenge.',style:TextStyle(color:Colors.white70,fontSize:10)),
@@ -235,6 +256,7 @@ class _WorldMapHomeScreenState extends State<WorldMapHomeScreen> with WidgetsBin
      TextButton(onPressed:(){setState(()=>sim.resolveThroneClaim(claim.claimant,recognise:false));_autosave();},child:const Text('Reject claim')),
     ]),
    ]))),
+   ],
   ],
   if(sim.campaignOutcome!=CampaignOutcome.active)...[
    const SizedBox(height:12),FilledButton.icon(onPressed:()=>Navigator.of(context).pop(),icon:const Icon(Icons.public),label:const Text('RETURN TO WORLD ATLAS')),
