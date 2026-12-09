@@ -2,7 +2,7 @@
 
 > An Android-first historical strategy game built around a world atlas, researched starting contexts and a living political simulation.
 
-**Project status:** First playable Oyo campaign vertical slice + expanding global historical atlas  
+**Project status:** Playable Oyo campaign + campaign persistence + strategic war/peace + first independent-realm AI simulation  
 **Technology:** Flutter + Dart  
 **Starting historical reference:** 1500 AD  
 **First playable scenario:** Oyo stewardship campaign, with alternate-history player decisions
@@ -39,7 +39,12 @@ Strategic decisions consume in-game time. The simulation can be paused, run at 1
 - A throne-claim event with player recognition/rejection decisions.
 - Campaign chronicle and historical person/dynasty reference profiles.
 - Global atlas exploration with selectable historical polity locators.
+- Independent neighbouring political courts with autonomous monthly economic, stability, military-investment and recovery decisions; their state persists in campaign saves.
 - A pauseable simulation clock and manual time advance.
+
+## Remaining completion programme
+
+Phases 9–13 are being developed as one integrated programme. The first independent-realm simulation foundation is implemented; additional researched campaigns, distinct life paths, deeper diplomacy/economy and production-readiness work remain in progress. See [Integrated Completion Programme](docs/INTEGRATED_COMPLETION_PROGRAMME_PHASES_9_13.md).
 
 ## Historical atlas and research
 
