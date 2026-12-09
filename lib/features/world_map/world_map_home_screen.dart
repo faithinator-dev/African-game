@@ -645,8 +645,8 @@ class _WorldMapHomeScreenState extends State<WorldMapHomeScreen> with WidgetsBin
     const SizedBox(height:5),Text('Strategic strength · ${w.attackerStrength} / ${w.defenderStrength}     War exhaustion · ${w.warExhaustion}%',style:const TextStyle(color:muted,fontSize:11)),
     Text('Started on day ${w.startedDay}',style:const TextStyle(color:muted,fontSize:10)),
     if(active)Wrap(spacing:8,runSpacing:4,children:[
-     FilledButton.icon(onPressed:sim.treasury<35?null:()=>setState(()=>sim.resolveWarEngagement(index)),icon:const Icon(Icons.flag),label:const Text('Resolve strategic phase · 35 coin + 30 days')),
-     OutlinedButton.icon(onPressed:()=>setState(()=>sim.negotiatePeace(index,acceptTerms:true)),icon:const Icon(Icons.handshake),label:const Text('Negotiate peace')),
+     FilledButton.icon(onPressed:sim.treasury<35?null:(){setState(()=>sim.resolveWarEngagement(index));_autosave();},icon:const Icon(Icons.flag),label:const Text('Resolve strategic phase · 35 coin + 30 days')),
+     OutlinedButton.icon(onPressed:(){setState(()=>sim.negotiatePeace(index,acceptTerms:true));_autosave();},icon:const Icon(Icons.handshake),label:const Text('Negotiate peace')),
     ]),
    ])));}),
   ],
