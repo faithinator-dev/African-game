@@ -173,6 +173,7 @@ void main() {
    original.record('Saved chronicle','A test event that must survive restoration.',NewsCategory.diplomacy);
    final restored=PhaseFiveState.fromSaveData(original.toSaveData());
    expect(restored.day,original.day);
+   expect(restored.speed,0);
    expect(restored.playerName,'Akin');
    expect(restored.treasury,original.treasury);
    expect(restored.food,original.food);
