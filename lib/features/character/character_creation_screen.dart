@@ -12,7 +12,8 @@ class CharacterCreationScreen extends StatefulWidget {
 }
 
 class _CharacterCreationScreenState extends State<CharacterCreationScreen> {
-  final nameController = TextEditingController(text: 'Aderonke Adebayo');
+  late final TextEditingController nameController = TextEditingController(text: _isBenin ? 'Ozolua' : 'Aderonke Adebayo');
+  bool get _isBenin => widget.startingPolity.toLowerCase().contains('benin');
   String background = 'Administrative household';
   String ambition = 'Earn trust through service';
   @override
@@ -107,9 +108,9 @@ class _CharacterCreationScreenState extends State<CharacterCreationScreen> {
                   const Icon(Icons.account_balance,color:EmpireColors.gold,size:25),
                   const SizedBox(width:12),
                   Expanded(child:Column(crossAxisAlignment:CrossAxisAlignment.start,children:[
-                    Text('Ruler of ${widget.startingPolity}',style:const TextStyle(fontWeight:FontWeight.w800,color:EmpireColors.ivory)),
+                    Text('${_isBenin ? 'Oba of Benin' : 'Alaafin of Oyo'}',style:const TextStyle(fontWeight:FontWeight.w800,color:EmpireColors.ivory)),
                     const SizedBox(height:3),
-                    const Text('The first playable campaign focuses on governing Oyo. Other life paths will become playable when their systems are ready.',style:TextStyle(color:EmpireColors.muted,fontSize:11,height:1.4)),
+                    const Text('${_isBenin ? 'Play as Oba Ozolua in the Benin court campaign. The succession date remains disputed in the historical record.' : 'The first playable campaign focuses on governing Oyo. Other life paths will become playable when their systems are ready.'}',style:TextStyle(color:EmpireColors.muted,fontSize:11,height:1.4)),
                   ])),
                 ]),
               ),
@@ -127,7 +128,7 @@ class _CharacterCreationScreenState extends State<CharacterCreationScreen> {
                   onChanged: (value) => setState(() => ambition = value)),
               const SizedBox(height: 14),
               const Text(
-                  'This campaign begins from the researched 1500 AD Oyo setting. Your decisions create an alternate-history path; documented history and simulated outcomes remain separate.',
+                  '${_isBenin ? 'This campaign begins in the researched 1500 AD Kingdom of Benin. Ozolua’s end date is disputed; campaign decisions create an alternate-history path.' : 'This campaign begins from the researched 1500 AD Oyo setting. Your decisions create an alternate-history path; documented history and simulated outcomes remain separate.'}',
                   style: TextStyle(
                       color: EmpireColors.goldMuted,
                       fontSize: 11,
@@ -136,7 +137,7 @@ class _CharacterCreationScreenState extends State<CharacterCreationScreen> {
               FilledButton(
                   onPressed: () {
                     final name = nameController.text.trim().isEmpty
-                        ? 'Aderonke Adebayo'
+                        ? (_isBenin ? 'Ozolua' : 'Aderonke Adebayo')
                         : nameController.text.trim();
                     widget.onStartGame?.call(context,name,'Ruler',widget.startingPolity,widget.startingRulerTitle,background,ambition);
                   },
