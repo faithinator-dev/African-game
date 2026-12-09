@@ -95,11 +95,11 @@ class CityLeaderboardEntry {
 
 class EmpireSystems {
   EmpireSystems({required this.playerRealm, required this.playerRole, this.playerName='New Ruler'}) {
-    territories.addAll([
+    if(playerRealm.toLowerCase().contains('benin')){territories.addAll([RulingTerritory(id:'benin-city-core',name:'Benin City · Royal and civic core',city:'Benin City',region:'Edo country',ruler:playerName,rulerTitle:'Oba',ownerRealm:playerRealm,isImperialHolding:true,prosperity:66,publicSupport:64,barracks:2,trade:68,governance:72,military:55,strategy:58,religion:'Edo traditional religion',coinName:'Royal market dues',lat:6.34,lon:5.62),RulingTerritory(id:'benin-market-quarter',name:'City market quarter · simulation district',city:'Benin City market quarter',region:'Edo country',ruler:'Market representatives',rulerTitle:'Civic delegation',ownerRealm:playerRealm,prosperity:58,publicSupport:59,barracks:0,trade:74,governance:54,military:20,strategy:35,religion:'Edo traditional religion',coinName:'Market dues',lat:6.35,lon:5.63)]);}else{territories.addAll([
       RulingTerritory(id:'oyo-capital',name:'Oyo central territory',city:'Oyo-Ile region',region:'West Africa',ruler:playerRole == 'Ruler' ? playerName : 'Onigbogi',rulerTitle:'Alaafin',ownerRealm:playerRealm,isImperialHolding:playerRole.toLowerCase().contains('emperor') || playerRole == 'Ruler',prosperity:62,publicSupport:68,barracks:3,trade:72,governance:66,military:65,strategy:71,religion:'Yoruba traditional religion',coinName:'Local market coin',lat:8.95,lon:3.55),
       RulingTerritory(id:'river-city',name:'River market district',city:'River market',region:'West Africa',ruler:'Morenike Ogundipe',rulerTitle:'Council',ownerRealm:playerRealm,prosperity:75,publicSupport:61,barracks:1,trade:88,governance:58,military:32,strategy:44,religion:'Local traditions',coinName:'Market coin',lat:7.8,lon:4.2),
       RulingTerritory(id:'frontier-town',name:'Frontier town',city:'Frontier town',region:'West Africa',ruler:'Adeyemi Akinyemi',rulerTitle:'King',ownerRealm:playerRealm,prosperity:48,publicSupport:42,barracks:2,trade:39,governance:46,military:70,strategy:76,religion:'Local traditions',coinName:'Town coin',lat:9.6,lon:2.1),
-    ]);
+    ]);}
     religions.addAll([
       ReligionProfile(id:'yoruba-traditions',name:'Yoruba traditional religion',family:'Indigenous traditions',followers:68000),
       ReligionProfile(id:'islam',name:'Islam',family:'Abrahamic',followers:24000),
