@@ -76,3 +76,19 @@ The game is not core feature-complete until the player can:
 6. Reach meaningful victory and defeat outcomes and replay with different choices.
 
 The current commit implements the first independent-realm simulation foundation. Phases 10–13 remain active work and are not represented as completed.
+
+
+## Phase 10 — Benin playable campaign foundation (implementation in progress)
+
+The first Benin campaign slice is now implemented separately from Oyo:
+- Campaign ruler: Oba Ozolua, the documented ruler associated with the 1500 snapshot. The campaign profile visibly preserves the disputed end-date chronologies (c.1504 and c.1516); it does not force a succession event on a falsely precise date.
+- A Benin City royal/civic core and a market-quarter simulation district replace the Oyo territory seed. The market quarter is an administrative gameplay abstraction, not a claim about a surveyed historical district or boundary.
+- The initial court contains Ozolua and three procedural Edo-named court/civic roles. The latter are explicitly labelled generated simulation characters, not documented historical people.
+- The campaign models Oba-centred kingship and specialist guild traditions as institutions. A player decision can formalise a simulated court/guild compact; this is an alternate-history mechanic, not a claim that a specific 1500 reform is documented.
+- Craft production is represented through palace-sponsored commissions. The game does not claim to reproduce undocumented workshop techniques or exact guild rosters.
+- A royal market charter, recurring market/guild income, treasury management and a foreign-court trade treaty form the commercial progression loop.
+- A court-confidence hearing creates a political choice with relationship and stability consequences.
+- Benin has eight objectives and a four-year deadline: resolve the court question, establish the guild compact, complete two craft commissions, secure external trade, establish a market charter, maintain public support, preserve stability and build the royal treasury.
+- Benin campaign state is saved and restored independently; Oyo retains its existing three-year stewardship objectives and crisis sequence.
+
+Historical anchors used for this campaign slice: the Art Institute of Chicago's Benin research resource; Cambridge Museum of Archaeology and Anthropology's Kingdom of Benin resource; and the 2021 *Historical Journal* article on African adoption of the Portuguese crusade. These sources support the broad court, trade and chronology context, but do not document the invented court dilemma, player objectives, fictional NPCs, exact district subdivisions or game-economy values. Those are clearly presented as simulation design.
