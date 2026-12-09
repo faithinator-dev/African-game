@@ -137,7 +137,7 @@ class PhaseFiveState {
  int get campaignDeadlineDay=>isBeninCampaign?1461:1096;
  bool get isBeninCampaign=>startingPolity.toLowerCase().contains('benin');
  int beninCraftCommissionsCompleted=0;
- bool beninGuildCompactEstablished=false,beninTradeCharterEstablished=false,beninCourtQuestionPending=false,beninCourtQuestionResolved=false;
+ bool beninGuildCompactEstablished=false,beninTradeCharterEstablished=false,beninTradeTreatySecured=false,beninCourtQuestionPending=false,beninCourtQuestionResolved=false;
  int beninCourtConfidence=58;
 
  CampaignOutcome campaignOutcome=CampaignOutcome.active;
@@ -151,7 +151,7 @@ class PhaseFiveState {
   CampaignObjective(id:'benin-court',title:'Secure the royal court',description:'Resolve the court confidence question and maintain its support',progress:beninCourtQuestionResolved?1:0,target:1,completed:beninCourtQuestionResolved),
   CampaignObjective(id:'benin-guild',title:'Formalise the craft guild compact',description:'Establish a working compact with specialist palace and city guilds',progress:beninGuildCompactEstablished?1:0,target:1,completed:beninGuildCompactEstablished),
   CampaignObjective(id:'benin-craft',title:'Patronise royal craft production',description:'Complete two royal craft commissions',progress:beninCraftCommissionsCompleted.clamp(0,2),target:2,completed:beninCraftCommissionsCompleted>=2),
-  CampaignObjective(id:'benin-trade',title:'Strengthen external exchange',description:'Secure a formal trade treaty with an independent court',progress:activeTradeAgreements.clamp(0,1),target:1,completed:activeTradeAgreements>=1),
+  CampaignObjective(id:'benin-trade',title:'Strengthen external exchange',description:'Secure a formal trade treaty with an independent court',progress:beninTradeTreatySecured?1:0,target:1,completed:beninTradeTreatySecured),
   CampaignObjective(id:'benin-charter',title:'Organise the city markets',description:'Establish a royal market and trade charter',progress:beninTradeCharterEstablished?1:0,target:1,completed:beninTradeCharterEstablished),
   CampaignObjective(id:'benin-support',title:'Maintain public confidence',description:'Raise average public support to 65%',progress:empire.publicSupport.clamp(0,65),target:65,completed:empire.publicSupport>=65),
   CampaignObjective(id:'benin-stability',title:'Preserve royal stability',description:'Maintain realm stability at 72 or higher',progress:stability.clamp(0,72),target:72,completed:stability>=72),
@@ -326,6 +326,7 @@ class PhaseFiveState {
   record('Royal craft commission completed','A palace-sponsored craft commission has been completed through specialist guild production. The work increases court prestige and skilled production capacity.',NewsCategory.economy);
   advanceDays(30);return true;
  }
+ bool secureBeninTradeTreaty(){if(!isBeninCampaign||beninTradeTreatySecured)return false;if(!proposeAiTradeTreaty('portugal'))return false;beninTradeTreatySecured=true;record('Portuguese trade treaty concluded','The court secured a one-year trade treaty with the Portuguese monarchy. This is an alternate-history campaign outcome, not a claim that this exact treaty was signed in 1500.',NewsCategory.diplomacy);return true;}
  bool establishBeninTradeCharter(){
   if(!isBeninCampaign||beninTradeCharterEstablished||!_canSpend(65))return false;
   treasury-=65;beninTradeCharterEstablished=true;knowledge+=3;
@@ -438,7 +439,7 @@ class PhaseFiveState {
   'treasury':treasury,'food':food,'knowledge':knowledge,'stability':stability,
   'activeTradeAgreements':activeTradeAgreements,'activeMilitaryPacts':activeMilitaryPacts,
   'campaignOutcome':campaignOutcome.name,'campaignOutcomeReason':campaignOutcomeReason,
-  'beninCraftCommissionsCompleted':beninCraftCommissionsCompleted,'beninGuildCompactEstablished':beninGuildCompactEstablished,'beninTradeCharterEstablished':beninTradeCharterEstablished,'beninCourtQuestionPending':beninCourtQuestionPending,'beninCourtQuestionResolved':beninCourtQuestionResolved,'beninCourtConfidence':beninCourtConfidence,
+  'beninCraftCommissionsCompleted':beninCraftCommissionsCompleted,'beninGuildCompactEstablished':beninGuildCompactEstablished,'beninTradeCharterEstablished':beninTradeCharterEstablished,'beninTradeTreatySecured':beninTradeTreatySecured,'beninCourtQuestionPending':beninCourtQuestionPending,'beninCourtQuestionResolved':beninCourtQuestionResolved,'beninCourtConfidence':beninCourtConfidence,
   'developmentProjectsCompleted':developmentProjectsCompleted,'foodProductionBonus':foodProductionBonus,
   'starvationMonths':starvationMonths,'granaryBuilt':granaryBuilt,
   'marketCharterEstablished':marketCharterEstablished,'roadNetworkBuilt':roadNetworkBuilt,
@@ -493,7 +494,7 @@ class PhaseFiveState {
   state.activeTradeAgreements=n(data['activeTradeAgreements']);state.activeMilitaryPacts=n(data['activeMilitaryPacts']);
   state.campaignOutcome=en(CampaignOutcome.values,data['campaignOutcome'],CampaignOutcome.active);
   state.campaignOutcomeReason=data['campaignOutcomeReason'] is String? data['campaignOutcomeReason'] as String : null;
-  state.beninCraftCommissionsCompleted=n(data['beninCraftCommissionsCompleted']);state.beninGuildCompactEstablished=b(data['beninGuildCompactEstablished']);state.beninTradeCharterEstablished=b(data['beninTradeCharterEstablished']);state.beninCourtQuestionPending=b(data['beninCourtQuestionPending']);state.beninCourtQuestionResolved=b(data['beninCourtQuestionResolved']);state.beninCourtConfidence=n(data['beninCourtConfidence'],58);
+  state.beninCraftCommissionsCompleted=n(data['beninCraftCommissionsCompleted']);state.beninGuildCompactEstablished=b(data['beninGuildCompactEstablished']);state.beninTradeCharterEstablished=b(data['beninTradeCharterEstablished']);state.beninTradeTreatySecured=b(data['beninTradeTreatySecured']);state.beninCourtQuestionPending=b(data['beninCourtQuestionPending']);state.beninCourtQuestionResolved=b(data['beninCourtQuestionResolved']);state.beninCourtConfidence=n(data['beninCourtConfidence'],58);
   state.developmentProjectsCompleted=n(data['developmentProjectsCompleted']);
   state.foodProductionBonus=n(data['foodProductionBonus'],2);state.starvationMonths=n(data['starvationMonths']);
   state.granaryBuilt=b(data['granaryBuilt']);state.marketCharterEstablished=b(data['marketCharterEstablished']);
