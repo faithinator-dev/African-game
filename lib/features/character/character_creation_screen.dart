@@ -139,7 +139,7 @@ class _CharacterCreationScreenState extends State<CharacterCreationScreen> {
                     final name = nameController.text.trim().isEmpty
                         ? (_isBenin ? 'Ozolua' : 'Aderonke Adebayo')
                         : nameController.text.trim();
-                    widget.onStartGame?.call(context,name,'Ruler',widget.startingPolity,widget.startingRulerTitle,background,ambition);
+                    widget.onStartGame?.call(context,name,_isBenin?'Oba':'Ruler',widget.startingPolity,widget.startingRulerTitle,background,ambition);
                   },
                   child: const Row(
                       mainAxisAlignment: MainAxisAlignment.center,
