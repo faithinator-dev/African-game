@@ -169,6 +169,7 @@ class _WorldMapHomeScreenState extends State<WorldMapHomeScreen> with WidgetsBin
   _section('ECONOMY & DEVELOPMENT'),
   _kingdomGrid([
    _kingdomChip('Trade caravan','Markets and agreements',Icons.swap_horiz,onTap:()=>_openKingdomModule('Trade Caravan')),
+   _kingdomChip('Foreign courts','Relations, treaties and diplomacy',Icons.handshake,onTap:()=>_openKingdomModule('Diplomacy')),
    _kingdomChip('City rankings','Compare city development',Icons.leaderboard,onTap:()=>_openKingdomModule('City Rankings')),
    _kingdomChip('The Forge','Technology and craftsmanship',Icons.hardware,onTap:()=>_openKingdomModule('Forge')),
    _kingdomChip('Religion & beliefs','Faith and local traditions',Icons.temple_buddhist,onTap:()=>_openKingdomModule('Religion')),
@@ -529,6 +530,28 @@ class _WorldMapHomeScreenState extends State<WorldMapHomeScreen> with WidgetsBin
      _card('Local currencies','Each town may use its own coin, commodity money or barter; exchange values depend on local prosperity.',Icons.currency_exchange),
      _card('Trade agreements','${sim.activeTradeAgreements}/2 active agreements',Icons.handshake),
      action('Dispatch a trade caravan',(){setState((){sim.empire.activeExpeditions.add('Trade caravan to a neighbouring market');sim.record('Trade caravan dispatched','A caravan has departed for a neighbouring market. Its return will be recorded in the chronicles.',NewsCategory.economy);});close();}),
+    ];
+   case 'Diplomacy':
+    return [
+     _hero('FOREIGN COURTS','Independent rulers pursue their own interests. Build trust before negotiating lasting agreements.'),
+     _gridStat('Available treasury','${sim.treasury} coin',Icons.account_balance),
+     _gridStat('Trade agreements','${sim.activeTradeAgreements}/2 active',Icons.swap_horiz),
+     _gridStat('Non-aggression pacts','${sim.activeMilitaryPacts}/1 active',Icons.handshake),
+     const Text('Relations are simulated political standings, not claims about documented diplomatic treaties in 1500. Agreements you sign are alternate-history outcomes.',style:TextStyle(color:muted,fontSize:11,height:1.4)),
+     ...sim.aiRealms.map((realm)=>Card(color:const Color(0xFF202E28),child:Padding(padding:const EdgeInsets.all(12),child:Column(crossAxisAlignment:CrossAxisAlignment.start,children:[
+      Text(realm.name,style:const TextStyle(fontWeight:FontWeight.w800)),
+      Text('${realm.region} · Capital: ${realm.capital}',style:const TextStyle(color:muted,fontSize:10)),
+      const SizedBox(height:8),
+      _meter('Trust',realm.playerTrust),
+      _meter('Grievance',realm.playerGrievance),
+      Text('Court stability ${realm.stability} · Military readiness ${realm.military} · Policy: ${realm.lastAction.name}',style:const TextStyle(color:muted,fontSize:10)),
+      Text(realm.tradeTreatyUntilDay>sim.day?'Trade treaty: ${realm.tradeTreatyUntilDay-sim.day} days remaining':realm.nonAggressionUntilDay>sim.day?'Non-aggression: ${realm.nonAggressionUntilDay-sim.day} days remaining':'No active bilateral treaty',style:const TextStyle(color:gold,fontSize:10)),
+      Wrap(spacing:6,runSpacing:4,children:[
+       OutlinedButton(onPressed:sim.treasury<20?null:(){setState(()=>sim.improveAiRelations(realm.id));_autosave();},child:const Text('Send delegation · 20')),
+       OutlinedButton(onPressed:sim.treasury<30||sim.activeTradeAgreements>=2?null:(){setState(()=>sim.proposeAiTradeTreaty(realm.id));_autosave();},child:const Text('Propose trade · 30')),
+       OutlinedButton(onPressed:sim.treasury<20||sim.activeMilitaryPacts>=1?null:(){setState(()=>sim.offerAiNonAggressionPact(realm.id));_autosave();},child:const Text('Non-aggression · 20')),
+      ]),
+     ])))),
     ];
    case 'Religion':
     return [
