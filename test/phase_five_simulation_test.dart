@@ -186,6 +186,51 @@ void main() {
    expect(restored.news.first.title,'Saved chronicle');
    expect(restored.campaignObjectives.length,7);
   });
+  test('strategic war progresses through engagements and has a defined outcome', () {
+   final state=PhaseFiveState();
+   state.startCampaign(historicalStates1500.first);
+   final war=state.wars.single;
+   expect(war.isActive,isTrue);
+   expect(war.progress,0);
+   expect(state.resolveWarEngagement(0),isTrue);
+   expect(war.progress,greaterThan(0));
+   expect(state.day,31);
+   expect(war.status,WarStatus.active);
+   expect(state.resolveWarEngagement(0),isTrue);
+   expect(state.resolveWarEngagement(0),isTrue);
+   expect(war.status,WarStatus.attackerVictory);
+   expect(war.isActive,isFalse);
+   expect(state.news.any((entry)=>entry.title=='Campaign victory'),isTrue);
+  });
+  test('peace negotiation ends an active campaign and records a truce', () {
+   final state=PhaseFiveState();
+   state.startCampaign(historicalStates1500.first);
+   expect(state.negotiatePeace(0,acceptTerms:true),isTrue);
+   final war=state.wars.single;
+   expect(war.status,WarStatus.negotiatedPeace);
+   expect(war.truceSigned,isTrue);
+   expect(war.isActive,isFalse);
+   expect(state.empire.truces.any((truce)=>truce.appliesTo('Oyo polity','Neighbouring polity')),isTrue);
+  });
+  test('war resolution requires treasury and does not alter closed campaigns', () {
+   final state=PhaseFiveState();
+   state.startCampaign(historicalStates1500.first);
+   state.treasury=0;
+   expect(state.resolveWarEngagement(0),isFalse);
+   expect(state.negotiatePeace(0,acceptTerms:true),isTrue);
+   expect(state.resolveWarEngagement(0),isFalse);
+  });
+  test('war progress and outcome survive campaign save restoration', () {
+   final state=PhaseFiveState();
+   state.startCampaign(historicalStates1500.first);
+   state.resolveWarEngagement(0);
+   final restored=PhaseFiveState.fromSaveData(state.toSaveData());
+   expect(restored.wars.single.progress,state.wars.single.progress);
+   expect(restored.wars.single.attackerStrength,state.wars.single.attackerStrength);
+   expect(restored.wars.single.defenderStrength,state.wars.single.defenderStrength);
+   expect(restored.wars.single.status,WarStatus.active);
+   expect(restored.wars.single.startedDay,state.wars.single.startedDay);
+  });
   test('pregnancy event is dated from announcement', () {
    final state=PhaseFiveState();
    state.announcePregnancy();
