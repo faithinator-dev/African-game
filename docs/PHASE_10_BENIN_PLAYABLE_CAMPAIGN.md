@@ -29,6 +29,10 @@ Ozolua is the historical campaign ruler. The initial royal household adviser, cr
 - Stability: 72.
 - Two game areas: Benin City royal/civic core and a market-quarter simulation district. The latter is an abstract administrative area, not a claimed historical boundary or named archaeological district.
 
+## Court relationships and challenge
+
+The player can hold a royal court audience for 20 coin, once every 90 days. It improves trust and loyalty among the generated household adviser, guild liaison and market representative, raises court confidence and modestly improves stability. The action advances 15 days. This is a gameplay abstraction for managing court relationships, not a claim about a precisely documented 1500 audience procedure.
+
 ## Court challenge
 
 At day 120, the royal court requests a hearing on how guild and market voices should participate in palace decisions. The player can:
@@ -59,7 +63,7 @@ The player must complete all eight objectives within 1,461 campaign days:
 7. Maintain stability at 72 or higher.
 8. Hold 300 coin in the royal treasury.
 
-Defeat remains possible through collapsed stability, prolonged food shortages, or failure to complete the objectives before the deadline. Victory requires all eight objectives.
+Defeat remains possible through collapsed stability, prolonged food shortages, or failure to complete the objectives before the four-year deadline. Victory requires all eight objectives.
 
 ## Sources
 
