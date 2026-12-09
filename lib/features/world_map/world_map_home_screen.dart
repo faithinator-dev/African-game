@@ -613,6 +613,11 @@ class _WorldMapHomeScreenState extends State<WorldMapHomeScreen> with WidgetsBin
 
  Widget _army()=>_list('ARMY & COMMAND','Your forces depend on barracks, rank, generals and loyalty',[
   _hero('MILITARY ORGANISATION','${sim.empire.territories.fold<int>(0,(n,t)=>n+t.garrisonCapacity)} garrison capacity across governed settlements'),
+  _section('LIVING WORLD · INDEPENDENT REALMS'),
+  _card('${sim.aiRealms.length} autonomous political courts','Neighbouring polities manage their own treasury, food reserves, stability, military investment and trade priorities every in-game month. AI rulers are simulation actors, not asserted historical biographies.',Icons.public),
+  _gridStat('Stable courts','${sim.stableAiRealms}',Icons.account_balance),
+  ...sim.aiRealms.take(8).map((realm)=>_card(realm.name,'${realm.region} · Stability ${realm.stability} · Treasury ${realm.treasury} · Latest policy: ${realm.lastAction.name}',Icons.account_balance_outlined)),
+
   _gridStat('Army groups','${sim.empire.territories.fold<int>(0,(n,t)=>n+t.barracks)}',Icons.shield),
   ...sim.empire.subordinateRulerCounts.entries.map((e)=>_card('${e.key}','${e.value} subordinate ruler army groups',Icons.groups)),
   _gridStat('Generals','${sim.empire.generals.length}',Icons.military_tech),
