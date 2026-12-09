@@ -304,6 +304,19 @@ void main() {
    expect(savedRealm.playerTrust,64);
    expect(savedRealm.nonAggressionUntilDay,state.day+180);
   });
+  test('expired bilateral treaties release diplomatic slots', () {
+   final state=PhaseFiveState();
+   final realm=state.aiRealmById('benin')!;
+   realm.playerTrust=70;
+   expect(state.proposeAiTradeTreaty('benin'),isTrue);
+   realm.playerTrust=80;
+   expect(state.offerAiNonAggressionPact('benin'),isTrue);
+   state.advanceDays(390);
+   expect(realm.tradeTreatyUntilDay,0);
+   expect(realm.nonAggressionUntilDay,0);
+   expect(state.activeTradeAgreements,0);
+   expect(state.activeMilitaryPacts,0);
+  });
   test('pregnancy event is dated from announcement', () {
    final state=PhaseFiveState();
    state.announcePregnancy();
