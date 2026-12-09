@@ -207,8 +207,8 @@ class PhaseFiveState {
  void _considerAiDiplomaticOffer(AiRealmState realm){
   if(realm.pendingDiplomaticOffer.isNotEmpty&&realm.pendingOfferExpiresDay<=day){realm.pendingDiplomaticOffer='';realm.pendingOfferExpiresDay=0;record('Diplomatic offer expired','The offer from ${realm.name} expired without a response.',NewsCategory.diplomacy);}
   if(realm.pendingDiplomaticOffer.isNotEmpty||realm.tradeTreatyUntilDay>day||realm.nonAggressionUntilDay>day||realm.playerTrust<65||realm.playerGrievance>=25||(realm.lastDiplomaticInitiativeDay>0&&day-realm.lastDiplomaticInitiativeDay<180)||!realm.isStable)return;
-  final offer=realm.tradeLinks<3?'trade':'nonAggression';
-  if(offer=='nonAggression'&&realm.playerTrust<75)return;
+  final offer=realm.tradeLinks<3&&activeTradeAgreements<2?'trade':'nonAggression';
+  if(offer=='nonAggression'&&(realm.playerTrust<75||activeMilitaryPacts>=1))return;
   realm.pendingDiplomaticOffer=offer;realm.pendingOfferExpiresDay=day+90;realm.lastDiplomaticInitiativeDay=day;
   record(offer=='trade'?'Foreign trade proposal':'Foreign peace proposal',offer=='trade'?'${realm.name} has proposed a one-year trade treaty. The court awaits your response.':'${realm.name} has proposed a six-month non-aggression pact. The court awaits your response.',NewsCategory.diplomacy);
  }
