@@ -101,7 +101,8 @@ class EmpireSystems {
       RulingTerritory(id:'frontier-town',name:'Frontier town',city:'Frontier town',region:'West Africa',ruler:'Adeyemi Akinyemi',rulerTitle:'King',ownerRealm:playerRealm,prosperity:48,publicSupport:42,barracks:2,trade:39,governance:46,military:70,strategy:76,religion:'Local traditions',coinName:'Town coin',lat:9.6,lon:2.1),
     ]);}
     religions.addAll([
-      ReligionProfile(id:'yoruba-traditions',name:'Yoruba traditional religion',family:'Indigenous traditions',followers:68000),
+      ReligionProfile(id:'yoruba-traditions',name:'Yoruba traditional religion',family:'Indigenous traditions',followers:playerRealm.toLowerCase().contains('benin')?0:68000),
+      ReligionProfile(id:'edo-traditions',name:'Edo traditional religion',family:'Indigenous traditions',followers:playerRealm.toLowerCase().contains('benin')?68000:0),
       ReligionProfile(id:'islam',name:'Islam',family:'Abrahamic',followers:24000),
       ReligionProfile(id:'christianity',name:'Christianity',family:'Abrahamic',followers:8000),
       ReligionProfile(id:'local-traditions',name:'Local traditions',family:'Indigenous traditions',followers:12000),
@@ -128,11 +129,14 @@ class EmpireSystems {
     spies.addAll([
       SpyAgent(name:'Durojaiye Ogundipe',cover:'Travelling merchant',skill:42),
     ]);
-    cityLeaderboard.addAll([
+    if(playerRealm.toLowerCase().contains('benin')){cityLeaderboard.addAll([
+      const CityLeaderboardEntry(city:'Benin City',realm:'Kingdom of Benin',trade:74,governance:72,military:55,strategy:58),
+      const CityLeaderboardEntry(city:'Benin City market quarter',realm:'Kingdom of Benin',trade:82,governance:54,military:20,strategy:35),
+    ]);}else{cityLeaderboard.addAll([
       const CityLeaderboardEntry(city:'River market',realm:'Player realm',trade:88,governance:58,military:32,strategy:44),
       const CityLeaderboardEntry(city:'Oyo-Ile region',realm:'Player realm',trade:72,governance:66,military:65,strategy:71),
       const CityLeaderboardEntry(city:'Frontier town',realm:'Player realm',trade:39,governance:46,military:70,strategy:76),
-    ]);
+    ]);}
   }
 
   final String playerRealm, playerRole, playerName;
