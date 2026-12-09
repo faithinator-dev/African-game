@@ -73,9 +73,26 @@ void main() {
       final succession = historicalSuccessions1500.single;
       expect(succession.predecessorPersonId, 'benin-ozolua');
       expect(succession.successorPersonId, 'benin-esigie');
-      expect(succession.dateLabel, 'c. 1504');
+      expect(succession.dateLabel, contains('c. 1504'));
+      expect(succession.dateLabel, contains('c. 1516'));
+      expect(succession.confidence, EvidenceConfidence.disputed);
+      expect(succession.sourceIds, contains('beninPortugueseRelations2021'));
     });
 
+
+    test('Benin succession chronology preserves competing scholarly dates', () {
+      final claim = historicalClaims.singleWhere((c) => c.id == 'benin-ozolua-c1500');
+      expect(claim.confidence, EvidenceConfidence.disputed);
+      expect(claim.validFromYear, 1481);
+      expect(claim.validToYear, 1516);
+      expect(claim.sourceIds, contains('beninPortugueseRelations2021'));
+      final ozolua = historicalPeople1500.singleWhere((p) => p.id == 'benin-ozolua');
+      expect(ozolua.activeToYear, 1516);
+      expect(ozolua.uncertaintyNote, contains('c. 1504 or c. 1516'));
+      final esigie = historicalPeople1500.singleWhere((p) => p.id == 'benin-esigie');
+      expect(esigie.activeFromYear, 1504);
+      expect(esigie.confidence, EvidenceConfidence.disputed);
+    });
     test('year filter excludes Esigie from the 1500 reigning-person snapshot', () {
       final people = historicalPeopleAtYear(1500);
       expect(people.any((person) => person.id == 'benin-ozolua'), isTrue);
