@@ -256,7 +256,6 @@ class _WorldMapHomeScreenState extends State<WorldMapHomeScreen> with WidgetsBin
      TextButton(onPressed:(){setState(()=>sim.resolveThroneClaim(claim.claimant,recognise:false));_autosave();},child:const Text('Reject claim')),
     ]),
    ]))),
-   ],
   ],
   if(sim.campaignOutcome!=CampaignOutcome.active)...[
    const SizedBox(height:12),FilledButton.icon(onPressed:()=>Navigator.of(context).pop(),icon:const Icon(Icons.public),label:const Text('RETURN TO WORLD ATLAS')),
