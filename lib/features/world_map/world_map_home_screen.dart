@@ -636,10 +636,19 @@ class _WorldMapHomeScreenState extends State<WorldMapHomeScreen> with WidgetsBin
   _card('War requires a recognised claim','Open Kingdom → Claims & Council. No campaign begins before the claim meeting and approval.',Icons.gavel),
   FilledButton.icon(onPressed:()=>_openKingdomModule('Claims & Council'),icon:const Icon(Icons.gavel),label:const Text('Open claim council')),
   if(sim.wars.isNotEmpty)...[
-   _section('ACTIVE CAMPAIGNS'),
-   ...sim.wars.map((w)=>_card('${w.city} · UNDER ATTACK','${w.attacker} vs ${w.defender}',Icons.warning_amber)),
-   if(sim.wars.any((w)=>!w.truceSigned))FilledButton.icon(onPressed:()=>setState(()=>sim.concludeCampaignWithTruce('Neighbouring Kingdom')),icon:const Icon(Icons.handshake),label:const Text('Conclude campaign · sign 3-year truce')),
-   if(sim.wars.every((w)=>w.truceSigned))_card('Truce in force','Three-year peace agreement is active. New claims may be prepared, but attacks must wait.',Icons.handshake),
+   _section('WAR & PEACE'),
+   _card('Strategic conflict rules','Wars begin through an approved political claim. Resolve each campaign through strategic engagements or negotiate a treaty. Outcomes affect treasury, stability and territorial control.',Icons.gavel),
+   ...sim.wars.asMap().entries.map((entry){final index=entry.key;final w=entry.value;final active=w.isActive;return Card(color:panel,child:Padding(padding:const EdgeInsets.all(14),child:Column(crossAxisAlignment:CrossAxisAlignment.start,children:[
+    Text('${w.city.toUpperCase()} · ${w.status.name.replaceAll('attackerVictory','ATTACKER VICTORY').replaceAll('defenderVictory','DEFENDER VICTORY').replaceAll('negotiatedPeace','PEACE TREATY').replaceAll('active','ACTIVE')}',style:const TextStyle(color:gold,fontWeight:FontWeight.w900)),
+    const SizedBox(height:5),Text('${w.attacker} vs ${w.defender}',style:const TextStyle(fontWeight:FontWeight.w700)),
+    const SizedBox(height:8),Text('Campaign progress · ${w.progress}%'),LinearProgressIndicator(value:w.progress/100,minHeight:7),
+    const SizedBox(height:5),Text('Strategic strength · ${w.attackerStrength} / ${w.defenderStrength}     War exhaustion · ${w.warExhaustion}%',style:const TextStyle(color:muted,fontSize:11)),
+    Text('Started on day ${w.startedDay}',style:const TextStyle(color:muted,fontSize:10)),
+    if(active)Wrap(spacing:8,runSpacing:4,children:[
+     FilledButton.icon(onPressed:sim.treasury<35?null:()=>setState(()=>sim.resolveWarEngagement(index)),icon:const Icon(Icons.flag),label:const Text('Resolve strategic phase · 35 coin + 30 days')),
+     OutlinedButton.icon(onPressed:()=>setState(()=>sim.negotiatePeace(index,acceptTerms:true)),icon:const Icon(Icons.handshake),label:const Text('Negotiate peace')),
+    ]),
+   ])));}),
   ],
  ]);
 
