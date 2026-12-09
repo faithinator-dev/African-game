@@ -92,3 +92,6 @@ The first Benin campaign slice is now implemented separately from Oyo:
 - Benin campaign state is saved and restored independently; Oyo retains its existing three-year stewardship objectives and crisis sequence.
 
 Historical anchors used for this campaign slice: the Art Institute of Chicago's Benin research resource; Cambridge Museum of Archaeology and Anthropology's Kingdom of Benin resource; and the 2021 *Historical Journal* article on African adoption of the Portuguese crusade. These sources support the broad court, trade and chronology context, but do not document the invented court dilemma, player objectives, fictional NPCs, exact district subdivisions or game-economy values. Those are clearly presented as simulation design.
+
+
+Benin trade progression now uses the independent-realm diplomacy system: the player can spend 30 coin to conclude a one-year bilateral treaty with the Portuguese monarchy if relations and treaty capacity permit. The objective records that the treaty was secured even after its term expires. This is explicitly an alternate-history campaign outcome, not a claim that this exact treaty was signed in 1500.
