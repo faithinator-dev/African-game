@@ -41,3 +41,18 @@ The historical data tests validate source references, chronology, confidence lab
 flutter analyze
 flutter test
 ```
+
+
+## Benin succession chronology review (Phase 10 preparation)
+
+The Benin 1500 snapshot retains Ozolua as the ruler associated with the start date. The earlier single endpoint of c.1504 is no longer treated as settled. The Art Institute of Chicago and the University of Cambridge Museum of Archaeology and Anthropology present a c.1504 succession chronology; a 2021 peer-reviewed study argues that Ozolua died around c.1516 and was then succeeded by Esigie. The father-son relationship is retained, but the succession date is explicitly marked disputed in the historical claim, people records and succession record. The campaign timeline must not force one chronology as certain.
+
+The Benin snapshot now records the Oba-centred hereditary kingship and royal court, specialist occupational guild traditions serving palace and city life, and royal patronage of court arts and skilled craft production. These are broad institutional descriptions; later developments associated specifically with Esigie's reign, including his particular palace commissions and the Iyoba title, must not be projected backwards into the 1500 start.
+
+Additional research:
+- Art Institute of Chicago, “The Warrior Obas”: https://archive.artic.edu/benin/warrior/
+- Museum of Archaeology and Anthropology, University of Cambridge, “Kingdom of Benin”: https://maa.cam.ac.uk/schools/resources/african-collections-schools-resources/kingdom-benin
+- “The African Adoption of the Portuguese Crusade during the Fifteenth and Sixteenth Centuries,” *The Historical Journal* (2021): https://doi.org/10.1017/S0018246X21000510
+- Pitt Rivers Museum, “The Kingdom of Benin”: https://prm.web.ox.ac.uk/kingdom-benin
+
+The data tests now require the competing succession dates, disputed confidence label, supporting sources, and institutional summary to remain explicit.
