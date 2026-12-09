@@ -82,3 +82,8 @@ flutter run
 - Preserve source provenance and uncertainty.
 - Keep historical facts separate from generated campaign outcomes.
 - Expand globally through researched regional datasets rather than copying modern national borders backward in time.
+
+
+## Campaign persistence (Phase 7)
+
+The Oyo stewardship campaign now supports local versioned saves, three manual save slots, autosave, continuing from the world atlas and loading a selected slot. Campaign restoration starts paused. Saves are stored on the device; cloud sync is not yet included. See [Phase 7 documentation](docs/PHASE_7_CAMPAIGN_PERSISTENCE.md).
