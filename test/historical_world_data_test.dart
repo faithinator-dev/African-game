@@ -80,6 +80,12 @@ void main() {
     });
 
 
+    test('Benin 1500 snapshot identifies its court and guild institutions', () {
+      expect(beninPolity1500.institutions, contains('Oba-centred hereditary kingship and royal court'));
+      expect(beninPolity1500.institutions, contains('Specialist occupational guild traditions serving palace and city life'));
+      expect(beninPolity1500.territoryGeoJsonAsset, isNull);
+    });
+
     test('Benin succession chronology preserves competing scholarly dates', () {
       final claim = historicalClaims.singleWhere((c) => c.id == 'benin-ozolua-c1500');
       expect(claim.confidence, EvidenceConfidence.disputed);
