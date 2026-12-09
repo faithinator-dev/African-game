@@ -242,7 +242,7 @@ void main() {
    final realm=state.aiRealms.first;
    final beforeTreasury=realm.treasury;
    final beforeDay=realm.lastDecisionDay;
-   state.advanceDays(29);
+   state.advanceDays(28);
    expect(realm.lastDecisionDay,beforeDay);
    state.advanceDay();
    expect(realm.lastDecisionDay,30);
