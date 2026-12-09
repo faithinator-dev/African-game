@@ -12,7 +12,7 @@ Initial implementation:
 - AI state is included in the versioned campaign snapshot and restored on load.
 - The Army overview exposes the independent courts and their current policy summaries.
 
-Independent court diplomacy now includes persistent bilateral trust and grievance, player delegations, one-year trade treaties, six-month non-aggression pacts, treaty expiry, and save/load restoration. AI courts respond gradually to the player's stability and to unresolved grievance. The diplomacy screen exposes these standings and the conditions for negotiation.
+Independent court diplomacy now includes persistent bilateral trust and grievance, player delegations, one-year trade treaties, six-month non-aggression pacts, treaty expiry, and save/load restoration. Stable AI courts can independently initiate time-limited trade or non-aggression proposals when relations are strong; the player can accept or decline, with outcomes recorded in the chronicle and preserved in saves. AI courts also respond gradually to the player's stability and unresolved grievance. The diplomacy screen exposes these standings, incoming proposals and response controls.
 
 Important boundary: generated AI court labels are simulation actors, not claims about the names or biographies of undocumented historical rulers. The policy engine remains deterministic and does not yet conduct autonomous wars, form multi-realm coalitions, or run a full diplomatic relationship graph. This is a stronger living-world foundation, not yet full strategic AI.
 
