@@ -638,7 +638,7 @@ const historicalPeople1500 = <HistoricalPersonRecord>[
     confidence: EvidenceConfidence.disputed,
     sourceIds: ['artInstituteBenin', 'cambridgeBeninMAA', 'beninPortugueseRelations2021'],
     relationshipNote: 'Father of Esigie. The date of Esigie’s succession is disputed.',
-    uncertaintyNote: 'Do not remove Ozolua from the 1500 start. The two competing end-date chronologies should remain visible in historical notes and campaign events.',
+    uncertaintyNote: 'Do not remove Ozolua from the 1500 start. The two competing end-date chronologies, c. 1504 or c. 1516, should remain visible in historical notes and campaign events.',
   ),
   HistoricalPersonRecord(
     id: 'benin-esigie',
