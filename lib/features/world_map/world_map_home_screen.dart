@@ -213,7 +213,7 @@ class _WorldMapHomeScreenState extends State<WorldMapHomeScreen> with WidgetsBin
      _campaignAction('Guild compact','70 coin',sim.beninGuildCompactEstablished||sim.treasury<70,sim.establishBeninGuildCompact,'The guild compact needs 70 coin or has already been established.'),
      _campaignAction('Royal craft commission','45 coin',!sim.beninGuildCompactEstablished||sim.beninCraftCommissionsCompleted>=2||sim.treasury<45,sim.commissionBeninCraftwork,'Establish the guild compact first; each commission costs 45 coin.'),
      _campaignAction('Market charter','65 coin',sim.beninTradeCharterEstablished||sim.treasury<65,sim.establishBeninTradeCharter,'The market charter needs 65 coin or has already been issued.'),
-     _campaignAction('Foreign trade treaty','50 coin',sim.activeTradeAgreements>=2||sim.treasury<50,sim.negotiateTradeAccord,'A trade treaty needs 50 coin and an available treaty slot.'),
+     _campaignAction('Portuguese trade treaty','30 coin',sim.beninTradeTreatySecured||sim.treasury<30||sim.activeTradeAgreements>=2,sim.secureBeninTradeTreaty,'The Portuguese court treaty needs 30 coin, an available treaty slot and sufficient relations.'),
     ]),
     if(sim.beninCourtQuestionPending)...[
      const SizedBox(height:12),Container(width:double.infinity,padding:const EdgeInsets.all(12),decoration:BoxDecoration(color:const Color(0xFF30291D),borderRadius:BorderRadius.circular(12),border:Border.all(color:gold.withValues(alpha:.45))),child:Column(crossAxisAlignment:CrossAxisAlignment.start,children:[
