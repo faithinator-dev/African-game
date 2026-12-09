@@ -109,12 +109,26 @@ class WorldNews {
  WorldNews(this.day,this.title,this.detail,this.category);
  final int day; final String title,detail; final NewsCategory category;
 }
+enum AiPolicyAction { invest, negotiate, consolidate, recover }
+
+class AiRealmState {
+ AiRealmState({required this.id,required this.name,required this.region,required this.capital,required this.ruler,required this.rulerTitle,required this.treasury,required this.stability,required this.food,required this.military,required this.ambition,this.lastAction=AiPolicyAction.consolidate,this.tradeLinks=0,this.grievance=0,this.lastDecisionDay=1});
+ final String id,name,region,capital,ruler,rulerTitle;
+ int treasury,stability,food,military,ambition,tradeLinks,grievance,lastDecisionDay;
+ AiPolicyAction lastAction;
+ bool get isStable=>stability>=60&&grievance<40;
+}
+
+List<AiRealmState> createInitialAiRealms(String playerRealm)=>historicalStates1500.where((state)=>state.id!='oyo'&&state.id!='ile-ife'&&state.id!='haudenosaunee').map((state){final seed=state.id.codeUnits.fold<int>(0,(sum,unit)=>sum+unit);return AiRealmState(id:state.id,name:state.name,region:state.region,capital:state.capital,ruler:state.rulerTitle+' of '+state.name,rulerTitle:state.rulerTitle,treasury:90+seed%90,stability:45+seed%35,food:45+seed%50,military:35+seed%50,ambition:35+seed%60);}).toList();
+
 class PhaseFiveState {
- PhaseFiveState({this.day=1,this.speed=0,this.lawsLastReviewedDay=1,this.playerName='New Ruler',this.startingPolity='Oyo polity',this.playerRole='Ruler',this.playerBackground='Administrative household',this.playerAmbition='Earn trust through service',this.enableStewardshipCampaign=false}) : empire=EmpireSystems(playerRealm:startingPolity,playerRole:playerRole,playerName:playerName) { _applyStartingBackground(); }
+ PhaseFiveState({this.day=1,this.speed=0,this.lawsLastReviewedDay=1,this.playerName='New Ruler',this.startingPolity='Oyo polity',this.playerRole='Ruler',this.playerBackground='Administrative household',this.playerAmbition='Earn trust through service',this.enableStewardshipCampaign=false}) : empire=EmpireSystems(playerRealm:startingPolity,playerRole:playerRole,playerName:playerName) { aiRealms.addAll(createInitialAiRealms(startingPolity)); _applyStartingBackground(); }
  int day,speed,lawsLastReviewedDay;
  final String playerName,startingPolity,playerRole,playerBackground,playerAmbition;
  final bool enableStewardshipCampaign;
  final EmpireSystems empire;
+ final List<AiRealmState> aiRealms=[];
+ int get stableAiRealms=>aiRealms.where((realm)=>realm.isStable).length;
  int activeTradeAgreements=0,activeMilitaryPacts=0;
  int treasury=120,food=90,knowledge=12,stability=68;
  static const int campaignDeadlineDay=1096;
@@ -167,6 +181,7 @@ class PhaseFiveState {
   if(campaignOutcome!=CampaignOutcome.active)return;
   day++;empire.completeTraining(day);empire.expireTimedRecords(day);
   if(day%30==0){
+   _advanceIndependentRealms();
    treasury+=empire.totalCoinYield*30;
    food=(food-6+foodProductionBonus).clamp(0,999).toInt();
    final subordinate=people.where((p)=>p.rank==PoliticalRank.king&&!p.removedFromCourt).firstOrNull;
@@ -185,6 +200,7 @@ class PhaseFiveState {
   if(spousePregnant&&pregnancyStartDay!=null&&day-pregnancyStartDay!>=280){spousePregnant=false;pregnancyStartDay=null;children++;news.insert(0,WorldNews(day,'A child is born','A new member joins the household and may later enter the succession record.',NewsCategory.family));}
   _evaluateCampaign();
  }
+ void _advanceIndependentRealms(){for(final realm in aiRealms){realm.lastDecisionDay=day;final pressure=realm.stability<42||realm.food<20||realm.grievance>=55;if(pressure){realm.lastAction=AiPolicyAction.recover;realm.food=(realm.food+12).clamp(0,150);realm.stability=(realm.stability+4).clamp(0,100);realm.grievance=(realm.grievance-3).clamp(0,100);realm.treasury=(realm.treasury-8).clamp(0,999);}else if(realm.treasury>=65&&realm.stability>=55&&realm.ambition>=55){realm.lastAction=AiPolicyAction.invest;realm.treasury-=18;realm.stability=(realm.stability+2).clamp(0,100);realm.military=(realm.military+1).clamp(0,100);realm.food=(realm.food-2).clamp(0,150);}else if(realm.stability>=58&&realm.ambition>=65&&realm.tradeLinks<3){realm.lastAction=AiPolicyAction.negotiate;realm.tradeLinks++;realm.treasury+=8;realm.stability=(realm.stability+1).clamp(0,100);}else{realm.lastAction=AiPolicyAction.consolidate;realm.treasury+=12;realm.food=(realm.food+3).clamp(0,150);realm.stability=(realm.stability+1).clamp(0,100);}if(realm.food<15){realm.stability=(realm.stability-3).clamp(0,100);realm.grievance=(realm.grievance+4).clamp(0,100);}if(realm.treasury>220)realm.treasury=220;}}
  void _applyStartingBackground(){
   switch(playerBackground){
    case 'Merchant family':treasury+=25;for(final t in empire.territories){t.trade=(t.trade+5).clamp(0,100);}break;
@@ -322,6 +338,7 @@ class PhaseFiveState {
   'playerDetection':playerDetection,'playerIntrigue':playerIntrigue,
   'generatedPersonCounter':generatedPersonCounter,'rivalPlotActive':rivalPlotActive,
   'rivalPlotDiscovered':rivalPlotDiscovered,'rivalPlotter':rivalPlotter,
+  'aiRealms':aiRealms.map((r)=>{'id':r.id,'name':r.name,'region':r.region,'capital':r.capital,'ruler':r.ruler,'rulerTitle':r.rulerTitle,'treasury':r.treasury,'stability':r.stability,'food':r.food,'military':r.military,'ambition':r.ambition,'tradeLinks':r.tradeLinks,'grievance':r.grievance,'lastDecisionDay':r.lastDecisionDay,'lastAction':r.lastAction.name}).toList(),
   'empire':{
    'heldTitles':empire.heldTitles,'playerReligion':empire.playerReligion,
    'imperialPetitionFiled':empire.imperialPetitionFiled,'goldRequestFiled':empire.goldRequestFiled,
@@ -377,6 +394,7 @@ class PhaseFiveState {
   state.playerDetection=n(data['playerDetection'],24);state.playerIntrigue=n(data['playerIntrigue'],45);
   state.generatedPersonCounter=n(data['generatedPersonCounter'],4);state.rivalPlotActive=b(data['rivalPlotActive']);
   state.rivalPlotDiscovered=b(data['rivalPlotDiscovered']);state.rivalPlotter=s(data['rivalPlotter'],'Adeyemi Akinyemi');
+  final savedAi=l(data['aiRealms']);if(savedAi.isNotEmpty){state.aiRealms.clear();for(final raw in savedAi){final r=m(raw);state.aiRealms.add(AiRealmState(id:s(r['id']),name:s(r['name']),region:s(r['region']),capital:s(r['capital']),ruler:s(r['ruler']),rulerTitle:s(r['rulerTitle']),treasury:n(r['treasury']),stability:n(r['stability']),food:n(r['food']),military:n(r['military']),ambition:n(r['ambition']),tradeLinks:n(r['tradeLinks']),grievance:n(r['grievance']),lastDecisionDay:n(r['lastDecisionDay'],1),lastAction:en(AiPolicyAction.values,r['lastAction'],AiPolicyAction.consolidate)));}}
   final em=m(data['empire']);
   state.empire.heldTitles=n(em['heldTitles'],1);state.empire.playerReligion=s(em['playerReligion'],'Yoruba traditional religion');
   state.empire.imperialPetitionFiled=b(em['imperialPetitionFiled']);state.empire.goldRequestFiled=b(em['goldRequestFiled']);
