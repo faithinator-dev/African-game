@@ -385,6 +385,11 @@ const beninPolity1500 = HistoricalPolitySnapshot(
   rulerName: 'Ozolua',
   rulerTitle: 'Oba',
   boundaryNote: 'No reviewed 1500 political polygon is included. The point marks the capital region only.',
+  institutions: [
+    'Oba-centred hereditary kingship and royal court',
+    'Specialist occupational guild traditions serving palace and city life',
+    'Royal patronage of court arts and skilled craft production',
+  ],
   settlementIds: ['benin-city'],
 );
 
