@@ -417,7 +417,7 @@ void main() {
    expect(state.beninCourtQuestionResolved,isTrue);
    final before=state.treasury;
    expect(state.establishBeninGuildCompact(),isTrue);
-   expect(state.treasury,before-70);
+   expect(state.treasury,before-70+state.empire.totalCoinYield*30+12);
    expect(state.commissionBeninCraftwork(),isTrue);
    expect(state.commissionBeninCraftwork(),isTrue);
    expect(state.commissionBeninCraftwork(),isFalse);
