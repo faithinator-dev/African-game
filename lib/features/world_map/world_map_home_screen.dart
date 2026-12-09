@@ -546,6 +546,14 @@ class _WorldMapHomeScreenState extends State<WorldMapHomeScreen> with WidgetsBin
       _meter('Grievance',realm.playerGrievance),
       Text('Court stability ${realm.stability} · Military readiness ${realm.military} · Policy: ${realm.lastAction.name}',style:const TextStyle(color:muted,fontSize:10)),
       Text(realm.tradeTreatyUntilDay>sim.day?'Trade treaty: ${realm.tradeTreatyUntilDay-sim.day} days remaining':realm.nonAggressionUntilDay>sim.day?'Non-aggression: ${realm.nonAggressionUntilDay-sim.day} days remaining':'No active bilateral treaty',style:const TextStyle(color:gold,fontSize:10)),
+      if(realm.pendingDiplomaticOffer.isNotEmpty)...[
+       const SizedBox(height:7),
+       Text('FOREIGN PROPOSAL · ${realm.pendingDiplomaticOffer=='trade'?'ONE-YEAR TRADE TREATY':'SIX-MONTH NON-AGGRESSION PACT'} · ${realm.pendingOfferExpiresDay-sim.day} DAYS TO RESPOND',style:const TextStyle(color:gold,fontSize:9,fontWeight:FontWeight.w800)),
+       Wrap(spacing:6,children:[
+        FilledButton(onPressed:realm.pendingDiplomaticOffer=='trade'?sim.activeTradeAgreements>=2:sim.activeMilitaryPacts>=1?null:(){setState(()=>sim.respondToAiOffer(realm.id,accept:true));_autosave();},child:const Text('Accept proposal')),
+        OutlinedButton(onPressed:(){setState(()=>sim.respondToAiOffer(realm.id,accept:false));_autosave();},child:const Text('Decline')),
+       ]),
+      ],
       Wrap(spacing:6,runSpacing:4,children:[
        OutlinedButton(onPressed:sim.treasury<20?null:(){setState(()=>sim.improveAiRelations(realm.id));_autosave();},child:const Text('Send delegation · 20')),
        OutlinedButton(onPressed:sim.treasury<30||sim.activeTradeAgreements>=2?null:(){setState(()=>sim.proposeAiTradeTreaty(realm.id));_autosave();},child:const Text('Propose trade · 30')),
