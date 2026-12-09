@@ -414,16 +414,20 @@ void main() {
    expect(state.beninCraftCommissionsCompleted,2);
    expect(state.beninGuildCompactEstablished,isTrue);
    expect(state.beninTradeCharterEstablished,isFalse);
+   expect(state.secureBeninTradeTreaty(),isTrue);
+   expect(state.beninTradeTreatySecured,isTrue);
+   expect(state.aiRealmById('portugal')!.tradeTreatyUntilDay,state.day+365);
   });
   test('Benin campaign state survives save and restore without changing Oyo campaign rules', () {
    final benin=PhaseFiveState(playerName:'Ozolua',startingPolity:'Kingdom of Benin',playerRole:'Oba',enableStewardshipCampaign:true);
-   benin.beninGuildCompactEstablished=true;benin.beninCraftCommissionsCompleted=1;benin.beninCourtQuestionResolved=true;benin.beninTradeCharterEstablished=true;
+   benin.beninGuildCompactEstablished=true;benin.beninCraftCommissionsCompleted=1;benin.beninCourtQuestionResolved=true;benin.beninTradeCharterEstablished=true;benin.beninTradeTreatySecured=true;
    final restored=PhaseFiveState.fromSaveData(benin.toSaveData());
    expect(restored.isBeninCampaign,isTrue);
    expect(restored.beninGuildCompactEstablished,isTrue);
    expect(restored.beninCraftCommissionsCompleted,1);
    expect(restored.beninCourtQuestionResolved,isTrue);
    expect(restored.beninTradeCharterEstablished,isTrue);
+   expect(restored.beninTradeTreatySecured,isTrue);
    final oyo=PhaseFiveState(enableStewardshipCampaign:true);
    expect(oyo.isBeninCampaign,isFalse);
    expect(oyo.campaignDeadlineDay,1096);
