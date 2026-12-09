@@ -348,7 +348,7 @@ class PhaseFiveState {
    playerAmbition:s(data['playerAmbition'],'Earn trust through service'),
    enableStewardshipCampaign:b(data['enableStewardshipCampaign']),
   );
-  state.speed=n(data['speed']).clamp(0,5);
+  state.speed=n(data['speed']).clamp(0,5).toInt();
   state.treasury=n(data['treasury'],120);state.food=n(data['food'],90);
   state.knowledge=n(data['knowledge'],12);state.stability=n(data['stability'],68);
   state.activeTradeAgreements=n(data['activeTradeAgreements']);state.activeMilitaryPacts=n(data['activeMilitaryPacts']);
