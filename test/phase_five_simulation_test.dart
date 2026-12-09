@@ -262,6 +262,48 @@ void main() {
    expect(after.lastAction,before.lastAction);
    expect(after.lastDecisionDay,before.lastDecisionDay);
   });
+  test('selected starting polity is not seeded as its own independent rival', () {
+   final state=PhaseFiveState(startingPolity:'Songhai Empire');
+   expect(state.aiRealms.any((realm)=>realm.id=='songhai'),isFalse);
+   expect(state.aiRealms.any((realm)=>realm.id=='oyo'),isTrue);
+  });
+  test('diplomatic delegation improves trust and reduces grievance', () {
+   final state=PhaseFiveState();
+   final realm=state.aiRealmById('benin')!;
+   realm.playerTrust=40;
+   realm.playerGrievance=20;
+   final before=state.treasury;
+   expect(state.improveAiRelations('benin'),isTrue);
+   expect(state.treasury,before-20);
+   expect(realm.playerTrust,52);
+   expect(realm.playerGrievance,12);
+   expect(state.improveAiRelations('unknown-realm'),isFalse);
+  });
+  test('trade treaty requires trust and has a one-year duration', () {
+   final state=PhaseFiveState();
+   final realm=state.aiRealmById('benin')!;
+   realm.playerTrust=44;
+   expect(state.proposeAiTradeTreaty('benin'),isFalse);
+   realm.playerTrust=50;
+   expect(state.proposeAiTradeTreaty('benin'),isTrue);
+   expect(realm.tradeTreatyUntilDay,state.day+365);
+   expect(state.activeTradeAgreements,1);
+   expect(state.proposeAiTradeTreaty('benin'),isFalse);
+  });
+  test('non-aggression pact requires strong relations and persists', () {
+   final state=PhaseFiveState();
+   final realm=state.aiRealmById('benin')!;
+   realm.playerTrust=60;
+   realm.playerGrievance=10;
+   expect(state.offerAiNonAggressionPact('benin'),isTrue);
+   expect(realm.nonAggressionUntilDay,state.day+180);
+   expect(state.activeMilitaryPacts,1);
+   expect(state.offerAiNonAggressionPact('songhai'),isFalse);
+   final restored=PhaseFiveState.fromSaveData(state.toSaveData());
+   final savedRealm=restored.aiRealmById('benin')!;
+   expect(savedRealm.playerTrust,64);
+   expect(savedRealm.nonAggressionUntilDay,state.day+180);
+  });
   test('pregnancy event is dated from announcement', () {
    final state=PhaseFiveState();
    state.announcePregnancy();
