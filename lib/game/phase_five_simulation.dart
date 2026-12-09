@@ -139,6 +139,7 @@ class PhaseFiveState {
  int beninCraftCommissionsCompleted=0;
  bool beninGuildCompactEstablished=false,beninTradeCharterEstablished=false,beninTradeTreatySecured=false,beninCourtQuestionPending=false,beninCourtQuestionResolved=false;
  int beninCourtConfidence=58;
+ int beninLastAudienceDay=-1000;
 
  CampaignOutcome campaignOutcome=CampaignOutcome.active;
  String? campaignOutcomeReason;
@@ -294,7 +295,20 @@ class PhaseFiveState {
   if(campaignOutcome!=CampaignOutcome.active)return;
   if(stability<=0){_finishCampaign(CampaignOutcome.defeat,'Realm stability collapsed and the court lost the ability to govern.');return;}
   if(campaignObjectives.every((o)=>o.completed)){_finishCampaign(CampaignOutcome.victory,isBeninCampaign?'You secured the royal court, established guild and market institutions, patronised craft production, strengthened external exchange and preserved the treasury.':'You secured public confidence, strengthened the court, invested in the realm, opened trade and settled the provincial question.');return;}
-  if(day>=campaignDeadlineDay){_finishCampaign(CampaignOutcome.defeat,'The three-year stewardship deadline passed before all campaign objectives were completed.');}
+  if(day>=campaignDeadlineDay){_finishCampaign(CampaignOutcome.defeat,isBeninCampaign?'The four-year royal court deadline passed before all Benin objectives were completed.':'The three-year stewardship deadline passed before all Oyo campaign objectives were completed.');}
+ }
+ bool holdBeninCourtAudience(){
+  if(!isBeninCampaign||treasury<20||day-beninLastAudienceDay<90||campaignOutcome!=CampaignOutcome.active)return false;
+  treasury-=20;beninLastAudienceDay=day;beninCourtConfidence=(beninCourtConfidence+5).clamp(0,100);
+  final guild=people.where((p)=>p.role.contains('guild liaison')).firstOrNull;
+  final market=people.where((p)=>p.role.contains('market representative')).firstOrNull;
+  final adviser=people.where((p)=>p.role.contains('household adviser')).firstOrNull;
+  if(guild!=null){guild.stats.trust=(guild.stats.trust+5).clamp(0,100);guild.stats.loyalty=(guild.stats.loyalty+4).clamp(0,100);}
+  if(market!=null){market.stats.trust=(market.stats.trust+5).clamp(0,100);market.stats.loyalty=(market.stats.loyalty+3).clamp(0,100);}
+  if(adviser!=null)adviser.stats.trust=(adviser.stats.trust+3).clamp(0,100);
+  stability=(stability+1).clamp(0,100);
+  record('Royal court audience','The Oba heard petitions from palace advisers, craft guild representatives and city market voices. Relationships and court confidence improved.',NewsCategory.politics);
+  advanceDays(15);return true;
  }
  bool resolveBeninCourtQuestion({required bool recogniseGuildVoice}){
   if(!isBeninCampaign||!beninCourtQuestionPending||beninCourtQuestionResolved)return false;
@@ -439,7 +453,7 @@ class PhaseFiveState {
   'treasury':treasury,'food':food,'knowledge':knowledge,'stability':stability,
   'activeTradeAgreements':activeTradeAgreements,'activeMilitaryPacts':activeMilitaryPacts,
   'campaignOutcome':campaignOutcome.name,'campaignOutcomeReason':campaignOutcomeReason,
-  'beninCraftCommissionsCompleted':beninCraftCommissionsCompleted,'beninGuildCompactEstablished':beninGuildCompactEstablished,'beninTradeCharterEstablished':beninTradeCharterEstablished,'beninTradeTreatySecured':beninTradeTreatySecured,'beninCourtQuestionPending':beninCourtQuestionPending,'beninCourtQuestionResolved':beninCourtQuestionResolved,'beninCourtConfidence':beninCourtConfidence,
+  'beninCraftCommissionsCompleted':beninCraftCommissionsCompleted,'beninGuildCompactEstablished':beninGuildCompactEstablished,'beninTradeCharterEstablished':beninTradeCharterEstablished,'beninTradeTreatySecured':beninTradeTreatySecured,'beninCourtQuestionPending':beninCourtQuestionPending,'beninCourtQuestionResolved':beninCourtQuestionResolved,'beninCourtConfidence':beninCourtConfidence,'beninLastAudienceDay':beninLastAudienceDay,
   'developmentProjectsCompleted':developmentProjectsCompleted,'foodProductionBonus':foodProductionBonus,
   'starvationMonths':starvationMonths,'granaryBuilt':granaryBuilt,
   'marketCharterEstablished':marketCharterEstablished,'roadNetworkBuilt':roadNetworkBuilt,
@@ -494,7 +508,7 @@ class PhaseFiveState {
   state.activeTradeAgreements=n(data['activeTradeAgreements']);state.activeMilitaryPacts=n(data['activeMilitaryPacts']);
   state.campaignOutcome=en(CampaignOutcome.values,data['campaignOutcome'],CampaignOutcome.active);
   state.campaignOutcomeReason=data['campaignOutcomeReason'] is String? data['campaignOutcomeReason'] as String : null;
-  state.beninCraftCommissionsCompleted=n(data['beninCraftCommissionsCompleted']);state.beninGuildCompactEstablished=b(data['beninGuildCompactEstablished']);state.beninTradeCharterEstablished=b(data['beninTradeCharterEstablished']);state.beninTradeTreatySecured=b(data['beninTradeTreatySecured']);state.beninCourtQuestionPending=b(data['beninCourtQuestionPending']);state.beninCourtQuestionResolved=b(data['beninCourtQuestionResolved']);state.beninCourtConfidence=n(data['beninCourtConfidence'],58);
+  state.beninCraftCommissionsCompleted=n(data['beninCraftCommissionsCompleted']);state.beninGuildCompactEstablished=b(data['beninGuildCompactEstablished']);state.beninTradeCharterEstablished=b(data['beninTradeCharterEstablished']);state.beninTradeTreatySecured=b(data['beninTradeTreatySecured']);state.beninCourtQuestionPending=b(data['beninCourtQuestionPending']);state.beninCourtQuestionResolved=b(data['beninCourtQuestionResolved']);state.beninCourtConfidence=n(data['beninCourtConfidence'],58);state.beninLastAudienceDay=n(data['beninLastAudienceDay'],-1000);
   state.developmentProjectsCompleted=n(data['developmentProjectsCompleted']);
   state.foodProductionBonus=n(data['foodProductionBonus'],2);state.starvationMonths=n(data['starvationMonths']);
   state.granaryBuilt=b(data['granaryBuilt']);state.marketCharterEstablished=b(data['marketCharterEstablished']);
