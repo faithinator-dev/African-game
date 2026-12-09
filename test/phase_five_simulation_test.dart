@@ -350,6 +350,31 @@ void main() {
    expect(state.activeTradeAgreements,0);
    expect(state.activeMilitaryPacts,0);
   });
+  test('foreign courts penalise prolonged instability and remember assessments', () {
+   final state=PhaseFiveState();
+   final realm=state.aiRealmById('benin')!;
+   realm.playerTrust=50;
+   realm.playerGrievance=0;
+   state.stability=30;
+   state.advanceDays(89);
+   expect(realm.playerTrust,47);
+   expect(realm.playerGrievance,6);
+   expect(realm.lastAssessmentDay,90);
+   final restored=PhaseFiveState.fromSaveData(state.toSaveData());
+   expect(restored.aiRealmById('benin')!.lastAssessmentDay,90);
+   expect(restored.aiRealmById('benin')!.playerGrievance,6);
+  });
+  test('foreign confidence improves when stability and public support recover', () {
+   final state=PhaseFiveState();
+   final realm=state.aiRealmById('benin')!;
+   realm.playerTrust=60;
+   realm.playerGrievance=10;
+   state.stability=80;
+   for(final territory in state.empire.territories){territory.publicSupport=80;}
+   state.advanceDays(89);
+   expect(realm.playerTrust,greaterThan(60));
+   expect(realm.playerGrievance,lessThan(10));
+  });
   test('pregnancy event is dated from announcement', () {
    final state=PhaseFiveState();
    state.announcePregnancy();
