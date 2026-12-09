@@ -348,12 +348,12 @@ class PhaseFiveState {
    playerAmbition:s(data['playerAmbition'],'Earn trust through service'),
    enableStewardshipCampaign:b(data['enableStewardshipCampaign']),
   );
-  state.speed=n(data['speed']).clamp(0,5).toInt();
+  state.speed=0; // Always resume paused; never let offline time advance unexpectedly.
   state.treasury=n(data['treasury'],120);state.food=n(data['food'],90);
   state.knowledge=n(data['knowledge'],12);state.stability=n(data['stability'],68);
   state.activeTradeAgreements=n(data['activeTradeAgreements']);state.activeMilitaryPacts=n(data['activeMilitaryPacts']);
   state.campaignOutcome=en(CampaignOutcome.values,data['campaignOutcome'],CampaignOutcome.active);
-  state.campaignOutcomeReason=data['campaignOutcomeReason'] as String?;
+  state.campaignOutcomeReason=data['campaignOutcomeReason'] is String? data['campaignOutcomeReason'] as String : null;
   state.developmentProjectsCompleted=n(data['developmentProjectsCompleted']);
   state.foodProductionBonus=n(data['foodProductionBonus'],2);state.starvationMonths=n(data['starvationMonths']);
   state.granaryBuilt=b(data['granaryBuilt']);state.marketCharterEstablished=b(data['marketCharterEstablished']);
@@ -370,7 +370,7 @@ class PhaseFiveState {
   state.empire.heldTitles=n(em['heldTitles'],1);state.empire.playerReligion=s(em['playerReligion'],'Yoruba traditional religion');
   state.empire.imperialPetitionFiled=b(em['imperialPetitionFiled']);state.empire.goldRequestFiled=b(em['goldRequestFiled']);
   final territoryData=l(em['territories']);
-  if(territoryData.isNotEmpty){state.empire.territories.clear();for(final raw in territoryData){final t=m(raw);state.empire.territories.add(RulingTerritory(id:s(t['id']),name:s(t['name']),city:s(t['city']),region:s(t['region']),ruler:s(t['ruler']),rulerTitle:s(t['rulerTitle']),ownerRealm:t['ownerRealm'] as String?,isImperialHolding:b(t['isImperialHolding']),population:n(t['population']),prosperity:n(t['prosperity']),publicSupport:n(t['publicSupport']),barracks:n(t['barracks']),trade:n(t['trade']),governance:n(t['governance']),military:n(t['military']),strategy:n(t['strategy']),religion:s(t['religion']),coinName:s(t['coinName']),lat:(t['lat'] as num?)?.toDouble()??0,lon:(t['lon'] as num?)?.toDouble()??0));}}
+  if(territoryData.isNotEmpty){state.empire.territories.clear();for(final raw in territoryData){final t=m(raw);state.empire.territories.add(RulingTerritory(id:s(t['id']),name:s(t['name']),city:s(t['city']),region:s(t['region']),ruler:s(t['ruler']),rulerTitle:s(t['rulerTitle']),ownerRealm:t['ownerRealm'] is String ? t['ownerRealm'] as String : null,isImperialHolding:b(t['isImperialHolding']),population:n(t['population']),prosperity:n(t['prosperity']),publicSupport:n(t['publicSupport']),barracks:n(t['barracks']),trade:n(t['trade']),governance:n(t['governance']),military:n(t['military']),strategy:n(t['strategy']),religion:s(t['religion']),coinName:s(t['coinName']),lat:(t['lat'] as num?)?.toDouble()??0,lon:(t['lon'] as num?)?.toDouble()??0));}}
   state.empire.claims.clear();for(final raw in l(em['claims'])){final c=m(raw);state.empire.claims.add(PoliticalClaim(id:s(c['id']),claimant:s(c['claimant']),target:s(c['target']),opponentRealm:s(c['opponentRealm']),scope:en(ClaimScope.values,c['scope'],ClaimScope.city),basis:s(c['basis']),filedDay:n(c['filedDay']),expiresDay:n(c['expiresDay']),meetingHeld:b(c['meetingHeld']),accepted:b(c['accepted']),resolved:b(c['resolved']),campaignStarted:b(c['campaignStarted'])));}
   state.empire.truces.clear();for(final raw in l(em['truces'])){final t=m(raw);state.empire.truces.add(CampaignTruce(firstRealm:s(t['firstRealm']),secondRealm:s(t['secondRealm']),endsOnDay:n(t['endsOnDay'])));}
   state.empire.heroes.clear();for(final raw in l(em['heroes'])){final h=m(raw);state.empire.heroes.add(HeroRecord(name:s(h['name']),speciality:s(h['speciality']),reputation:n(h['reputation']),hireCost:n(h['hireCost']),hired:b(h['hired'])));}
@@ -387,7 +387,7 @@ class PhaseFiveState {
   state.wars.clear();for(final raw in l(data['wars'])){final w=m(raw);final war=WarCampaign(attacker:s(w['attacker']),defender:s(w['defender']),city:s(w['city']),lat:(w['lat'] as num?)?.toDouble()??0,lon:(w['lon'] as num?)?.toDouble()??0);war.truceSigned=b(w['truceSigned']);state.wars.add(war);}
   state.throneClaims.clear();for(final raw in l(data['throneClaims'])){final c=m(raw);final claim=ThroneClaim(claimant:s(c['claimant']),basis:s(c['basis']),support:n(c['support']));claim.resolved=b(c['resolved']);state.throneClaims.add(claim);}
   state.internalConflicts.clear();for(final raw in l(data['internalConflicts'])){final c=m(raw);final conflict=InternalConflictRecord(ruler:s(c['ruler']),challenger:s(c['challenger']),day:n(c['day']));conflict.resolved=b(c['resolved']);state.internalConflicts.add(conflict);}
-  state.covertPlots.clear();for(final raw in l(data['covertPlots'])){final p=m(raw);final plot=CovertPlotRecord(id:s(p['id']),targetName:s(p['targetName']),startedDay:n(p['startedDay']));plot.agentName=p['agentName'] as String?;plot.resolved=b(p['resolved']);plot.succeeded=b(p['succeeded']);plot.sponsorExposed=b(p['sponsorExposed']);state.covertPlots.add(plot);}
+  state.covertPlots.clear();for(final raw in l(data['covertPlots'])){final p=m(raw);final plot=CovertPlotRecord(id:s(p['id']),targetName:s(p['targetName']),startedDay:n(p['startedDay']));plot.agentName=p['agentName'] is String ? p['agentName'] as String : null;plot.resolved=b(p['resolved']);plot.succeeded=b(p['succeeded']);plot.sponsorExposed=b(p['sponsorExposed']);state.covertPlots.add(plot);}
   return state;
  }
 
