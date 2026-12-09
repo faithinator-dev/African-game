@@ -403,6 +403,12 @@ void main() {
    final state=PhaseFiveState(playerName:'Ozolua',startingPolity:'Kingdom of Benin',playerRole:'Oba',enableStewardshipCampaign:true);
    for(var i=0;i<120;i++){state.advanceDay();}
    expect(state.beninCourtQuestionPending,isTrue);
+   final courtBefore=state.treasury;
+   expect(state.holdBeninCourtAudience(),isTrue);
+   expect(state.treasury,courtBefore-20);
+   expect(state.holdBeninCourtAudience(),isFalse);
+   for(var i=0;i<105;i++){state.advanceDay();}
+   expect(state.holdBeninCourtAudience(),isTrue);
    expect(state.resolveBeninCourtQuestion(recogniseGuildVoice:true),isTrue);
    expect(state.beninCourtQuestionResolved,isTrue);
    final before=state.treasury;
@@ -420,7 +426,7 @@ void main() {
   });
   test('Benin campaign state survives save and restore without changing Oyo campaign rules', () {
    final benin=PhaseFiveState(playerName:'Ozolua',startingPolity:'Kingdom of Benin',playerRole:'Oba',enableStewardshipCampaign:true);
-   benin.beninGuildCompactEstablished=true;benin.beninCraftCommissionsCompleted=1;benin.beninCourtQuestionResolved=true;benin.beninTradeCharterEstablished=true;benin.beninTradeTreatySecured=true;
+   benin.beninGuildCompactEstablished=true;benin.beninCraftCommissionsCompleted=1;benin.beninCourtQuestionResolved=true;benin.beninTradeCharterEstablished=true;benin.beninTradeTreatySecured=true;benin.beninLastAudienceDay=120;
    final restored=PhaseFiveState.fromSaveData(benin.toSaveData());
    expect(restored.isBeninCampaign,isTrue);
    expect(restored.beninGuildCompactEstablished,isTrue);
@@ -428,6 +434,7 @@ void main() {
    expect(restored.beninCourtQuestionResolved,isTrue);
    expect(restored.beninTradeCharterEstablished,isTrue);
    expect(restored.beninTradeTreatySecured,isTrue);
+   expect(restored.beninLastAudienceDay,120);
    final oyo=PhaseFiveState(enableStewardshipCampaign:true);
    expect(oyo.isBeninCampaign,isFalse);
    expect(oyo.campaignDeadlineDay,1096);
