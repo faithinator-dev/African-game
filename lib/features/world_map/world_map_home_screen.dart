@@ -149,7 +149,7 @@ class _WorldMapHomeScreenState extends State<WorldMapHomeScreen> with WidgetsBin
  ]);
 
  Widget _dashboard()=>_list('YOUR KINGDOM','Your people, court, economy and institutions',[
-  _hero(widget.enableStewardshipCampaign?'OYO 1500 · STEWARDSHIP CAMPAIGN':'HISTORICAL WORLD ATLAS',widget.enableStewardshipCampaign?'${sim.playerName} · Ruler of ${sim.startingPolity}':'Choose Oyo on the map to begin the first playable campaign'),
+  _hero(widget.enableStewardshipCampaign?(sim.isBeninCampaign?'BENIN 1500 · ROYAL COURT CAMPAIGN':'OYO 1500 · STEWARDSHIP CAMPAIGN'):'HISTORICAL WORLD ATLAS',widget.enableStewardshipCampaign?'${sim.playerName} · ${sim.isBeninCampaign?'Oba':'Ruler'} of ${sim.startingPolity}':'Choose Oyo on the map to begin the first playable campaign'),
    if(widget.enableStewardshipCampaign)_campaignPanel(),
    if(!widget.enableStewardshipCampaign)...[ _card('No active campaign','Explore the world atlas, then select Oyo to start the first playable scenario.',Icons.flag), if(hasSavedCampaign)_card('Continue saved campaign','Resume ${savedCampaign?['playerName']??'your ruler'} · ${savedCampaign?['startingPolity']??'Oyo'} · day ${savedCampaign?['day']??1}',Icons.play_arrow,onTap:_continueSavedCampaign), ],
    Wrap(spacing:8,runSpacing:8,children:[
