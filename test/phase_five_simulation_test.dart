@@ -163,6 +163,28 @@ void main() {
    expect(state.campaignOutcomeReason,isNotNull);
    expect(state.speed,0);
   });
+  test('campaign save round-trip restores economy, objectives, people and pending events', () {
+   final original=PhaseFiveState(playerName:'Akin',enableStewardshipCampaign:true);
+   original.advanceDays(29);
+   original.resolveThroneClaim('Adeyemi Akinyemi',recognise:true);
+   original.buildGranary();
+   original.people.first.stats.trust=91;
+   original.empire.territories.first.publicSupport=83;
+   original.record('Saved chronicle','A test event that must survive restoration.',NewsCategory.diplomacy);
+   final restored=PhaseFiveState.fromSaveData(original.toSaveData());
+   expect(restored.day,original.day);
+   expect(restored.playerName,'Akin');
+   expect(restored.treasury,original.treasury);
+   expect(restored.food,original.food);
+   expect(restored.granaryBuilt,isTrue);
+   expect(restored.developmentProjectsCompleted,1);
+   expect(restored.campaignOutcome,original.campaignOutcome);
+   expect(restored.people.first.stats.trust,91);
+   expect(restored.empire.territories.first.publicSupport,83);
+   expect(restored.throneClaims.single.resolved,isTrue);
+   expect(restored.news.first.title,'Saved chronicle');
+   expect(restored.campaignObjectives.length,7);
+  });
   test('pregnancy event is dated from announcement', () {
    final state=PhaseFiveState();
    state.announcePregnancy();
