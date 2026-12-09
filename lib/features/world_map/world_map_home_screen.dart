@@ -210,6 +210,7 @@ class _WorldMapHomeScreenState extends State<WorldMapHomeScreen> with WidgetsBin
    if(sim.isBeninCampaign)...[
     const Divider(color:Colors.white12,height:18),const Text('BENIN COURT & CITY ECONOMY · 30 DAYS PER DECISION',style:TextStyle(color:gold,fontWeight:FontWeight.w800,fontSize:9,letterSpacing:1)),
     const SizedBox(height:8),Wrap(spacing:7,runSpacing:7,children:[
+     _campaignAction('Court audience','20 coin · 15 days',sim.treasury<20||sim.day-sim.beninLastAudienceDay<90,sim.holdBeninCourtAudience,'A court audience costs 20 coin and can be held once every 90 days.'),
      _campaignAction('Guild compact','70 coin',sim.beninGuildCompactEstablished||sim.treasury<70,sim.establishBeninGuildCompact,'The guild compact needs 70 coin or has already been established.'),
      _campaignAction('Royal craft commission','45 coin',!sim.beninGuildCompactEstablished||sim.beninCraftCommissionsCompleted>=2||sim.treasury<45,sim.commissionBeninCraftwork,'Establish the guild compact first; each commission costs 45 coin.'),
      _campaignAction('Market charter','65 coin',sim.beninTradeCharterEstablished||sim.treasury<65,sim.establishBeninTradeCharter,'The market charter needs 65 coin or has already been issued.'),
