@@ -304,6 +304,39 @@ void main() {
    expect(savedRealm.playerTrust,64);
    expect(savedRealm.nonAggressionUntilDay,state.day+180);
   });
+  test('independent court can initiate a trade proposal and player can accept it', () {
+   final state=PhaseFiveState();
+   final realm=state.aiRealmById('benin')!;
+   realm.stability=80;
+   realm.playerTrust=80;
+   realm.tradeLinks=0;
+   state.advanceDays(29);
+   expect(realm.pendingDiplomaticOffer,'trade');
+   expect(realm.pendingOfferExpiresDay,120);
+   expect(state.news.any((entry)=>entry.title=='Foreign trade proposal'),isTrue);
+   expect(state.respondToAiOffer('benin',accept:true),isTrue);
+   expect(realm.pendingDiplomaticOffer,'');
+   expect(realm.tradeTreatyUntilDay,state.day+365);
+   expect(state.activeTradeAgreements,1);
+  });
+  test('incoming AI diplomatic proposals persist and can be declined', () {
+   final state=PhaseFiveState();
+   final realm=state.aiRealmById('benin')!;
+   realm.stability=80;
+   realm.playerTrust=80;
+   realm.tradeLinks=0;
+   state.advanceDays(29);
+   final restored=PhaseFiveState.fromSaveData(state.toSaveData());
+   final savedRealm=restored.aiRealmById('benin')!;
+   expect(savedRealm.pendingDiplomaticOffer,'trade');
+   expect(savedRealm.pendingOfferExpiresDay,120);
+   final trust=savedRealm.playerTrust;
+   final grievance=savedRealm.playerGrievance;
+   expect(restored.respondToAiOffer('benin',accept:false),isTrue);
+   expect(savedRealm.playerTrust,trust-3);
+   expect(savedRealm.playerGrievance,grievance+5);
+   expect(savedRealm.pendingDiplomaticOffer,'');
+  });
   test('expired bilateral treaties release diplomatic slots', () {
    final state=PhaseFiveState();
    final realm=state.aiRealmById('benin')!;
