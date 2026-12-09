@@ -394,6 +394,10 @@ void main() {
    expect(state.people.skip(1).every((p)=>p.biography.contains('procedurally generated')),isTrue);
    expect(state.empire.territories.map((t)=>t.id),contains('benin-city-core'));
    expect(state.empire.territories.any((t)=>t.id=='oyo-capital'),isFalse);
+   expect(state.empire.religions.firstWhere((r)=>r.id=='edo-traditions').followers,greaterThan(0));
+   expect(state.empire.religions.firstWhere((r)=>r.id=='yoruba-traditions').followers,0);
+   expect(state.empire.cityLeaderboard.any((c)=>c.city=='Benin City'),isTrue);
+   expect(state.empire.cityLeaderboard.any((c)=>c.city=='Oyo-Ile region'),isFalse);
    expect(state.campaignObjectives.map((o)=>o.id),containsAll(['benin-guild','benin-craft','benin-trade','benin-charter','benin-court']));
    expect(state.campaignObjectives.any((o)=>o.id=='province'),isFalse);
    expect(state.campaignDeadlineDay,1461);
