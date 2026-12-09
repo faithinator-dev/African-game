@@ -231,6 +231,37 @@ void main() {
    expect(restored.wars.single.status,WarStatus.active);
    expect(restored.wars.single.startedDay,state.wars.single.startedDay);
   });
+  test('independent AI realms are seeded from atlas polities and exclude Oyo', () {
+   final state=PhaseFiveState();
+   expect(state.aiRealms.length,greaterThan(10));
+   expect(state.aiRealms.any((realm)=>realm.id=='oyo'),isFalse);
+   expect(state.aiRealms.every((realm)=>realm.treasury>0&&realm.stability>=0&&realm.stability<=100),isTrue);
+  });
+  test('independent rulers make autonomous monthly policy decisions', () {
+   final state=PhaseFiveState();
+   final realm=state.aiRealms.first;
+   final beforeTreasury=realm.treasury;
+   final beforeDay=realm.lastDecisionDay;
+   state.advanceDays(29);
+   expect(realm.lastDecisionDay,beforeDay);
+   state.advanceDay();
+   expect(realm.lastDecisionDay,30);
+   expect(realm.treasury,greaterThanOrEqualTo(0));
+   expect(realm.stability,inInclusiveRange(0,100));
+   expect(realm.treasury,isNot(beforeTreasury));
+  });
+  test('independent AI realm state survives campaign save restoration', () {
+   final state=PhaseFiveState();
+   state.advanceDays(30);
+   final before=state.aiRealms.first;
+   final restored=PhaseFiveState.fromSaveData(state.toSaveData());
+   final after=restored.aiRealms.first;
+   expect(after.id,before.id);
+   expect(after.treasury,before.treasury);
+   expect(after.stability,before.stability);
+   expect(after.lastAction,before.lastAction);
+   expect(after.lastDecisionDay,before.lastDecisionDay);
+  });
   test('pregnancy event is dated from announcement', () {
    final state=PhaseFiveState();
    state.announcePregnancy();
