@@ -1,0 +1,76 @@
+# Integrated Completion Programme — Phases 9–13
+
+This programme treats the remaining work as one connected game-development effort while preserving dependency order and verification gates.
+
+## Phase 9 — Independent AI rulers and a living political world
+
+Initial implementation:
+- Atlas polities are represented by independent AI realm records.
+- Each AI realm has its own treasury, food reserves, stability, military readiness, ambition, grievance, trade links and policy history.
+- Every in-game month each court chooses a policy: invest, negotiate, consolidate or recover.
+- Food pressure and grievances affect stability; treasury and military readiness evolve independently.
+- AI state is included in the versioned campaign snapshot and restored on load.
+- The Army overview exposes the independent courts and their current policy summaries.
+
+Important boundary: generated AI court labels are simulation actors, not claims about the names or biographies of undocumented historical rulers. The current policy engine is deterministic and deliberately modest. It is a foundation, not yet full strategic AI.
+
+## Phase 10 — More playable historical campaigns
+
+Candidate campaigns should be added only when each has:
+- A dated and sourced political snapshot.
+- Verified ruler/succession context or an explicit uncertainty note.
+- A researched capital and settlement set.
+- Institutions and political rules appropriate to the place and period.
+- Campaign-specific objectives, resources, crises and victory/defeat conditions.
+- Playtests and historical-data validation.
+
+Initial research candidates: Benin, Songhai, Kongo and Ethiopia. They are not declared playable merely because they appear in the atlas. Oyo remains the first complete campaign until each candidate passes the campaign-readiness checklist.
+
+## Phase 11 — Expanded life paths
+
+The character system should grow into distinct playable rule sets, not just different labels. Candidate paths:
+- Ruler: direct court and realm governance.
+- Noble or provincial governor: delegated authority, local revenue, court influence and obligations.
+- Military commander: command reputation, appointments, army readiness and political loyalty.
+- Merchant: trade networks, contracts, wealth and access to court.
+- Scholar or court official: knowledge, administration, legitimacy and institutional influence.
+
+Each path needs a separate progression loop, meaningful failure conditions, access restrictions and a path-specific campaign ending. A path remains unavailable until its rules and tutorial are implemented.
+
+## Phase 12 — Deeper diplomacy, economy and political simulation
+
+Planned connected systems:
+- Relationship memory and diplomatic actions with independent courts.
+- Trade routes, tariffs, market access, shortages and price pressure.
+- Alliances, guarantees, tribute and negotiated settlements.
+- Succession, regency, legitimacy and factional politics.
+- Autonomous claims and conflict decisions for AI realms.
+- Territorial administration, local support and post-conflict recovery.
+- Clear event provenance separating historical context from alternate-history simulation.
+
+Diplomacy and war decisions must be grounded in game state, have visible costs, and produce chronicle entries.
+
+## Phase 13 — Integration and production readiness
+
+Release gate:
+- Save schema migrations, corruption recovery and multi-slot regression tests.
+- Performance profiling with all supported AI realms active.
+- Offline/poor-network behaviour for map and media assets.
+- Accessibility, responsive layouts and readable UI.
+- Tutorial, campaign selection, settings and help.
+- Balance passes across campaign starts and life paths.
+- Full test coverage for win/loss conditions, save/load, AI decisions and diplomatic outcomes.
+- Historical-data review and clear labels for uncertain evidence.
+- Device playtesting, crash checks and release build validation.
+
+## Definition of core feature-complete
+
+The game is not core feature-complete until the player can:
+1. Start and finish more than one researched campaign.
+2. Play multiple distinct life paths with different progression.
+3. Interact with independent AI realms that pursue their own interests.
+4. Conduct diplomacy and war with meaningful negotiated outcomes.
+5. Save, close, reopen and continue without losing simulation state.
+6. Reach meaningful victory and defeat outcomes and replay with different choices.
+
+The current commit implements the first independent-realm simulation foundation. Phases 10–13 remain active work and are not represented as completed.
