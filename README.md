@@ -92,3 +92,9 @@ flutter run
 ## Campaign persistence (Phase 7)
 
 The Oyo stewardship campaign now supports local versioned saves, three manual save slots, autosave, continuing from the world atlas and loading a selected slot. Campaign restoration starts paused. Saves are stored on the device; cloud sync is not yet included. See [Phase 7 documentation](docs/PHASE_7_CAMPAIGN_PERSISTENCE.md).
+
+
+## Playable campaigns
+
+- **Oyo 1500** — stewardship, provincial authority and court-claim campaign.
+- **Benin 1500** — Oba Ozolua court campaign with guild compact, palace craft commissions, city-market charter, external trade and court-confidence progression. Ozolua's succession chronology remains disputed in the historical record; campaign events do not impose a false exact date.
