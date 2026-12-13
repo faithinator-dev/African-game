@@ -95,3 +95,10 @@ Historical anchors used for this campaign slice: the Art Institute of Chicago's 
 
 
 Benin trade progression now uses the independent-realm diplomacy system: the player can spend 30 coin to conclude a one-year bilateral treaty with the Portuguese monarchy if relations and treaty capacity permit. The objective records that the treaty was secured even after its term expires. This is explicitly an alternate-history campaign outcome, not a claim that this exact treaty was signed in 1500.
+
+
+## New design direction — dynasty and ruler-life RPG expansion
+
+The project now adopts a connected grand-strategy + narrative RPG direction: realm management, dynasty/family life, court storytelling and a living independent world should reinforce one another. See [Living Dynasty and Grand Strategy Expansion](LIVING_DYNASTY_AND_GRAND_STRATEGY_EXPANSION.md) for the full system requirements and staged implementation order.
+
+This is a design target, not a claim that all features are already implemented. Existing marriage/pregnancy/children fields are currently lightweight placeholders; the next substantial implementation should replace them with persistent individual family characters, heir education and succession logic. The event engine, trade routes, laws and expeditions must then build on that persistent simulation state.
