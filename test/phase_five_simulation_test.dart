@@ -112,6 +112,40 @@ void main() {
    expect(person.biography,contains('Royal secretary'));
    expect(person.age,inInclusiveRange(18,62));
   });
+  test('dynasty records are individual, validated and survive save/load', () {
+   final state=PhaseFiveState(playerName:'Akin',startingPolity:'Oyo polity');
+   expect(state.dynastyMembers,hasLength(1));
+   expect(state.dynastyMembers.single.name,'Akin');
+   expect(state.dynastyMembers.single.relationship,'Ruler');
+   expect(state.dynastyMembers.single.isHistoricalRecord,isFalse);
+   expect(state.addDynastyMember(
+    id:'family-1',name:'Adesina Akin',relationship:'Child',
+    age:8,birthYear:1492,parentIds:const ['player-ruler'],
+    traits:const ['Curious','Patient'],
+   ),isTrue);
+   expect(state.addDynastyMember(id:'family-1',name:'Duplicate',relationship:'Relative'),isFalse);
+   expect(state.addDynastyMember(id:'family-2',name:'Unknown Parent',relationship:'Parent',parentIds:const ['missing-id']),isFalse);
+   expect(state.dynastyMembers.last.parentIds,contains('player-ruler'));
+   final restored=PhaseFiveState.fromSaveData(state.toSaveData());
+   expect(restored.dynastyMembers,hasLength(2));
+   final child=restored.dynastyMembers.last;
+   expect(child.name,'Adesina Akin');
+   expect(child.age,8);
+   expect(child.birthYear,1492);
+   expect(child.parentIds,contains('player-ruler'));
+   expect(child.traits,contains('Curious'));
+   expect(restored.dynastyMembers.first.isHistoricalRecord,isFalse);
+  });
+
+  test('legacy campaign saves without dynasty data seed only the player ruler', () {
+   final state=PhaseFiveState(playerName:'Ozolua',startingPolity:'Kingdom of Benin',playerRole:'Oba');
+   final legacy=Map<String,dynamic>.from(state.toSaveData())..remove('dynastyMembers');
+   final restored=PhaseFiveState.fromSaveData(legacy);
+   expect(restored.dynastyMembers,hasLength(1));
+   expect(restored.dynastyMembers.single.name,'Ozolua');
+   expect(restored.dynastyMembers.single.culture,'edo');
+  });
+
   test('stewardship campaign begins paused with clear objectives', () {
    final state=PhaseFiveState(enableStewardshipCampaign:true);
    expect(state.speed,0);

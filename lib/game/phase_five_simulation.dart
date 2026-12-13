@@ -78,6 +78,26 @@ class WorldPerson {
  final List<String> traits;
  bool removedFromCourt=false;
 }
+/// Persistent family data. Labels remain campaign-specific: no universal
+/// household or inheritance model is imposed on every historical society.
+class DynastyMember {
+ DynastyMember({
+  required this.id, required this.name, required this.relationship,
+  required this.culture, required this.origin, this.age, this.birthYear,
+  this.biography='A member of the ruler’s recorded household or family.',
+  List<String>? traits, List<String>? parentIds, List<String>? spouseIds,
+  this.isAlive=true, this.isDesignatedHeir=false, this.isHistoricalRecord=false,
+ }) : traits=traits??const <String>[],
+      parentIds=parentIds??<String>[],
+      spouseIds=spouseIds??<String>[];
+ final String id,name,relationship,culture,origin,biography;
+ final int? age,birthYear;
+ final List<String> traits,parentIds,spouseIds;
+ bool isAlive,isDesignatedHeir;
+ /// True only for a sourced historical person; generated campaign characters default false.
+ final bool isHistoricalRecord;
+}
+
 enum WarStatus { active, attackerVictory, defenderVictory, negotiatedPeace }
 
 class WarCampaign {
@@ -125,7 +145,7 @@ class AiRealmState {
 List<AiRealmState> createInitialAiRealms(String playerRealm)=>historicalStates1500.where((state){final selected=playerRealm.trim().toLowerCase();return state.id!=selected&&state.name.toLowerCase()!=selected&&!(selected=='oyo polity'&&state.id=='oyo')&&!(selected.contains('benin')&&state.id=='benin')&&state.id!='haudenosaunee';}).map((state){final seed=state.id.codeUnits.fold<int>(0,(sum,unit)=>sum+unit);return AiRealmState(id:state.id,name:state.name,region:state.region,capital:state.capital,ruler:'${state.rulerTitle} of ${state.name}',rulerTitle:state.rulerTitle,treasury:90+seed%90,stability:45+seed%35,food:45+seed%50,military:35+seed%50,ambition:35+seed%60);}).toList();
 
 class PhaseFiveState {
- PhaseFiveState({this.day=1,this.speed=0,this.lawsLastReviewedDay=1,this.playerName='New Ruler',this.startingPolity='Oyo polity',this.playerRole='Ruler',this.playerBackground='Administrative household',this.playerAmbition='Earn trust through service',this.enableStewardshipCampaign=false}) : empire=EmpireSystems(playerRealm:startingPolity,playerRole:playerRole,playerName:playerName) { aiRealms.addAll(createInitialAiRealms(startingPolity)); if(isBeninCampaign){_configureBeninStart();} _applyStartingBackground(); }
+ PhaseFiveState({this.day=1,this.speed=0,this.lawsLastReviewedDay=1,this.playerName='New Ruler',this.startingPolity='Oyo polity',this.playerRole='Ruler',this.playerBackground='Administrative household',this.playerAmbition='Earn trust through service',this.enableStewardshipCampaign=false}) : empire=EmpireSystems(playerRealm:startingPolity,playerRole:playerRole,playerName:playerName) { aiRealms.addAll(createInitialAiRealms(startingPolity)); if(isBeninCampaign){_configureBeninStart();} _seedPlayerDynasty(); _applyStartingBackground(); }
  int day,speed,lawsLastReviewedDay;
  final String playerName,startingPolity,playerRole,playerBackground,playerAmbition;
  final bool enableStewardshipCampaign;
@@ -171,6 +191,7 @@ class PhaseFiveState {
  int marriageCount=0,children=0;
  bool spousePregnant=false;
  int? pregnancyStartDay;
+ final List<DynastyMember> dynastyMembers=[];
  final List<WorldNews> news=[];
  final List<WarCampaign> wars=[];
  final List<ThroneClaim> throneClaims=[];
@@ -404,6 +425,44 @@ class PhaseFiveState {
   _evaluateCampaign();return true;
  }
  bool upgradeTechnology(String branch){if(!technologyLevels.containsKey(branch)||knowledge<5)return false;knowledge-=5;technologyLevels[branch]=technologyLevels[branch]!+1;record('Technology improved','$branch advanced to level ${technologyLevels[branch]}.',NewsCategory.economy);return true;}
+ void _seedPlayerDynasty(){
+  if(dynastyMembers.any((member)=>member.id=='player-ruler'))return;
+  dynastyMembers.add(DynastyMember(
+   id:'player-ruler',name:playerName,relationship:'Ruler',
+   culture:isBeninCampaign?'edo':'yoruba',origin:startingPolity,
+   biography:'The player-created ruler at the head of this campaign household. This is a campaign character, not a claim about a documented historical biography.',
+   traits:const ['Player character','Dynasty founder'],
+  ));
+ }
+
+ /// Adds one persistent family member. Parent/spouse links must point to records
+ /// already in this dynasty register, preventing dangling references in saves.
+ bool addDynastyMember({
+  required String id,required String name,required String relationship,
+  String? culture,String? origin,int? age,int? birthYear,
+  String biography='A procedurally created member of the campaign household.',
+  List<String>? traits,List<String>? parentIds,List<String>? spouseIds,
+  bool isHistoricalRecord=false,
+ }){
+  final cleanId=id.trim(),cleanName=name.trim(),cleanRelationship=relationship.trim();
+  if(cleanId.isEmpty||cleanName.isEmpty||cleanRelationship.isEmpty||
+   dynastyMembers.any((member)=>member.id==cleanId)||
+   (age!=null&&(age<0||age>120)))return false;
+  final parents=parentIds??const <String>[];
+  final spouses=spouseIds??const <String>[];
+  if(parents.any((parentId)=>!dynastyMembers.any((member)=>member.id==parentId))||
+   spouses.any((spouseId)=>!dynastyMembers.any((member)=>member.id==spouseId)))return false;
+  dynastyMembers.add(DynastyMember(
+   id:cleanId,name:cleanName,relationship:cleanRelationship,
+   culture:culture??(isBeninCampaign?'edo':'yoruba'),
+   origin:origin??startingPolity,age:age,birthYear:birthYear,
+   biography:biography,traits:traits,parentIds:parents,spouseIds:spouses,
+   isHistoricalRecord:isHistoricalRecord,
+  ));
+  record('Family record added','$cleanName was added to the dynasty register as $cleanRelationship.',NewsCategory.family);
+  return true;
+ }
+
  void announcePregnancy(){spousePregnant=true;pregnancyStartDay=day;news.insert(0,WorldNews(day,'Pregnancy announced','The royal household records an expected child.',NewsCategory.family));}
  void recordMarriage(){marriageCount++;news.insert(0,WorldNews(day,'Marriage recorded','A marriage strengthens a family connection and may affect dynastic relationships.',NewsCategory.family));}
  void reviewLaws(){lawsLastReviewedDay=day;stability=(stability+3).clamp(0,100);news.insert(0,WorldNews(day,'Laws reviewed','The ruler and council have completed the scheduled law review.',NewsCategory.politics));}
@@ -480,6 +539,7 @@ class PhaseFiveState {
    'relations':empire.relations.values.map((r)=>{'otherRealm':r.otherRealm,'loyalty':r.loyalty,'trust':r.trust,'respect':r.respect,'grievance':r.grievance}).toList(),
    'religions':empire.religions.map((r)=>{'id':r.id,'name':r.name,'family':r.family,'followers':r.followers,'tolerance':r.tolerance}).toList(),
   },
+  'dynastyMembers':dynastyMembers.map((member)=>{'id':member.id,'name':member.name,'relationship':member.relationship,'culture':member.culture,'origin':member.origin,'age':member.age,'birthYear':member.birthYear,'biography':member.biography,'traits':member.traits,'parentIds':member.parentIds,'spouseIds':member.spouseIds,'isAlive':member.isAlive,'isDesignatedHeir':member.isDesignatedHeir,'isHistoricalRecord':member.isHistoricalRecord}).toList(),
   'people':people.map((p)=>{'name':p.name,'role':p.role,'rank':p.rank.name,'culture':p.culture,'origin':p.origin,'age':p.age,'birthYear':p.birthYear,'biography':p.biography,'traits':p.traits,'removedFromCourt':p.removedFromCourt,'stats':{'trust':p.stats.trust,'respect':p.stats.respect,'loyalty':p.stats.loyalty,'influence':p.stats.influence,'ambition':p.stats.ambition,'intrigue':p.stats.intrigue,'detection':p.stats.detection,'legitimacy':p.stats.legitimacy,'intelligence':p.stats.intelligence,'grievance':p.stats.grievance}}).toList(),
   'news':news.map((n)=>{'day':n.day,'title':n.title,'detail':n.detail,'category':n.category.name}).toList(),
   'wars':wars.map((w)=>{'attacker':w.attacker,'defender':w.defender,'city':w.city,'lat':w.lat,'lon':w.lon,'startedDay':w.startedDay,'progress':w.progress,'attackerStrength':w.attackerStrength,'defenderStrength':w.defenderStrength,'warExhaustion':w.warExhaustion,'status':w.status.name,'truceSigned':w.truceSigned}).toList(),
@@ -539,6 +599,25 @@ class PhaseFiveState {
   state.empire.relations.clear();for(final raw in l(em['relations'])){final r=m(raw);final relation=RealmRelation(otherRealm:s(r['otherRealm']),loyalty:n(r['loyalty'],55),trust:n(r['trust'],50),respect:n(r['respect'],50),grievance:n(r['grievance']));state.empire.relations[relation.otherRealm]=relation;}
   final savedReligions=l(em['religions']);if(savedReligions.isNotEmpty){state.empire.religions.clear();for(final raw in savedReligions){final r=m(raw);state.empire.religions.add(ReligionProfile(id:s(r['id']),name:s(r['name']),family:s(r['family']),followers:n(r['followers']),tolerance:n(r['tolerance'],50)));}}
   state.people.clear();for(final raw in l(data['people'])){final p=m(raw),st=m(p['stats']);final stats=CharacterStats(trust:n(st['trust'],50),respect:n(st['respect'],50),loyalty:n(st['loyalty'],50),influence:n(st['influence'],20),ambition:n(st['ambition'],35),intrigue:n(st['intrigue'],20),detection:n(st['detection'],20),legitimacy:n(st['legitimacy'],20),intelligence:n(st['intelligence'],40),grievance:n(st['grievance']));final person=WorldPerson(name:s(p['name']),role:s(p['role']),rank:en(PoliticalRank.values,p['rank'],PoliticalRank.subject),culture:s(p['culture'],'yoruba'),origin:s(p['origin']),age:n(p['age'],30),birthYear:n(p['birthYear'],1470),biography:s(p['biography']),traits:l(p['traits']).whereType<String>().toList(),stats:stats);person.removedFromCourt=b(p['removedFromCourt']);state.people.add(person);}
+  final savedDynasty=l(data['dynastyMembers']);
+  if(savedDynasty.isNotEmpty){
+   state.dynastyMembers.clear();
+   for(final raw in savedDynasty){
+    final member=m(raw);
+    state.dynastyMembers.add(DynastyMember(
+     id:s(member['id']),name:s(member['name']),relationship:s(member['relationship'],'Relative'),
+     culture:s(member['culture'],'yoruba'),origin:s(member['origin'],state.startingPolity),
+     age:member['age'] is num?n(member['age']):null,
+     birthYear:member['birthYear'] is num?n(member['birthYear']):null,
+     biography:s(member['biography']),traits:l(member['traits']).whereType<String>().toList(),
+     parentIds:l(member['parentIds']).whereType<String>().toList(),
+     spouseIds:l(member['spouseIds']).whereType<String>().toList(),
+     isAlive:b(member['isAlive'],true),isDesignatedHeir:b(member['isDesignatedHeir']),
+     isHistoricalRecord:b(member['isHistoricalRecord']),
+    ));
+   }
+   if(!state.dynastyMembers.any((member)=>member.id=='player-ruler'))state._seedPlayerDynasty();
+  }
   state.news.clear();for(final raw in l(data['news'])){final x=m(raw);state.news.add(WorldNews(n(x['day']),s(x['title']),s(x['detail']),en(NewsCategory.values,x['category'],NewsCategory.politics)));}
   state.wars.clear();for(final raw in l(data['wars'])){final w=m(raw);final war=WarCampaign(attacker:s(w['attacker']),defender:s(w['defender']),city:s(w['city']),lat:(w['lat'] as num?)?.toDouble()??0,lon:(w['lon'] as num?)?.toDouble()??0,startedDay:n(w['startedDay'],1),progress:n(w['progress']),attackerStrength:n(w['attackerStrength'],50),defenderStrength:n(w['defenderStrength'],50),warExhaustion:n(w['warExhaustion']),status:en(WarStatus.values,w['status'],WarStatus.active),truceSigned:b(w['truceSigned']));state.wars.add(war);}
   state.throneClaims.clear();for(final raw in l(data['throneClaims'])){final c=m(raw);final claim=ThroneClaim(claimant:s(c['claimant']),basis:s(c['basis']),support:n(c['support']));claim.resolved=b(c['resolved']);state.throneClaims.add(claim);}

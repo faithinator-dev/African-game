@@ -68,7 +68,7 @@ Build a data-driven event engine rather than hard-coding every story into screen
 
 Already present in some form: world atlas, Oyo and Benin campaign foundations, independent AI courts, basic diplomacy, strategic war/peace, character profiles, court relationships, tournaments and event/news records, technology levels, marriage count, pregnancy flag, child count, save/load.
 
-Still required before calling these systems complete: individual family-member records; marriage proposals and relationship compatibility; heir education and coming-of-age; succession and regency resolution; data-driven branching event chains; trade-route simulation; production and tariff model; law proposal/approval flow; expedition resolution; multi-generation campaign playtests; complete save migration and regression tests.
+Phase 11.1 now introduces persistent individual family-member records, parent/spouse references, a player-ruler dynasty founder record, Palace register display and backward-compatible save/load. Still required before calling these systems complete: marriage proposals and relationship compatibility; heir education and coming-of-age; succession and regency resolution; data-driven branching event chains; trade-route simulation; production and tariff model; law proposal/approval flow; expedition resolution; multi-generation campaign playtests; complete save migration and regression tests.
 
 ### Implementation order
 
