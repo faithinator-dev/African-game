@@ -714,7 +714,7 @@ class _WorldMapHomeScreenState extends State<WorldMapHomeScreen> with WidgetsBin
     Text('Started on day ${w.startedDay}',style:const TextStyle(color:muted,fontSize:10)),
     if(active)Wrap(spacing:8,runSpacing:4,children:[
      FilledButton.icon(onPressed:sim.treasury<35?null:(){setState(()=>sim.resolveWarEngagement(index));_autosave();},icon:const Icon(Icons.flag),label:const Text('Resolve strategic phase · 35 coin + 30 days')),
-     OutlinedButton.icon(onPressed:sim.treasury<0||w.warExhaustion<15&&w.progress<20?null:(){setState(()=>sim.negotiatePeaceWithTerms(index,settlement:PeaceSettlement.statusQuo));_autosave();},icon:const Icon(Icons.handshake),label:const Text('Negotiate status quo')),
+     OutlinedButton.icon(onPressed:(){setState(()=>sim.negotiatePeaceWithTerms(index,settlement:PeaceSettlement.statusQuo));_autosave();},icon:const Icon(Icons.handshake),label:const Text('Negotiate status quo')),
      OutlinedButton.icon(onPressed:w.progress<35?null:(){setState(()=>sim.negotiatePeaceWithTerms(index,settlement:PeaceSettlement.reparations));_autosave();},icon:const Icon(Icons.payments),label:const Text('Demand reparations · requires 35% progress')),
      OutlinedButton.icon(onPressed:w.progress<65?null:(){setState(()=>sim.negotiatePeaceWithTerms(index,settlement:PeaceSettlement.territorialConcession));_autosave();},icon:const Icon(Icons.flag_circle),label:const Text('Seek territorial concession · requires 65% progress')),
     ]),
