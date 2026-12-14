@@ -419,6 +419,45 @@ void main() {
    expect(state.spousePregnant,isFalse);
   });
 
+  test('war engagements consume supply, affect morale and record strategic phases', () {
+   final state=PhaseFiveState();
+   state.startCampaign(historicalStates1500.first);
+   final war=state.wars.single;
+   final initialSupply=war.supply;
+   final initialMorale=war.morale;
+   expect(state.resolveWarEngagement(0),isTrue);
+   expect(war.engagements,1);
+   expect(war.supply,lessThan(initialSupply));
+   expect(war.morale,isNot(initialMorale));
+   expect(war.progress,greaterThan(0));
+  });
+  test('peace terms require battlefield leverage and record the chosen settlement', () {
+   final state=PhaseFiveState();
+   state.startCampaign(historicalStates1500.first);
+   expect(state.negotiatePeaceWithTerms(0,settlement:PeaceSettlement.reparations),isFalse);
+   expect(state.resolveWarEngagement(0),isTrue);
+   final before=state.treasury;
+   expect(state.negotiatePeaceWithTerms(0,settlement:PeaceSettlement.reparations),isTrue);
+   final war=state.wars.single;
+   expect(war.status,WarStatus.negotiatedPeace);
+   expect(war.settlement,'Reparations agreed');
+   expect(state.treasury,before+45);
+   expect(state.empire.truces.any((truce)=>truce.appliesTo('Oyo polity','Neighbouring polity')),isTrue);
+  });
+  test('war logistics and settlement survive save restoration', () {
+   final state=PhaseFiveState();
+   state.startCampaign(historicalStates1500.first);
+   state.resolveWarEngagement(0);
+   final war=state.wars.single;
+   final restored=PhaseFiveState.fromSaveData(state.toSaveData());
+   final saved=restored.wars.single;
+   expect(saved.supply,war.supply);
+   expect(saved.morale,war.morale);
+   expect(saved.warSupport,war.warSupport);
+   expect(saved.engagements,1);
+   expect(saved.justification,war.justification);
+   expect(saved.settlement,war.settlement);
+  });
   test('Benin campaign starts with its own ruler, court, city economy and objectives', () {
    final state=PhaseFiveState(playerName:'Ozolua',startingPolity:'Kingdom of Benin',playerRole:'Oba',enableStewardshipCampaign:true);
    expect(state.isBeninCampaign,isTrue);
