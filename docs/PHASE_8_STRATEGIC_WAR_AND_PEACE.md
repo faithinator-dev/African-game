@@ -1,57 +1,60 @@
-# Phase 8 — Strategic War and Peace Resolution
+# Phase 8 — Strategic War and Peace
 
 ## Purpose
 
-Phase 8 turns the previous war marker into a strategic conflict loop. War remains an abstract political and military simulation; it does not provide tactical or operational battle instructions.
+Phase 8 turns the earlier war marker into a claim-authorised strategic conflict loop. War is an abstract historical strategy simulation, not a tactical or operational battle simulator.
 
 ## Political authorisation
-
-The existing claim system remains the gateway to an inter-polity campaign:
 
 1. File a political claim with a stated basis and target.
 2. Hold the claim meeting.
 3. Resolve the council decision.
 4. Respect any active truce.
-5. Launch the approved campaign.
+5. Launch the approved campaign against a known independent realm.
 
-A claim campaign now records the target, opponent, start day and initial comparative military strength. A claim does not automatically transfer territory.
+A declaration is blocked when the claim is not approved, the opponent is unknown, treasury is below 50 coin, a truce remains active, or a campaign against that opponent is already active. A successful declaration costs 50 coin, slightly reduces stability, increases the opponent's grievance, and records the claim ID and justification.
 
 ## Strategic campaign loop
 
-Each active war tracks:
-
-- Attacker and defender.
-- Target settlement.
-- Start day.
+Each war tracks:
+- Attacker, defender, target and justification.
+- Start day and linked political claim.
 - Abstract strategic progress (0–100).
 - Comparative military strength.
-- War exhaustion (0–100).
-- Status: active, attacker victory, defender victory or negotiated peace.
+- War exhaustion, supply, morale and public support (0–100).
+- Number of strategic phases and final settlement.
 
-A strategic phase costs 35 coin and advances the simulation by 30 days. Comparative strength influences progress and exhaustion. The campaign ends in attacker victory when progress reaches 100, or in defender victory when exhaustion reaches 72 first. These are intentionally abstract campaign-level outcomes, not tactical battle simulations.
+Each strategic phase costs 35 coin and advances the simulation by 30 days. The outcome considers comparative strength, morale, support and supply. Phases update progress, exhaustion, supply, morale, support and both sides' readiness.
 
-On attacker victory, a matching target territory changes to the player's realm and suffers a modest short-term public-support and prosperity penalty. The player must still govern and rebuild confidence. A defender victory ends the campaign without transferring territory.
+A campaign can end in attacker victory after sufficient progress, or defender victory when exhaustion, supply, morale or public support collapses. An attacker victory changes ownership only when a matching territory record exists; the captured settlement begins with reduced public support and prosperity. The player must still govern and rebuild confidence.
 
-## Peace
+## Peace settlements
 
-An active campaign can be ended through a negotiated peace decision. Acceptance records a three-year truce with the opponent and improves realm stability modestly. A declined proposal increases war exhaustion. Existing truce rules continue to block a new claimed campaign until the truce expires.
+- **Status quo:** end the campaign without a territorial change.
+- **Reparations:** requires at least 35% progress and grants 45 coin.
+- **Territorial concession:** requires at least 65% progress. Ownership changes only if a matching simulated territory record exists; the system never fabricates a territory.
+- **Declined proposal:** increases war exhaustion and leaves the campaign active.
+
+An accepted settlement records a three-year truce. Truces block another campaign against the same opponent until they expire.
 
 ## Interface
 
-The Army tab now contains a War & Peace section showing each campaign's status, progress, comparative strength, exhaustion and start date. It provides controls to resolve a strategic phase or negotiate peace. These decisions trigger autosave.
+The Army tab shows campaign status, progress, comparative strength, exhaustion, supply, morale, public support, justification, phase count and settlement. Players can resolve a strategic phase or choose a peace settlement when its requirements are met. Actions trigger autosave.
 
 ## Persistence
 
-War status, progress, comparative strength, exhaustion, start day and truce state are included in the existing campaign JSON snapshot. Older saves without the new optional fields load with safe defaults.
+War justification, claim linkage, strategic phases, supply, morale, support, settlement, status, progress, strength and truce state are included in the campaign JSON snapshot. Older saves receive safe defaults for newly introduced fields.
 
 ## Verification
 
-Simulation tests cover:
-- Progression from an active war to a defined victory.
-- Negotiated peace and truce creation.
-- Insufficient treasury and closed-campaign guards.
-- Save/restore of strategic campaign progress and outcome.
+Tests cover:
+- Claim approval and declaration requirements.
+- Declaration cost and diplomatic grievance.
+- Strategic phase costs, time advancement and logistics.
+- Peace settlement thresholds and truce creation.
+- Persistence of war logistics and settlement data.
+- Existing victory, defeat and save/restore behaviour.
 
 ## Scope boundaries
 
-Phase 8 is a first strategic war-resolution layer, not a complete grand-strategy warfare system. Independent AI war decisions, multi-front logistics, coalition wars, formal peace terms such as reparations, occupation administration, and fully simulated inter-polity diplomacy remain future work. Historical conflicts must be sourced separately; the first playable Oyo scenario's player-led wars are alternate-history outcomes.
+This is a first strategic war-resolution layer, not a finished warfare system. Independent AI war declarations, multi-front theatres, coalitions, occupation administration, deeper diplomatic bargaining and complete inter-polity military AI remain future work. Historical conflicts must be sourced separately; player-led wars in the Oyo campaign are alternate-history outcomes.
