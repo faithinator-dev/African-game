@@ -419,6 +419,23 @@ void main() {
    expect(state.spousePregnant,isFalse);
   });
 
+  test('war declaration requires an approved claim and strains relations with the opponent', () {
+   final state=PhaseFiveState();
+   final opponent=state.aiRealmById('benin')!;
+   final initialTreasury=state.treasury;
+   final claim=state.filePoliticalClaim(target:'Benin City',opponentRealm:'benin',scope:ClaimScope.city,basis:'Contested city jurisdiction');
+   expect(claim,isNotNull);
+   expect(state.wars,isEmpty);
+   expect(state.launchClaimedCampaign(claim!.id),isFalse);
+   expect(state.holdPoliticalMeeting(claim.id),isTrue);
+   expect(state.resolvePoliticalClaim(claim.id,accepted:true),isTrue);
+   expect(state.launchClaimedCampaign(claim.id),isTrue);
+   expect(state.wars.single.claimId,claim.id);
+   expect(state.wars.single.justification,'Contested city jurisdiction');
+   expect(state.treasury,initialTreasury-50);
+   expect(opponent.playerGrievance,greaterThan(0));
+   expect(state.launchClaimedCampaign(claim.id),isFalse);
+  });
   test('war engagements consume supply, affect morale and record strategic phases', () {
    final state=PhaseFiveState();
    state.startCampaign(historicalStates1500.first);
