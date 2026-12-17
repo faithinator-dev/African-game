@@ -134,6 +134,13 @@ class WorldNews {
 }
 enum AiPolicyAction { invest, negotiate, consolidate, recover }
 
+class AiRealmRelation {
+ AiRealmRelation({required this.firstRealm,required this.secondRealm,this.trust=50,this.grievance=0,this.tradeUntilDay=0,this.nonAggressionUntilDay=0,this.lastDecisionDay=1,this.lastAction='Unformed relationship'});
+ final String firstRealm,secondRealm;
+ int trust,grievance,tradeUntilDay,nonAggressionUntilDay,lastDecisionDay;
+ String lastAction;
+ bool connects(String a,String b)=>(firstRealm==a&&secondRealm==b)||(firstRealm==b&&secondRealm==a);
+}
 class AiRealmState {
  AiRealmState({required this.id,required this.name,required this.region,required this.capital,required this.ruler,required this.rulerTitle,required this.treasury,required this.stability,required this.food,required this.military,required this.ambition,this.lastAction=AiPolicyAction.consolidate,this.tradeLinks=0,this.grievance=0,this.lastDecisionDay=1,this.playerTrust=50,this.playerGrievance=0,this.tradeTreatyUntilDay=0,this.nonAggressionUntilDay=0,this.pendingDiplomaticOffer='',this.pendingOfferExpiresDay=0,this.lastDiplomaticInitiativeDay=0,this.lastAssessmentDay=0});
  final String id,name,region,capital,ruler,rulerTitle;
@@ -148,12 +155,15 @@ class AiRealmState {
 List<AiRealmState> createInitialAiRealms(String playerRealm)=>historicalStates1500.where((state){final selected=playerRealm.trim().toLowerCase();return state.id!=selected&&state.name.toLowerCase()!=selected&&!(selected=='oyo polity'&&state.id=='oyo')&&!(selected.contains('benin')&&state.id=='benin')&&state.id!='haudenosaunee';}).map((state){final seed=state.id.codeUnits.fold<int>(0,(sum,unit)=>sum+unit);return AiRealmState(id:state.id,name:state.name,region:state.region,capital:state.capital,ruler:'${state.rulerTitle} of ${state.name}',rulerTitle:state.rulerTitle,treasury:90+seed%90,stability:45+seed%35,food:45+seed%50,military:35+seed%50,ambition:35+seed%60);}).toList();
 
 class PhaseFiveState {
- PhaseFiveState({this.day=1,this.speed=0,this.lawsLastReviewedDay=1,this.playerName='New Ruler',this.startingPolity='Oyo polity',this.playerRole='Ruler',this.playerBackground='Administrative household',this.playerAmbition='Earn trust through service',this.enableStewardshipCampaign=false}) : empire=EmpireSystems(playerRealm:startingPolity,playerRole:playerRole,playerName:playerName) { aiRealms.addAll(createInitialAiRealms(startingPolity)); if(isBeninCampaign){_configureBeninStart();} _seedPlayerDynasty(); _applyStartingBackground(); }
+ PhaseFiveState({this.day=1,this.speed=0,this.lawsLastReviewedDay=1,this.playerName='New Ruler',this.startingPolity='Oyo polity',this.playerRole='Ruler',this.playerBackground='Administrative household',this.playerAmbition='Earn trust through service',this.enableStewardshipCampaign=false}) : empire=EmpireSystems(playerRealm:startingPolity,playerRole:playerRole,playerName:playerName) { aiRealms.addAll(createInitialAiRealms(startingPolity)); _seedAiRealmRelations(); if(isBeninCampaign){_configureBeninStart();} _seedPlayerDynasty(); _applyStartingBackground(); }
  int day,speed,lawsLastReviewedDay;
  final String playerName,startingPolity,playerRole,playerBackground,playerAmbition;
  final bool enableStewardshipCampaign;
  final EmpireSystems empire;
  final List<AiRealmState> aiRealms=[];
+ final List<AiRealmRelation> aiRealmRelations=[];
+ int get activeAiTradeLinks=>aiRealmRelations.where((r)=>r.tradeUntilDay>day).length;
+ int get activeAiNonAggressionPacts=>aiRealmRelations.where((r)=>r.nonAggressionUntilDay>day).length;
  int get stableAiRealms=>aiRealms.where((realm)=>realm.isStable).length;
  int activeTradeAgreements=0,activeMilitaryPacts=0;
  int treasury=120,food=90,knowledge=12,stability=68;
@@ -245,7 +255,34 @@ class PhaseFiveState {
   if(spousePregnant&&pregnancyStartDay!=null&&day-pregnancyStartDay!>=280){spousePregnant=false;pregnancyStartDay=null;children++;news.insert(0,WorldNews(day,'A child is born','A new member joins the household and may later enter the succession record.',NewsCategory.family));}
   _evaluateCampaign();
  }
- void _advanceIndependentRealms(){for(final realm in aiRealms){realm.lastDecisionDay=day;if(realm.tradeTreatyUntilDay>0&&realm.tradeTreatyUntilDay<=day){realm.tradeTreatyUntilDay=0;activeTradeAgreements=(activeTradeAgreements-1).clamp(0,2);record('Trade treaty expired','The one-year trade treaty with ${realm.name} has ended. A new agreement may be negotiated.',NewsCategory.diplomacy);}if(realm.nonAggressionUntilDay>0&&realm.nonAggressionUntilDay<=day){realm.nonAggressionUntilDay=0;activeMilitaryPacts=(activeMilitaryPacts-1).clamp(0,1);record('Non-aggression pact expired','The six-month non-aggression pact with ${realm.name} has ended.',NewsCategory.diplomacy);}if(realm.playerGrievance>0&&day%90==0)realm.playerGrievance=(realm.playerGrievance-1).clamp(0,100);if(realm.playerTrust<100&&stability>=70&&day%60==0)realm.playerTrust=(realm.playerTrust+1).clamp(0,100);if(realm.playerGrievance>=65&&realm.playerTrust<30){realm.ambition=(realm.ambition+1).clamp(0,100);}final pressure=realm.stability<42||realm.food<20||realm.grievance>=55;if(pressure){realm.lastAction=AiPolicyAction.recover;realm.food=(realm.food+12).clamp(0,150);realm.stability=(realm.stability+4).clamp(0,100);realm.grievance=(realm.grievance-3).clamp(0,100);realm.treasury=(realm.treasury-8).clamp(0,999);}else if(realm.treasury>=65&&realm.stability>=55&&realm.ambition>=55){realm.lastAction=AiPolicyAction.invest;realm.treasury-=18;realm.stability=(realm.stability+2).clamp(0,100);realm.military=(realm.military+1).clamp(0,100);realm.food=(realm.food-2).clamp(0,150);}else if(realm.stability>=58&&realm.ambition>=65&&realm.tradeLinks<3){realm.lastAction=AiPolicyAction.negotiate;realm.tradeLinks++;realm.treasury+=8;realm.stability=(realm.stability+1).clamp(0,100);}else{realm.lastAction=AiPolicyAction.consolidate;realm.treasury+=12;realm.food=(realm.food+3).clamp(0,150);realm.stability=(realm.stability+1).clamp(0,100);}if(realm.food<15){realm.stability=(realm.stability-3).clamp(0,100);realm.grievance=(realm.grievance+4).clamp(0,100);}if(realm.treasury>220)realm.treasury=220;if(day%90==0)_assessPlayerRealm(realm);_considerAiDiplomaticOffer(realm);}}
+ void _seedAiRealmRelations(){
+  aiRealmRelations.clear();
+  for(var i=0;i<aiRealms.length;i++){for(var j=i+1;j<aiRealms.length;j++){
+   final a=aiRealms[i],b=aiRealms[j];
+   final seed=(a.id.codeUnits.fold<int>(0,(v,c)=>v+c)*31+b.id.codeUnits.fold<int>(0,(v,c)=>v+c))%41;
+   aiRealmRelations.add(AiRealmRelation(firstRealm:a.id,secondRealm:b.id,trust:35+seed,grievance:seed%12));
+  }}
+ }
+ AiRealmRelation? aiRelation(String first,String second)=>aiRealmRelations.where((r)=>r.connects(first,second)).firstOrNull;
+ void _advanceAiRealmDiplomacy(){
+  for(final relation in aiRealmRelations){
+   if(relation.tradeUntilDay>0&&relation.tradeUntilDay<=day){relation.tradeUntilDay=0;relation.lastAction='Trade agreement expired';}
+   if(relation.nonAggressionUntilDay>0&&relation.nonAggressionUntilDay<=day){relation.nonAggressionUntilDay=0;relation.lastAction='Non-aggression pact expired';}
+   final first=aiRealmById(relation.firstRealm),second=aiRealmById(relation.secondRealm);
+   if(first==null||second==null)continue;
+   if(first.stability<35||second.stability<35||first.grievance>=65||second.grievance>=65){relation.grievance=(relation.grievance+4).clamp(0,100);relation.trust=(relation.trust-2).clamp(0,100);}
+   else if(first.isStable&&second.isStable){relation.grievance=(relation.grievance-2).clamp(0,100);relation.trust=(relation.trust+2).clamp(0,100);}
+   if(relation.tradeUntilDay<=day&&relation.nonAggressionUntilDay<=day&&relation.trust>=78&&relation.grievance<20&&first.tradeLinks<5&&second.tradeLinks<5){
+    relation.tradeUntilDay=day+365;relation.lastAction='Autonomous trade accord';
+    first.tradeLinks=(first.tradeLinks+1).clamp(0,10);second.tradeLinks=(second.tradeLinks+1).clamp(0,10);
+    first.treasury=(first.treasury+12).clamp(0,999);second.treasury=(second.treasury+12).clamp(0,999);
+    record('Foreign courts establish trade','${first.name} and ${second.name} have established an autonomous trade accord. The wider political world is changing without your intervention.',NewsCategory.diplomacy);
+   }else if(relation.tradeUntilDay<=day&&relation.nonAggressionUntilDay<=day&&relation.trust<=18&&relation.grievance>=65&&first.ambition>=65&&second.ambition>=65){relation.lastAction='Rivalry deepens';relation.grievance=(relation.grievance+2).clamp(0,100);}
+   else if(relation.nonAggressionUntilDay<=day&&relation.trust>=88&&relation.grievance<10&&day-relation.lastDecisionDay>=365){relation.nonAggressionUntilDay=day+180;relation.lastAction='Autonomous non-aggression pact';}
+   relation.lastDecisionDay=day;
+  }
+ }
+ void _advanceIndependentRealms(){for(final realm in aiRealms){realm.lastDecisionDay=day;if(realm.tradeTreatyUntilDay>0&&realm.tradeTreatyUntilDay<=day){realm.tradeTreatyUntilDay=0;activeTradeAgreements=(activeTradeAgreements-1).clamp(0,2);record('Trade treaty expired','The one-year trade treaty with ${realm.name} has ended. A new agreement may be negotiated.',NewsCategory.diplomacy);}if(realm.nonAggressionUntilDay>0&&realm.nonAggressionUntilDay<=day){realm.nonAggressionUntilDay=0;activeMilitaryPacts=(activeMilitaryPacts-1).clamp(0,1);record('Non-aggression pact expired','The six-month non-aggression pact with ${realm.name} has ended.',NewsCategory.diplomacy);}if(realm.playerGrievance>0&&day%90==0)realm.playerGrievance=(realm.playerGrievance-1).clamp(0,100);if(realm.playerTrust<100&&stability>=70&&day%60==0)realm.playerTrust=(realm.playerTrust+1).clamp(0,100);if(realm.playerGrievance>=65&&realm.playerTrust<30){realm.ambition=(realm.ambition+1).clamp(0,100);}final pressure=realm.stability<42||realm.food<20||realm.grievance>=55;if(pressure){realm.lastAction=AiPolicyAction.recover;realm.food=(realm.food+12).clamp(0,150);realm.stability=(realm.stability+4).clamp(0,100);realm.grievance=(realm.grievance-3).clamp(0,100);realm.treasury=(realm.treasury-8).clamp(0,999);}else if(realm.treasury>=65&&realm.stability>=55&&realm.ambition>=55){realm.lastAction=AiPolicyAction.invest;realm.treasury-=18;realm.stability=(realm.stability+2).clamp(0,100);realm.military=(realm.military+1).clamp(0,100);realm.food=(realm.food-2).clamp(0,150);}else if(realm.stability>=58&&realm.ambition>=65&&realm.tradeLinks<3){realm.lastAction=AiPolicyAction.negotiate;realm.tradeLinks++;realm.treasury+=8;realm.stability=(realm.stability+1).clamp(0,100);}else{realm.lastAction=AiPolicyAction.consolidate;realm.treasury+=12;realm.food=(realm.food+3).clamp(0,150);realm.stability=(realm.stability+1).clamp(0,100);}if(realm.food<15){realm.stability=(realm.stability-3).clamp(0,100);realm.grievance=(realm.grievance+4).clamp(0,100);}if(realm.treasury>220)realm.treasury=220;if(day%90==0)_assessPlayerRealm(realm);_considerAiDiplomaticOffer(realm);}if(day%90==0)_advanceAiRealmDiplomacy();}
  void _assessPlayerRealm(AiRealmState realm){
   if(realm.lastAssessmentDay==day)return;
   realm.lastAssessmentDay=day;
@@ -527,6 +564,7 @@ class PhaseFiveState {
   'playerDetection':playerDetection,'playerIntrigue':playerIntrigue,
   'generatedPersonCounter':generatedPersonCounter,'rivalPlotActive':rivalPlotActive,
   'rivalPlotDiscovered':rivalPlotDiscovered,'rivalPlotter':rivalPlotter,
+  'aiRealmRelations':aiRealmRelations.map((r)=>{'firstRealm':r.firstRealm,'secondRealm':r.secondRealm,'trust':r.trust,'grievance':r.grievance,'tradeUntilDay':r.tradeUntilDay,'nonAggressionUntilDay':r.nonAggressionUntilDay,'lastDecisionDay':r.lastDecisionDay,'lastAction':r.lastAction}).toList(),
   'aiRealms':aiRealms.map((r)=>{'id':r.id,'name':r.name,'region':r.region,'capital':r.capital,'ruler':r.ruler,'rulerTitle':r.rulerTitle,'treasury':r.treasury,'stability':r.stability,'food':r.food,'military':r.military,'ambition':r.ambition,'tradeLinks':r.tradeLinks,'grievance':r.grievance,'lastDecisionDay':r.lastDecisionDay,'lastAction':r.lastAction.name,'playerTrust':r.playerTrust,'playerGrievance':r.playerGrievance,'tradeTreatyUntilDay':r.tradeTreatyUntilDay,'nonAggressionUntilDay':r.nonAggressionUntilDay,'pendingDiplomaticOffer':r.pendingDiplomaticOffer,'pendingOfferExpiresDay':r.pendingOfferExpiresDay,'lastDiplomaticInitiativeDay':r.lastDiplomaticInitiativeDay,'lastAssessmentDay':r.lastAssessmentDay}).toList(),
   'empire':{
    'heldTitles':empire.heldTitles,'playerReligion':empire.playerReligion,
@@ -586,6 +624,8 @@ class PhaseFiveState {
   state.generatedPersonCounter=n(data['generatedPersonCounter'],4);state.rivalPlotActive=b(data['rivalPlotActive']);
   state.rivalPlotDiscovered=b(data['rivalPlotDiscovered']);state.rivalPlotter=s(data['rivalPlotter'],'Adeyemi Akinyemi');
   final savedAi=l(data['aiRealms']);if(savedAi.isNotEmpty){state.aiRealms.clear();for(final raw in savedAi){final r=m(raw);state.aiRealms.add(AiRealmState(id:s(r['id']),name:s(r['name']),region:s(r['region']),capital:s(r['capital']),ruler:s(r['ruler']),rulerTitle:s(r['rulerTitle']),treasury:n(r['treasury']),stability:n(r['stability']),food:n(r['food']),military:n(r['military']),ambition:n(r['ambition']),tradeLinks:n(r['tradeLinks']),grievance:n(r['grievance']),lastDecisionDay:n(r['lastDecisionDay'],1),lastAction:en(AiPolicyAction.values,r['lastAction'],AiPolicyAction.consolidate),playerTrust:n(r['playerTrust'],50),playerGrievance:n(r['playerGrievance']),tradeTreatyUntilDay:n(r['tradeTreatyUntilDay']),nonAggressionUntilDay:n(r['nonAggressionUntilDay']),pendingDiplomaticOffer:s(r['pendingDiplomaticOffer']),pendingOfferExpiresDay:n(r['pendingOfferExpiresDay']),lastDiplomaticInitiativeDay:n(r['lastDiplomaticInitiativeDay']),lastAssessmentDay:n(r['lastAssessmentDay'])));}}
+  final savedAiRelations=l(data['aiRealmRelations']);
+  if(savedAiRelations.isNotEmpty){state.aiRealmRelations.clear();for(final raw in savedAiRelations){final r=m(raw);state.aiRealmRelations.add(AiRealmRelation(firstRealm:s(r['firstRealm']),secondRealm:s(r['secondRealm']),trust:n(r['trust'],50),grievance:n(r['grievance']),tradeUntilDay:n(r['tradeUntilDay']),nonAggressionUntilDay:n(r['nonAggressionUntilDay']),lastDecisionDay:n(r['lastDecisionDay'],1),lastAction:s(r['lastAction'],'Unformed relationship')));}}
   final em=m(data['empire']);
   state.empire.heldTitles=n(em['heldTitles'],1);state.empire.playerReligion=s(em['playerReligion'],'Yoruba traditional religion');
   state.empire.imperialPetitionFiled=b(em['imperialPetitionFiled']);state.empire.goldRequestFiled=b(em['goldRequestFiled']);
