@@ -265,6 +265,38 @@ void main() {
    expect(restored.wars.single.status,WarStatus.active);
    expect(restored.wars.single.startedDay,state.wars.single.startedDay);
   });
+  test('independent courts maintain bilateral relations and form autonomous trade accords', () {
+   final state=PhaseFiveState();
+   expect(state.aiRealmRelations.length,state.aiRealms.length*(state.aiRealms.length-1)~/2);
+   final first=state.aiRealms.first,second=state.aiRealms[1];
+   final relation=state.aiRelation(first.id,second.id)!;
+   relation.trust=78;
+   relation.grievance=0;
+   first.stability=80;
+   second.stability=80;
+   first.grievance=0;
+   second.grievance=0;
+   state.advanceDays(89);
+   expect(relation.tradeUntilDay,greaterThan(state.day));
+   expect(relation.lastAction,'Autonomous trade accord');
+   expect(first.tradeLinks,greaterThan(0));
+   expect(second.tradeLinks,greaterThan(0));
+   expect(state.news.any((entry)=>entry.title=='Foreign courts establish trade'),isTrue);
+  });
+  test('bilateral AI relations survive save restoration', () {
+   final state=PhaseFiveState();
+   final relation=state.aiRelation('benin','songhai')!;
+   relation.trust=91;
+   relation.grievance=4;
+   relation.tradeUntilDay=state.day+250;
+   relation.lastAction='Autonomous trade accord';
+   final restored=PhaseFiveState.fromSaveData(state.toSaveData());
+   final saved=restored.aiRelation('songhai','benin')!;
+   expect(saved.trust,91);
+   expect(saved.grievance,4);
+   expect(saved.tradeUntilDay,state.day+250);
+   expect(saved.lastAction,'Autonomous trade accord');
+  });
   test('independent AI realms are seeded from atlas polities and exclude Oyo', () {
    final state=PhaseFiveState();
    expect(state.aiRealms.length,greaterThan(10));
