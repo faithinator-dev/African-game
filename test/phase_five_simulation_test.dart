@@ -648,6 +648,29 @@ void main() {
    expect(second.treasury,isNot(defenderBefore));
    expect(state.news.any((entry)=>entry.title=='Foreign courts negotiate peace'),isTrue);
   });
+  test('AI peace reparations are paid by the losing court', () {
+   final state=PhaseFiveState();
+   final first=state.aiRealms[0],second=state.aiRealms[1];
+   final relation=state.aiRelation(first.id,second.id)!;
+   first.stability=50;second.stability=50;
+   first.grievance=90;second.grievance=90;
+   first.ambition=85;second.ambition=85;
+   first.treasury=120;second.treasury=120;
+   relation.trust=10;relation.grievance=80;
+   state.advanceDays(90);
+   final war=state.aiWars.single;
+   final attacker=state.aiRealmById(war.attacker)!;
+   final defender=state.aiRealmById(war.defender)!;
+   war.phaseCount=3;war.attackerExhaustion=30;war.defenderExhaustion=30;
+   war.progress=70;
+   attacker.military=50;defender.military=50;
+   attacker.treasury=120;defender.treasury=120;
+   state.advanceDays(30);
+   expect(war.status,AiWarStatus.negotiatedPeace);
+   expect(war.settlement,contains('Reparations'));
+   expect(attacker.treasury,greaterThan(120));
+   expect(defender.treasury,lessThan(100));
+  });
   test('active and concluded AI wars survive campaign save restoration', () {
    final state=PhaseFiveState();
    final first=state.aiRealms[0],second=state.aiRealms[1];
