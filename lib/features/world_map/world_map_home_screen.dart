@@ -569,6 +569,20 @@ class _WorldMapHomeScreenState extends State<WorldMapHomeScreen> with WidgetsBin
      _gridStat('Non-aggression pacts','${sim.activeMilitaryPacts}/1 active',Icons.handshake),
      _gridStat('AI-to-AI trade accords','${sim.activeAiTradeLinks}',Icons.swap_horiz),
      _gridStat('AI-to-AI non-aggression','${sim.activeAiNonAggressionPacts}',Icons.handshake),
+     _gridStat('Active foreign wars','${sim.activeAiWars}',Icons.shield),
+     _section('AUTONOMOUS FOREIGN WARS'),
+     if(sim.aiWars.isEmpty)
+      const Text('No foreign wars have been recorded. Rivalries and political disputes can escalate while the world simulation advances.',style:TextStyle(color:muted,fontSize:11,height:1.4)),
+     ...sim.aiWars.reversed.take(12).map((war){
+      final attacker=sim.aiRealmById(war.attacker);
+      final defender=sim.aiRealmById(war.defender);
+      return _card(
+       '${attacker?.name??war.attacker} vs ${defender?.name??war.defender}',
+       '${war.status==AiWarStatus.active?'ACTIVE · Progress ${war.progress}/100 · Phase ${war.phaseCount}':'${war.status.name.toUpperCase()} · ${war.settlement}'}\\nDispute: ${war.dispute}\\n${war.status==AiWarStatus.active?'Exhaustion ${war.attackerExhaustion} / ${war.defenderExhaustion}':'Truce: ${war.truceUntilDay>sim.day?'${war.truceUntilDay-sim.day} days remaining':'concluded'}'}',
+       war.status==AiWarStatus.active?Icons.swords:Icons.handshake,
+      );
+     }),
+
      const Text('Relations are simulated political standings, not claims about documented diplomatic treaties in 1500. Agreements between independent courts are autonomous alternate-history outcomes.',style:TextStyle(color:muted,fontSize:11,height:1.4)),
      _section('DIPLOMACY BETWEEN FOREIGN COURTS'),
      ...sim.aiRealmRelations.where((relation)=>relation.tradeUntilDay>sim.day||relation.nonAggressionUntilDay>sim.day||relation.lastAction=='Rivalry deepens').take(12).map((relation){final first=sim.aiRealmById(relation.firstRealm);final second=sim.aiRealmById(relation.secondRealm);return _card('${first?.name??relation.firstRealm} ↔ ${second?.name??relation.secondRealm}','Trust ${relation.trust} · Grievance ${relation.grievance} · ${relation.lastAction} · ${relation.tradeUntilDay>sim.day?'Trade ${relation.tradeUntilDay-sim.day} days':relation.nonAggressionUntilDay>sim.day?'Non-aggression ${relation.nonAggressionUntilDay-sim.day} days':'No active treaty'}',Icons.public);}),
