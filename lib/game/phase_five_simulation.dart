@@ -402,7 +402,7 @@ class PhaseFiveState {
   final loser=identical(winner,attacker)?defender:attacker;
   if(outcome==AiWarStatus.negotiatedPeace){
    war.settlement=war.progress>=65?'Reparations and renewed non-aggression':war.progress<=35?'Defensive reparations and renewed non-aggression':'Status quo peace and renewed non-aggression';
-   final payer=war.progress>=65?attacker:war.progress<=35?defender:null;
+   final payer=war.progress>=65?defender:war.progress<=35?attacker:null;
    if(payer!=null){
     final recipient=identical(payer,attacker)?defender:attacker;
     final payment=payer.treasury>=15?15:payer.treasury;
