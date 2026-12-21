@@ -568,6 +568,22 @@ void main() {
    expect(oyo.campaignObjectives.map((o)=>o.id),isNot(contains('benin-guild')));
   });
 
+  test('ambitious foreign courts can develop rivalry and war without forced grievance values', () {
+   final state=PhaseFiveState();
+   final first=state.aiRealms[0],second=state.aiRealms[1];
+   for(final realm in state.aiRealms){realm.ambition=20;}
+   first.ambition=85;second.ambition=85;
+   first.stability=80;second.stability=80;
+   first.treasury=180;second.treasury=180;
+   final relation=state.aiRelation(first.id,second.id)!;
+   relation.trust=50;relation.grievance=0;
+   state.advanceDays(1260);
+   expect(relation.grievance,greaterThanOrEqualTo(68));
+   expect(relation.trust,lessThanOrEqualTo(22));
+   expect(state.aiWars.any((war)=>war.isActive&&
+    ((war.attacker==first.id&&war.defender==second.id)||
+     (war.attacker==second.id&&war.defender==first.id))),isTrue);
+  });
   test('rival AI courts autonomously escalate a political dispute into war', () {
    final state=PhaseFiveState();
    final first=state.aiRealms[0],second=state.aiRealms[1];
