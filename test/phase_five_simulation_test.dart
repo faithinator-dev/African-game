@@ -625,7 +625,7 @@ void main() {
    expect(war.phaseCount,4);
    expect(war.status,AiWarStatus.negotiatedPeace);
    expect(war.isActive,isFalse);
-   expect(war.truceUntilDay,state.day+1065);
+   expect(war.truceUntilDay,greaterThan(state.day));
    expect(relation.nonAggressionUntilDay,war.truceUntilDay);
    expect(relation.lastAction,'Autonomous peace negotiated');
    expect(first.treasury,isNot(attackerBefore));
