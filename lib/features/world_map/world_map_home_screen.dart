@@ -579,7 +579,7 @@ class _WorldMapHomeScreenState extends State<WorldMapHomeScreen> with WidgetsBin
       return _card(
        '${attacker?.name??war.attacker} vs ${defender?.name??war.defender}',
        '${war.status==AiWarStatus.active?'ACTIVE · Progress ${war.progress}/100 · Phase ${war.phaseCount}':'${war.status.name.toUpperCase()} · ${war.settlement}'}\\nDispute: ${war.dispute}\\n${war.status==AiWarStatus.active?'Exhaustion ${war.attackerExhaustion} / ${war.defenderExhaustion}':'Truce: ${war.truceUntilDay>sim.day?'${war.truceUntilDay-sim.day} days remaining':'concluded'}'}',
-       war.status==AiWarStatus.active?Icons.swords:Icons.handshake,
+       war.status==AiWarStatus.active?Icons.shield:Icons.handshake,
       );
      }),
 
