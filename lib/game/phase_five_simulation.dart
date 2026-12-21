@@ -297,8 +297,18 @@ class PhaseFiveState {
    if(relation.nonAggressionUntilDay>0&&relation.nonAggressionUntilDay<=day){relation.nonAggressionUntilDay=0;relation.lastAction='Non-aggression pact expired';}
    final first=aiRealmById(relation.firstRealm),second=aiRealmById(relation.secondRealm);
    if(first==null||second==null)continue;
-   if(first.stability<35||second.stability<35||first.grievance>=65||second.grievance>=65){relation.grievance=(relation.grievance+4).clamp(0,100);relation.trust=(relation.trust-2).clamp(0,100);}
-   else if(first.isStable&&second.isStable){relation.grievance=(relation.grievance-2).clamp(0,100);relation.trust=(relation.trust+2).clamp(0,100);}
+   if(first.stability<35||second.stability<35||first.grievance>=65||second.grievance>=65){
+    relation.grievance=(relation.grievance+4).clamp(0,100);
+    relation.trust=(relation.trust-2).clamp(0,100);
+   }else if(relation.tradeUntilDay<=day&&relation.nonAggressionUntilDay<=day&&
+    first.ambition>=70&&second.ambition>=70&&relation.trust<60){
+    relation.grievance=(relation.grievance+6).clamp(0,100);
+    relation.trust=(relation.trust-2).clamp(0,100);
+    relation.lastAction=relation.grievance>=50?'Rivalry deepens':'Competing ambitions';
+   }else if(first.isStable&&second.isStable){
+    relation.grievance=(relation.grievance-2).clamp(0,100);
+    relation.trust=(relation.trust+2).clamp(0,100);
+   }
    if(relation.tradeUntilDay<=day&&relation.nonAggressionUntilDay<=day&&relation.trust>=78&&relation.grievance<20&&first.tradeLinks<5&&second.tradeLinks<5){
     relation.tradeUntilDay=day+365;relation.lastAction='Autonomous trade accord';
     first.tradeLinks=(first.tradeLinks+1).clamp(0,10);second.tradeLinks=(second.tradeLinks+1).clamp(0,10);
