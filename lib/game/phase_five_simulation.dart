@@ -327,7 +327,7 @@ class PhaseFiveState {
   if(first.stability<45||second.stability<45||first.treasury<35||second.treasury<35)return;
   if(relation.nonAggressionUntilDay>day)return;
   if(aiWars.any((war)=>war.isActive&&
-   (war.attacker==first.id||war.defender==first.id||war.attacker==second.id||war.defender==second.id)))return;
+   (war.attacker==first.id||war.defender==first.id||war.attacker==second.id||war.defender==second.id))){return;}
   final firstScore=first.military+first.ambition~/2+first.treasury~/20;
   final secondScore=second.military+second.ambition~/2+second.treasury~/20;
   final attacker=firstScore==secondScore?(first.id.compareTo(second.id)<0?first:second):(firstScore>secondScore?first:second);
@@ -635,11 +635,15 @@ class PhaseFiveState {
   final cleanId=id.trim(),cleanName=name.trim(),cleanRelationship=relationship.trim();
   if(cleanId.isEmpty||cleanName.isEmpty||cleanRelationship.isEmpty||
    dynastyMembers.any((member)=>member.id==cleanId)||
-   (age!=null&&(age<0||age>120)))return false;
+   (age!=null&&(age<0||age>120))){
+   return false;
+  }
   final parents=parentIds??const <String>[];
   final spouses=spouseIds??const <String>[];
   if(parents.any((parentId)=>!dynastyMembers.any((member)=>member.id==parentId))||
-   spouses.any((spouseId)=>!dynastyMembers.any((member)=>member.id==spouseId)))return false;
+   spouses.any((spouseId)=>!dynastyMembers.any((member)=>member.id==spouseId))){
+   return false;
+  }
   dynastyMembers.add(DynastyMember(
    id:cleanId,name:cleanName,relationship:cleanRelationship,
    culture:culture??(isBeninCampaign?'edo':'yoruba'),
