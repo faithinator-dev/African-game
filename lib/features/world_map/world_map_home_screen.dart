@@ -469,9 +469,9 @@ class _WorldMapHomeScreenState extends State<WorldMapHomeScreen> with WidgetsBin
      _card('Dynasty register','${sim.dynastyMembers.length} recorded family member(s) · ${sim.dynastyMembers.where((member)=>member.isAlive).length} living',Icons.family_restroom),
      ...sim.dynastyMembers.map((member)=>_card(
       member.name,
-      member.relationship+' · '+member.culture+' · '+(member.age==null?'Age not recorded':'Age '+member.age.toString())+(member.isDesignatedHeir?' · Designated heir':''),
+      '${member.relationship} · ${member.culture} · ${member.age==null?'Age not recorded':'Age ${member.age}'}${member.isDesignatedHeir?' · Designated heir':''}',
       Icons.person,
-      onTap:()=>_showNamedProfile(member.name,member.relationship+' · Dynasty',PoliticalRank.subject,biography:member.biography,traits:member.traits.isEmpty?const ['Family record']:member.traits),
+      onTap:()=>_showNamedProfile(member.name,'${member.relationship} · Dynasty',PoliticalRank.subject,biography:member.biography,traits:member.traits.isEmpty?const ['Family record']:member.traits),
      )),
      if(sim.dynastyMembers.length==1)_card('Household records','No spouse, children or other relatives have been recorded yet. Add individual family records in later dynasty stages; no relatives are invented for historical rulers.',Icons.info_outline),
      _card('Family and succession foundations','Marriage records: ${sim.marriageCount} · Child count: ${sim.children}',Icons.account_tree),
